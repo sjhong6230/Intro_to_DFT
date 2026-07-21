@@ -1,0 +1,55 @@
+\usepackage{kotex}
+\usepackage{amsthm, thmtools}
+
+\usepackage[framemethod=TikZ]{mdframed}
+\mdfsetup{skipabove=1em,skipbelow=1em}
+
+\theoremstyle{definition}
+\declaretheoremstyle[
+    headfont=\sffamily\bfseries, bodyfont=\normalfont,
+    mdframed={
+        linewidth=2pt,
+        rightline=true, topline=false, bottomline=false,
+        linecolor=black, backgroundcolor=black!3!white,
+    }
+]{thmbox}
+
+\declaretheoremstyle[
+    headfont=\bfseries\sffamily\color{black!70!black}, bodyfont=\normalfont,
+    numbered=no,
+    mdframed={
+        linewidth=0pt,
+        rightline=false, topline=false, bottomline=false,
+        linecolor=black, backgroundcolor=black!2!white,
+    },
+    qed=\qedsymbol
+]{thmproofbox}
+
+\theoremstyle{definition}
+\declaretheoremstyle[
+    headfont=\bfseries\sffamily\color{black!70!black}, bodyfont=\normalfont,
+    mdframed={
+        linewidth=0pt,
+        rightline=false, topline=false, bottomline=false,
+        linecolor=black, backgroundcolor=black!3!white,
+    }
+]{exerbox}
+
+\declaretheorem[numberwithin=section,style=thmbox, name=Definition]{defn}
+\declaretheorem[sibling=defn,style=thmbox, name=예시]{ex}
+\declaretheorem[sibling=defn,style=thmbox, name=명제]{prop}
+\declaretheorem[sibling=defn,style=thmbox, name=정리]{thm}
+\declaretheorem[sibling=defn,style=thmbox, name=도움정리]{lem}
+\declaretheorem[sibling=defn,style=thmbox, name=따름정리]{cor}
+\declaretheorem[sibling=defn,style=thmbox, name=가설]{hypo}
+\declaretheorem[sibling=defn,style=thmbox, name=공리]{post}
+\declaretheorem[sibling=defn,style=thmbox, name=정의]{df}
+
+\declaretheorem[sibling=defn,style=thmbox, name=관찰]{obs}
+\declaretheorem[sibling=defn,style=thmbox, name=주의]{warn}
+\declaretheorem[sibling=defn,style=thmbox, name=질문]{que}
+
+\declaretheorem[sibling=defn,style=exerbox, name=연습문제]{exer}
+
+\declaretheorem[style=thmproofbox, name=증명]{replacementproof}
+\renewenvironment{proof}[1][\proofname]{\vspace{-10pt}\begin{replacementproof}}{\end{replacementproof}}

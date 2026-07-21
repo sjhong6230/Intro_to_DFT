@@ -1,0 +1,123 @@
+\usepackage[a4paper,left=20mm,right=20mm,top=40mm,bottom=40mm]{geometry}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath, amsthm, amsfonts, kotex, enumitem, setspace, lipsum, amssymb, mathtools, chngcntr, tikz, tikz-cd, graphicx, scalerel, graphbox, stmaryrd, float, colortbl, multirow, multicol, caption, subcaption, pgffor, appendix, makeidx, physics, bbm}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue]{hyperref}
+\usepackage{newtxtext, newtxmath}
+\setstretch{1.2}
+
+% Upper cases
+
+\foreach \x in {A,...,Z}{%
+\expandafter\xdef\csname bb\x\endcsname{\noexpand\ensuremath{\noexpand\mathbb{\x}}}
+\expandafter\xdef\csname cal\x\endcsname{\noexpand\ensuremath{\noexpand\mathcal{\x}}}
+\expandafter\xdef\csname frak\x\endcsname{\noexpand\ensuremath{\noexpand\mathfrak{\x}}}
+\expandafter\xdef\csname bf\x\endcsname{\noexpand\ensuremath{\noexpand\mathbf{\x}}}
+}
+
+\newcommand{\NN}{\bbN}
+\newcommand{\ZZ}{\bbZ}
+\newcommand{\QQ}{\bbQ}
+\newcommand{\RR}{\bbR}
+\newcommand{\CC}{\bbC}
+
+% Lower cases
+
+\foreach \x in {a,...,z}{%
+\expandafter\xdef\csname cal\x\endcsname{\noexpand\ensuremath{\noexpand\mathcal{\x}}}
+\expandafter\xdef\csname frak\x\endcsname{\noexpand\ensuremath{\noexpand\mathfrak{\x}}}
+\expandafter\xdef\csname bf\x\endcsname{\noexpand\ensuremath{\noexpand\mathbf{\x}}}
+}
+
+
+% Brackets
+
+\newcommand{\inner}[2]{\left\langle#1, #2\right\rangle}
+
+\newcommand{\gen}[1]{\left\langle#1\right\rangle}
+
+\newcommand{\floor}[1]{\left\lfloor#1\right\rfloor}
+\newcommand{\ceil}[1]{\left\lceil#1\right\rceil}
+
+% Lie groups and algebras
+
+\DeclareMathOperator{\GL}{GL}
+\DeclareMathOperator{\SL}{SL}
+\DeclareMathOperator{\Or}{O}
+\DeclareMathOperator{\SO}{SO}
+\DeclareMathOperator{\U}{U}
+\DeclareMathOperator{\SU}{SU}
+
+\DeclareMathOperator{\gl}{\mathfrak{gl}}
+\DeclareMathOperator{\sll}{\mathfrak{sl}}
+\DeclareMathOperator{\so}{\mathfrak{so}}
+\DeclareMathOperator{\su}{\mathfrak{su}}
+
+
+% Operators
+
+\DeclareMathOperator{\diag}{diag}
+
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\coker}{coker}
+\DeclareMathOperator{\coim}{coim}
+
+\DeclareMathOperator{\diam}{diam}
+
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Aut}{Aut}
+
+\DeclareMathOperator{\rad}{rad}
+\DeclareMathOperator{\Spec}{Spec}
+\DeclareMathOperator{\Specm}{Spec_m}
+\DeclareMathOperator{\ann}{ann}
+\DeclareMathOperator{\Supp}{Supp}
+\DeclareMathOperator{\Ass}{Ass}
+
+\DeclareMathOperator{\Var}{Var}
+\DeclareMathOperator{\Cov}{Cov}
+
+\DeclareMathOperator{\sgn}{sgn}
+
+% Shortcuts
+
+\newcommand{\vn}{\varnothing}
+
+\newcommand{\tp}{^{\top}} % transpose
+\newcommand{\inv}{^{-1}}
+\newcommand{\xra}[1]{\xrightarrow{#1}}
+\newcommand{\xhra}[1]{\xhookrightarrow{#1}}
+\newcommand{\xonto}[1]{\overset{#1}{\twoheadrightarrow}}
+
+\newcommand{\inj}{\hookrightarrow}
+\newcommand{\onto}{\twoheadrightarrow}
+
+\newcommand{\writeunder}[2]{\underset{#1}{\underbrace{#2}}}
+
+\newcommand{\actson}{\,\rotatebox[origin=c]{270}{$\circlearrowright$}\,}
+\newcommand{\nostca}{\,\rotatebox[origin=c]{90}{$\circlearrowleft$}\,}
+
+\newcommand{\disp}{\displaystyle}
+
+\newcommand{\eps}{\epsilon}
+\newcommand{\dt}{\delta}
+\newcommand{\one}{\mathbf{1}}
+
+\newcommand{\RHS}{\mathrm{RHS}}
+\newcommand{\LHS}{\mathrm{LHS}}
+
+\newcommand{\wrt}{with respect to}
+
+\newenvironment{enum}
+	{\begin{enumerate}[leftmargin=*, noitemsep, topsep=0pt, label=(\alph*)]}
+	{\end{enumerate}}
+
+\newenvironment{enumroman}
+	{\begin{enumerate}[leftmargin=*, noitemsep, topsep=0pt, label=(\roman*)]}
+	{\end{enumerate}}
+
+\numberwithin{equation}{section}
+
+\input{Configs/thmstyles}
+
+\allowdisplaybreaks

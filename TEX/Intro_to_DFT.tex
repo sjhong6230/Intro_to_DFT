@@ -1,0 +1,68 @@
+\documentclass[12pt]{book}
+
+\input{Configs/configs}
+\input{Configs/formats}
+
+\usetikzlibrary{calc,arrows.meta,angles,quotes}
+
+\tikzset{cross/.style={cross out, draw=black, minimum size=2*(#1-\pgflinewidth), inner sep=0pt, outer sep=0pt},
+%default radius will be 1pt. 
+cross/.default={5pt}}
+
+\begin{document}
+\frontmatter
+\pagestyle{empty}
+\begin{titlepage}
+    \vspace*{2cm}
+    
+    \noindent
+    \vspace*{0.5cm}
+    {\Huge \bf Introduction to Density Functional Theory}
+    
+    \vspace{1.5cm}
+    \epigraph{{\it \large Introduction to Density Functional Theory}}%
+    { \textsc{2nd Edition}}
+    \null\vfill
+    \vspace*{1cm}
+    \noindent
+    \hfill
+    \begin{minipage}{0.7\linewidth}
+        \begin{flushright}
+            \printauthordate
+        \end{flushright}
+    \end{minipage}
+    %
+    \begin{minipage}{0.02\linewidth}
+        \rule{1pt}{70pt}
+    \end{minipage}
+    \titlepagedecoration
+\end{titlepage}
+
+
+\pagestyle{plain}
+\input{./intro.tex}
+
+\renewcommand{\contentsname}{차례}
+\tableofcontents
+
+\mainmatter
+\pagestyle{fancy}
+
+\input{./chapter1/chapter1.tex}
+
+\begin{appendix}
+\renewcommand{\thechapter}{A\arabic{chapter}}
+\end{appendix}
+
+\backmatter
+\pagestyle{plain}
+
+\renewcommand{\bibname}{참고문헌}
+
+\bibliographystyle{unsrt}
+\bibliography{references}
+\addcontentsline{toc}{chapter}{참고문헌}
+
+\nocite{*}
+
+\end{document}

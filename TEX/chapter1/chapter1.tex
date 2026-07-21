@@ -1,0 +1,464 @@
+\chapter{양자역학 및 고체물리 복습}
+\section{1차원 Bloch 정리와 에너지 밴드 구조}
+
+고체물리에서 다루는 고체는 보통 주기적인 결정 구조를 가지고 있으며, 이러한 주기성을 이용하여 전자의 파동함수를 기술할 수 있다. 실제 고체에는 불순물이나 결함이 존재하고, 무한히 반복되는 결정 구조가 아니라 유한한 크기를 가지고 있다. 하지만, 고체의 크기가 충분히 크고, 순도가 높으며, 경계면에서 충분히 떨어진 중심부를 기술하고자 하는 경우에는 주기성을 가정하는 것이 가능하다. 이러한 주기성을 가정하면, 전자의 파동함수는 Bloch 정리에 의해 훨씬 쉽게 기술할 수 있다.
+
+\begin{thm}[1차원 Bloch 정리]
+    퍼텐셜 $V(x)$가 주기적이라고 하자. 즉, 어떤 양의 실수 $a$에 대하여
+    \begin{equation}
+        V(x+a) = V(x)
+    \end{equation}
+    가 모든 $x$에 대하여 성립한다고 하자. 전자의 고유상태는 아래와 같은 꼴로 표현될 수 있다.
+    \begin{equation}
+        \psi_k(x) = e^{ikx} u_k(x)
+    \end{equation}
+    여기서 $u_k(x)$는 주기적 함수로서, $u_k(x+a) = u_k(x)$를 만족한다. 즉, 전자의 파동함수는 평면파와 주기적 함수의 곱으로 표현될 수 있다.
+\end{thm}
+
+\begin{proof}[Bloch 정리의 첫번째 증명]
+    Bloch 정리를 증명하기 위해, 먼저 1차원 Schrödinger 방정식을 고려하자.
+    \begin{equation}
+        -\frac{\hbar^2}{2m} \frac{d^2 \psi(x)}{dx^2} + V(x) \psi(x) = E \psi(x)
+    \end{equation}
+    여기서 $V(x)$는 주기적 퍼텐셜이다. 즉, $V(x+a) = V(x)$이다.
+
+    이제, $\hat{T}_a$를 평행이동 연산자로 정의하자. 즉,
+    \begin{equation}
+        \hat{T}_a \psi(x) = \psi(x+a)
+    \end{equation}
+    이때, $\hat{T}_a$는 Schrödinger 방정식과 교환한다. 즉,
+    \begin{equation}
+        \hat{T}_a \hat{H} = \hat{H} \hat{T}_a
+    \end{equation}
+    여기서 $\hat{H}$는 Hamiltonian 연산자이다.
+
+    따라서, $\psi(x)$가 Schrödinger 방정식의 고유함수라면, $\hat{T}_a \psi(x)$도 고유함수이다. 즉,
+    \begin{equation}
+        \hat{H} (\hat{T}_a \psi(x)) = E (\hat{T}_a \psi(x))
+    \end{equation}
+
+    이제, $\hat{T}_a$의 고유값을 고려하자. $\hat{T}_a$는 유니터리 연산자이므로, 그 고유값은 복소수 단위원에 속한다. 즉,
+    \begin{equation}
+        \hat{T}_a \psi(x) = e^{i\theta(a)} \psi(x)
+    \end{equation}
+    여기서 $\theta(a)$는 $a$에 의존하는 실함수이다. 한편,
+    \begin{equation}
+        \hat{T}_a \hat{T}_b = \hat{T}_{a+b}
+    \end{equation}
+    이므로, $\theta(a)$는 선형 함수여야 한다. 즉, $\theta(a) = ka$로 두면,
+    \begin{equation}
+        \hat{T}_a \psi(x) = e^{ika} \psi(x)
+    \end{equation}
+    이고,
+    \begin{equation}
+        \hat{T}_a (e^{-ikx} \psi(x)) = e^{-ik(x+a)} \psi(x+a) = e^{-ikx} e^{-ika} e^{ika} \psi(x) = e^{-ikx} \psi(x)
+    \end{equation}
+    이므로 $e^{-ikx} \psi(x)$는 주기적 함수임을 알 수 있다. 따라서, $\psi(x)$는 다음과 같이 표현될 수 있다.
+    \begin{equation}
+        \psi(x) = e^{ikx} u_k(x)
+    \end{equation}
+    여기서 $u_k(x)$는 주기적 함수로서, $u_k(x+a) = u_k(x)$를 만족한다. 이는 Bloch 정리의 결론과 일치한다.
+\end{proof}
+
+위의 증명은 수학적으로 깔끔하다. 한편, 수학적으로는 조금 덜 깔끔하지만, 실제 고체물리에서 Bloch 정리를 이용해 계산을 진행할 때 유용한 증명이 있다.~\cite{Ashcroft76}
+
+\begin{proof}[Bloch 정리의 두번째 증명]
+    이 증명은 운동량 공간에서 이루어진다. 파동함수를 운동량 공간에서 전개하면 아래와 같다.
+
+    \begin{equation}
+        \psi(x) = \int \frac{\dd q}{2\pi} \, e^{iqx} \tilde{\psi}(q)
+    \end{equation}
+
+    한편, 해밀토니안은 아래와 같다.
+
+    \begin{equation}
+        \hat{H} = \frac{\hat{p}^2}{2m} + V(x)
+    \end{equation}
+
+    퍼텐셜이 주기적이므로, V(x)는 아래와 같이 푸리에 급수로 쓸 수 있다.
+
+    \begin{equation}
+        V(x) = \sum_G e^{iGx} \, \tilde{V}(G), \,\, G = \frac{2\pi n}{a} \,\, (n \in \ZZ)
+    \end{equation}
+
+    해밀토니안의 운동에너지 부분은 아래와 같이 쓰여진다.
+
+    \begin{equation}
+        \frac{\hat{p}^2}{2m} \psi(x) = \int \frac{\dd q}{2\pi} \, e^{iqx} \frac{q^2}{2m} \tilde{\psi}(q)
+    \end{equation}
+
+    퍼텐셜 에너지 부분은 조금 계산이 필요하다.
+
+    \begin{align}
+    \begin{split}
+        V(x) \psi(x) &= \qty(\sum_G e^{iGx} \, V(G))\qty(\int \frac{\dd q}{2\pi} \, e^{iqx}\tilde{\psi}(q) ) \\ &= \sum_G \int \frac{\dd q}{2\pi} e^{i(q+G)x} \tilde{V}(G)\tilde{\psi}(q) \\ &=
+        = \sum_G \int \frac{\dd q}{2\pi} e^{iqx} \tilde{V}(G)\tilde{\psi}(q-G) \quad (q+G \rightarrow q)
+    \end{split}
+    \end{align}
+
+    따라서, 위치 기저에서 슈뢰딩거 방정식은 아래와 같이 써진다.
+
+    \begin{equation}
+        \int \frac{\dd q}{2 \pi} \, \qty[\qty(\frac{q^2}{2m} - E)\tilde{\psi}(q) + \sum_G \tilde{V}(G) \tilde{\psi}(q-G)] = 0
+    \end{equation}
+
+    따라서,
+    \begin{equation}
+        \qty(\frac{q^2}{2m} - E)\tilde{\psi}(q) + \sum_G \tilde{V}(G) \tilde{\psi}(q-G) = 0
+    \end{equation}
+
+    이고, $q = k-G$라고 두고, 합하는 $G$를 $G'$이라고 바꾸면,
+
+    \begin{equation}
+        \qty(\frac{(k-G)^2}{2m} - E)\tilde{\psi}(k-G) + \sum_{G'} \tilde{V}(G'-G) \tilde{\psi}(k-G') = 0
+    \end{equation}
+
+    이 된다.
+
+    이제부터 중요하다. 위의 식은 $\psi(k-G)$를 각 $k$에 대해 $G$를 index로 가지는 벡터로 보면 아래와 같이 쓸 수 있다.
+
+    \begin{equation}
+        \sum_{G'} \tilde{H}_{GG'}(k) \psi(k-G') = 0
+    \end{equation}
+
+    한편 운동량 공간에서 슈뢰딩거 방정식을 쓰면,
+
+    \begin{equation}
+        \int \frac{\dd q_2}{2\pi} \mel{q_1}{\hat{H} - E}{q_2} \tilde{\psi}(q_2) = \int \frac{\dd q_2}{2\pi} \tilde{H}(q_1, q_2) \tilde{\psi}(q_2) = 0
+    \end{equation}
+
+    두 식의 꼴을 비슷하게 맞춰보자. 첫번째 식에서, $k$와 $k+2\pi / a$는 $G$로 연결되어 있으므로 index를 한 칸씩 옮기면 똑같은 식을 준다. 따라서 서로 독립적인 식들만 따지기 위해 $-\pi / a$에서 $+\pi /a$까지 $k$로 적분을 하면,
+
+    \begin{equation}
+        \int_{-\pi / a}^{+\pi / a} \frac{\dd k}{2\pi } \sum_{G'} \tilde{H}_{GG'}(k) \psi(k-G') = 0
+    \end{equation}
+
+    이 되고, 이게 전체 슈뢰딩거 방정식인 두번째 식과 일치해야 한다.
+
+    따라서,
+
+    \begin{equation}
+        \tilde{H}(k-G,k-G') = \tilde{H}_{GG'}(k)
+    \end{equation}
+
+    가 되고, $q_1$과 $q_2$가 $2 \pi / a$의 정수배 차이 외의 차이가 나면 $\tilde{H}(q_1, q_2) = 0$이 된다.
+
+    따라서 우리는 ``실수''차원 행렬 $\tilde{H}(q_1, q_2)$를 ``실수''개의 ``정수''차원 행렬 $\tilde{H}_{GG'}(k)$들로 block 대각 분해를 한 것이 되며, 각 부분 공간은 $k \in [-\pi / a, +\pi /a)$로 특정이 된다.
+
+    따라서, 특정 $k$에 해당하는 부분공간에서
+    \begin{equation}
+        \psi_k(x) = \sum_G e^{i(k+G)x}\tilde{\psi}(k+G)  = e^{ikx} \sum_{G} e^{iGx} \tilde{\psi}(k+G) = e^{ikx} u_k(x)
+    \end{equation}
+
+    가 되어 증명이 끝난다.
+\end{proof}
+
+위의 두번째 증명은 실제로 고체물리에서 평면파 기저를 가지고 계산을 진행할 때 매우 유용하다. 또한 Bloch 정리가 왜 주기성을 가지고 있을 때 유용한 정리인지 보여준다. 매우 큰 행렬을 다루는 문제를, 각 $k$에 대해 작은 행렬을 다루는 문제로 바꾸어 주기 때문이다.
+
+이렇게 Bloch 정리를 이용하면 전체 슈뢰딩거 방정식의 고유값 문제를, 각 $k$에 대해 작은 고유값 문제로 나누어 풀 수 있다.
+\begin{equation}
+    \hat{H} \psi_{nk}(x) = E_{nk} \psi_{nk}(x)
+\end{equation}
+
+위의 식에 $\psi_{nk}(x) = e^{ikx} u_{nk}(x)$를 대입하면, $u_{nk}(x)$에 대한 방정식이 나온다.
+\begin{equation}
+    \hat{H}_{k} u_{nk}(x) = E_{nk} u_{nk}(x)
+\end{equation}
+여기서 $\hat{H}_{k} = e^{-ikx} \hat{H} e^{ikx}$는 각 $k$에 대해 정의되는 Hamiltonian 연산자이다. 위의 식을 풀어 쓰면,
+\begin{equation}
+    \hat{H}_{k} = \frac{(\hat{p} + \hbar k)^2}{2m} + V(x)
+\end{equation}
+가 된다.
+
+각 $k$에 대해 고유값 문제를 풀면, 고유값 $E_{nk}$를 얻을 수 있으며, $k \in [-\pi / a, +\pi /a)$에 대해 $E_{nk}$를 그린 것을 전자의 밴드 구조라고 한다. 이때 $n$은 밴드 인덱스, $k$는 crystal momentum이다.
+
+\section{3차원 Bloch 정리와 Brillouin zone}
+
+이제 3차원 Bloch 정리를 살펴보자. 3차원 Bloch 정리는 1차원 Bloch 정리와 거의 동일하다. 다만, 1차원에서의 주기적 퍼텐셜이 3차원에서는 결정 격자에 따라 주기적이라는 점이 다르다.
+
+주기적인 결정 구조는 아래와 같이 정의된다.
+
+\begin{df}
+    (3차원 결정 격자)
+
+    결정 격자는 3개의 선형 독립적인 벡터 $\vb{a}_1, \vb{a}_2, \vb{a}_3$에 의해 정의된다. 즉, 결정 격자에 속하는 모든 점 $\vb{R}$은 아래와 같이 표현될 수 있다.
+    \begin{equation}
+        \vb{R} = n_1 \vb{a}_1 + n_2 \vb{a}_2 + n_3 \vb{a}_3, \quad n_1, n_2, n_3 \in \ZZ    
+    \end{equation}
+\end{df}
+
+여기서 주의할 점은 같은 결정 격자를 나타내는 벡터 $\vb{a}_1, \vb{a}_2, \vb{a}_3$는 여러 가지가 있을 수 있다는 점이다. 즉, 결정 격자를 나타내는 벡터는 유일하지 않다.
+
+주어진 격자의 역격자는 아래와 같이 정의된다.
+
+\begin{df}
+    (역격자)
+
+    주어진 격자에 대해, 역격자는 아래 조건을 만족하는 벡터 $\vb{G}$들의 집합으로 정의된다.
+    \begin{equation}
+        e^{i \vb{G} \cdot \vb{R}} = 1, \quad \forall \vb{R} \in \text{Lattice}
+    \end{equation}
+\end{df}
+
+역격자가 유용한 것은, $\vb{G}$가 역격자에 속하면, $e^{i \vb{G} \cdot \vb{R}} = 1$이므로, $e^{i \vb{G} \cdot \vb{r}}$는 결정 격자에 대해 주기적이라는 점이다. 따라서, 주기적인 퍼텐셜 $V(\vb{r})$는 역격자 벡터 $\vb{G}$에 대해 푸리에 급수로 전개될 수 있다.
+\begin{equation}
+    V(\vb{r}) = \sum_{\vb{G}} e^{i \vb{G} \cdot \vb{r}} \tilde{V}(\vb{G})
+\end{equation}
+
+한편, 주어진 격자의 Wigner-Seitz cell은 아래와 같이 정의된다.
+
+\begin{df}
+    (Wigner-Seitz cell)
+
+    주어진 격자에 대해, Wigner-Seitz cell은 아래 조건을 만족하는 점들의 집합으로 정의된다.
+    \begin{equation}
+        \text{WS cell} = \qty{\vb{r} \in \RR^3 | |\vb{r}| < |\vb{r}-\vb{R}|, \forall \vb{R} \in \text{Lattice}, \vb{R} \neq 0}
+    \end{equation}
+\end{df}
+
+즉, Wigner-Seitz cell은 격자점에서 가장 가까운 점들의 집합이다. Wigner-Seitz cell은 결정 격자에 대해 유일하게 정의된다.
+
+주어진 격자에 대해서, 그 역격자의 Wigner-Seitz cell은 (1st) Brillouin zone이라고 한다. 즉, (1st) Brillouin zone은 역격자에 대해 정의된 Wigner-Seitz cell이다. 이 Brillouin zone이 중요한 이유는, Bloch 정리에 의해 $\vb{k}$와 $\vb{k+G}$는 중복되는 벡터이므로, $\vb{k}$를 Brillouin zone 안으로 제한할 수 있다는 점이다. 따라서, Bloch 정리에 의해 전자의 밴드 구조는 Brillouin zone 안에서 정의된다.
+
+따라서, 3차원 Bloch 정리는 아래와 같이 쓸 수 있다.
+
+\begin{thm}
+    (3차원 Bloch 정리)
+
+    퍼텐셜 $V(\vb{r})$가 주기적이라고 하자. 즉, 격자에 속하는 모든 벡터 $\vb{R}$에 대하여
+    \begin{equation}
+        V(\vb{r}+\vb{R}) = V(\vb{r})
+    \end{equation}
+    가 모든 $\vb{r}$에 대하여 성립한다고 하자. 전자의 고유상태는 아래와 같은 꼴로 표현될 수 있다.
+    \begin{equation}
+        \psi_{\vb{k}}(\vb{r}) = e^{i\vb{k}\cdot\vb{r}} u_{\vb{k}}(\vb{r})
+    \end{equation}
+    여기서 $u_{\vb{k}}(\vb{r})$는 주기적 함수로서, $u_{\vb{k}}(\vb{r}+\vb{R}) = u_{\vb{k}}(\vb{r})$를 만족한다. 즉, 전자의 파동함수는 평면파와 주기적 함수의 곱으로 표현될 수 있다. 이 때 $\vb{k}$는 Brillouin zone 안에 속하는 벡터로 제한할 수 있다.
+\end{thm}
+
+이 때, 파동함수의 주기적인 부분 $u_{\vb{k}}(\vb{r})$은 아래와 같이 역격자 벡터 $\vb{G}$에 대해 푸리에 급수로 전개될 수 있다.
+\begin{equation}
+    u_{\vb{k}}(\vb{r}) = \sum_{\vb{G}} e^{i \vb{G} \cdot \vb{r}} \tilde{u}_{\vb{k}}(\vb{G})
+\end{equation}
+
+위의 결과들을 모두 종합하면, 운동량 공간에서 $u_{n\vb{k}}(\vb{r})$에 대한 슈뢰딩거 방정식은 아래와 같이 쓸 수 있다.
+\begin{equation}
+    \qty(\frac{(\vb{k}+\vb{G})^2}{2m} - E_{n\vb{k}})\tilde{u}_{n\vb{k}}(\vb{G}) + \sum_{\vb{G'}} \tilde{V}(\vb{G}-\vb{G'}) \tilde{u}_{n\vb{k}}(\vb{G'}) = 0
+\end{equation}
+
+\section{Tight-binding model과 에너지 밴드 구조}
+
+이번 단원에서는 tight-binding model을 이용하여 에너지 밴드 구조를 계산하는 방법을 살펴보자. Tight-binding model은 원자 오비탈을 가지고 주기적 퍼텐셜 내의 전자의 파동함수를 구성하는 방법이다. 즉, 원자 오비탈을 이용하는 것이 유효할 정도로 전자가 원자에 국소화되어 있는 경우에 유용하다.
+
+간단한 예시로 1차원에 수소 원자가 격자 상수 $a$로 주기적으로 배열되어 있다고 생각해보자. 만약 $a$가 매우 큰 경우에는, 각 수소 원자의 전자는 거의 독립적으로 존재하며, 각 원자에 대해 $1s$ 오비탈을 가진다. 이때, $n$번째 원자에 대해 $1s$ 오비탈을 $\phi_n(x)$라고 하자. 
+
+이 상태에서 격자 상수 $a$를 조금씩 줄이면, 각 원자의 전자가 옆의 원자핵을 느끼게 되면서 $1s$ 오비탈의 에너지가 변하게 된다. Tight-binding model은 이러한 변화를 고려하여, 전자의 파동함수를 각 원자 오비탈의 선형 결합으로 표현한다. 즉, 전자의 파동함수 $\psi_k(x)$는 아래와 같이 쓸 수 있다.
+\begin{equation}
+    \psi_k(x) = \frac{1}{\sqrt{N}} \sum_n e^{ikna} \phi_n(x)
+\end{equation}
+
+위의 파동함수가 Bloch 정리를 만족함은 쉽게 알 수 있다.
+\begin{equation}
+    \psi_k(x+a) = \frac{1}{\sqrt{N}} \sum_n e^{ikna} \phi_n(x+a) = \frac{1}{\sqrt{N}} \sum_n e^{ikna} \phi_{n-1}(x) = e^{ika} \frac{1}{\sqrt{N}} \sum_m e^{ikma} \phi_m(x) = e^{ika} \psi_k(x)
+\end{equation}
+
+이제 해밀토니안을 아래와 같이 나누자.
+\begin{equation}
+    \hat{H} = \hat{H}^{\rm at}_n + \Delta \hat{H}_n
+\end{equation}
+여기서 $\hat{H}^{\rm at}_n$은 $n$번째 원자에 대한 원자 해밀토니안이고, $\Delta \hat{H}_n$은 $n$번째 원자에 대한 다른 원자들의 perturbation이다. 또한, $E_0$는 각 원자의 $1s$ 오비탈의 에너지이다.
+
+이제 nearest neighbor approximation을 적용하여, $\Delta \hat{H}_n$을 $n$번째 원자와 인접한 원자들에 대해서만 고려하자. 즉,
+\begin{equation}
+    \mel{\phi_m}{\Delta \hat{H}^{\rm at}_n}{\phi_n} = 0, \quad |m-n| > 1
+\end{equation}
+
+$\mel{\phi_{n-1}}{\hat{H}^{\rm at}_n}{\phi_n} = \mel{\phi_{n+1}}{\hat{H}^{\rm at}_n}{\phi_n} = t$라고 하자. 한편, 정의에 의해 $\mel{\phi_n}{\hat{H}_n^{\rm at}}{\phi_n} = E_0$이다. 또한 아래와 같은 근사도 적용하자.
+\begin{equation}
+    \braket{\phi_m}{\phi_n} = 0, \quad |m-n| > 1
+\end{equation}
+
+$\braket{\phi_{n-1}}{\phi_n} = \braket{\phi_{n+1}}{\phi_n} = S$라고 하자. 그러면, 
+\begin{align}
+\begin{split}
+    \mel{\psi_k}{\hat{H}}{\psi_k} &= E_0 + \frac{1}{N} \sum_m \sum_n e^{ikna} e^{-ikma} \mel{\phi_m}{\Delta \hat{H}_n}{\phi_n} \\ &= E_0 + \frac{1}{N}\sum_n e^{ikna} e^{-ik(n+1)a} \mel{\phi_{n+1}}{\Delta \hat{H}_n}{\phi_n} + \frac{1}{N}\sum_n e^{ikna} e^{-ik(n-1)a} \mel{\phi_{n-1}}{\Delta \hat{H}_n}{\phi_n} \\ &= E_0 + \frac{1}{N}\sum_n e^{-ika} \mel{\phi_{n+1}}{\Delta \hat{H}_n}{\phi_n} + \frac{1}{N}\sum_n e^{ika} \mel{\phi_{n-1}}{\Delta \hat{H}_n}{\phi_n} \\ &= E_0 + 2t \cos(ka)
+\end{split}
+\end{align}
+\begin{align}
+\begin{split}
+    \braket{\psi_k}{\psi_k} &= 1 + \frac{1}{N} \sum_m \sum_n e^{ikna} e^{-ikma} \braket{\phi_m}{\phi_n} \\ &= 1 + \frac{1}{N}\sum_n e^{ikna} e^{-ik(n+1)a} \braket{\phi_{n+1}}{\phi_n} + \frac{1}{N}\sum_n e^{ikna} e^{-ik(n-1)a} \braket{\phi_{n-1}}{\phi_n} \\ &= 1 + \frac{1}{N}\sum_n e^{-ika} \braket{\phi_{n+1}}{\phi_n} + \frac{1}{N}\sum_n e^{ika} \braket{\phi_{n-1}}{\phi_n} \\ &= 1 + 2S \cos(ka)
+\end{split}
+\end{align}
+
+보통 tight-binding model에서는 $S \ll 1$이므로, $\braket{\psi_k}{\psi_k} \approx 1$로 근사할 수 있다. 따라서, 전자의 에너지는 아래와 같이 쓸 수 있다.
+\begin{equation}
+    E(k) = \frac{\mel{\psi_k}{\hat{H}}{\psi_k}}{\braket{\psi_k}{\psi_k}} \approx E_0 + 2t \cos(ka)
+\end{equation}
+
+위의 결과를 분석해보자.
+\begin{obs}
+(1D Tight-binding model의 결과 분석)
+\begin{enumerate}
+    \item $t$는 한 원자의 오비탈과 인접한 원자의 오비탈 사이의 해밀토니안 행렬 성분이므로, 한 원자에서 다른 원자로 넘어가는 느낌을 살려서 hopping parameter라고 부른다. Hopping parameter의 부호는 원자 오비탈의 모양에 따라 달라진다. 우리가 생각한 $1s$ 오비탈의 경우에는 $t < 0$이다. (왜 그런가?)
+    \item 원자에서는 $E_0$ 하나만 있던 에너지가, $k$ 값에 따라서 $[E_0 - 2t, E_0 + 2t]$로 에너지가 갈라지게 된다. $k=0$에서는 인접한 원자 사이의 오비탈의 부호가 서로 같은 bonding 상태가 되어 에너지가 낮아지고, $k = \pi / a$에서는 인접한 원자 사이의 오비탈의 부호가 서로 다른 anti-bonding 상태가 되어 에너지가 높아진다.
+    \item $E(k)$는 $2\pi /a$의 주기를 가지는 주기함수이다. 즉, Brillouin zone 안에서만 $E(k)$를 그리면 충분하다.
+\end{enumerate}
+\end{obs}
+
+조금 더 복잡한 예시로 graphene을 생각해보자. Graphene은 2차원 육각형 격자 구조를 가지며, 각 격자점에는 탄소 원자가 존재한다. Graphene의 단위 격자는 두 개의 탄소 원자를 포함하고 있으며, 이를 A와 B sublattice라고 부른다. Tight-binding model을 이용하여 Graphene의 에너지 밴드 구조를 계산할 수 있다.
+
+\begin{figure}[!ht]
+\centering
+\begin{tikzpicture}[
+    x=1.25cm,
+    y=1.25cm,
+    bond/.style={
+        line width=0.8pt
+    },
+    A site/.style={
+        circle,
+        draw=black,
+        fill=white,
+        minimum size=5.5pt,
+        inner sep=0pt
+    },
+    B site/.style={
+        circle,
+        draw=black,
+        fill=black,
+        minimum size=5.5pt,
+        inner sep=0pt
+    },
+    vector/.style={
+        -{Latex[length=2.2mm]},
+        line width=1pt
+    }
+]
+
+% Nearest-neighbor vectors.
+% The nearest-neighbor distance is one.
+\coordinate (d1) at (0,1);
+\coordinate (d2) at ({sqrt(3)/2},-0.5);
+\coordinate (d3) at ({-sqrt(3)/2},-0.5);
+
+% Primitive vectors of the triangular Bravais lattice.
+% The angle between a1 and a2 is 120 degrees.
+\coordinate (a1) at ({sqrt(3)},0);
+\coordinate (a2) at ({-sqrt(3)/2},1.5);
+
+% Compact 3 x 3 set of primitive cells.
+\foreach \m in {-1,...,1}{
+    \foreach \n in {-1,...,1}{
+
+        % Position of the A-sublattice site.
+        \coordinate (A-\m-\n) at
+            ($\m*(a1)+\n*(a2)$);
+
+        % Position of the B-sublattice site.
+        \coordinate (B-\m-\n) at
+            ($(A-\m-\n)+(d1)$);
+
+        % Three nearest-neighbor bonds from each A site.
+        \draw[bond]
+            (A-\m-\n) -- ($(A-\m-\n)+(d1)$);
+
+        \draw[bond]
+            (A-\m-\n) -- ($(A-\m-\n)+(d2)$);
+
+        \draw[bond]
+            (A-\m-\n) -- ($(A-\m-\n)+(d3)$);
+    }
+}
+
+% Draw lattice sites on top of the bonds.
+\foreach \m in {-1,...,1}{
+    \foreach \n in {-1,...,1}{
+        \node[A site] at (A-\m-\n) {};
+        \node[B site] at (B-\m-\n) {};
+    }
+}
+
+% Origin and endpoints of the primitive vectors.
+\coordinate (O)  at (A-0-0);
+\coordinate (P1) at ($(O)+(a1)$);
+\coordinate (P2) at ($(O)+(a2)$);
+
+% Sublattice labels.
+\node[anchor=east]
+    at ($(A-0-0)+(-0.10,0)$) {$A$};
+
+\node[anchor=west]
+    at ($(B-0-0)+(0.10,0)$) {$B$};
+
+% primitive cell
+\coordinate (O)  at (A-0-0);
+\coordinate (P1) at ($(O)+(a1)$);
+\coordinate (P2) at ($(O)+(a2)$);
+
+\draw[
+    black,
+    dashed,
+    line width=0.8pt
+]
+(O)
+-- (P1)
+-- ($(P1)+(a2)$)
+-- (P2)
+-- cycle;
+
+% Primitive lattice vectors.
+\draw[vector]
+    (O) -- (P1)
+    node[midway,below=2pt] {$\mathbf a_1$};
+
+\draw[vector]
+    (O) -- (P2)
+    node[midway,left=2pt] {$\mathbf a_2$};
+
+\end{tikzpicture}
+\caption{Graphene의 격자 구조}
+\end{figure}
+
+위의 그림에서 격자 벡터 $\vb{a}_1 = (a, 0)$, $\vb{a}_2 = (-a/2, \sqrt{3}a/2)$로 두자. 그렇게 되면 A sublattice의 탄소 원자 위치는 $\boldsymbol{\tau}_A = (0, 0)$이고, B sublattice의 탄소 원자 위치는 $\boldsymbol{\tau}_B = (0, a/\sqrt{3}) = \vb{a}_1/3 + 2\vb{a}_2/3$이다.
+
+이제 각 탄소 원자마다 $2p_z$ 오비탈 $\phi(\vb{r})$을 가지고 있다고 하자. $2p_z$ 오비탈의 에너지를 $E_0$라 하자. A sublattice의 $2p_z$ 오비탈로 구성된 Bloch 상태는 아래와 같이 쓸 수 있다.
+\begin{equation}
+    \psi_{\vb{k}}^{A}(\vb{r}) = \frac{1}{\sqrt{N}} \sum_{\vb{R}} e^{i\vb{k} \cdot\vb{R}} \phi_A(\vb{r} - \boldsymbol{\tau}_A - \vb{R})
+\end{equation}
+
+B sublattice의 $2p_z$ 오비탈로 구성된 Bloch 상태는 아래와 같이 쓸 수 있다.
+\begin{equation}
+    \psi_{\vb{k}}^{B}(\vb{r}) = \frac{1}{\sqrt{N}} \sum_{\vb{R}} e^{i\vb{k} \cdot\vb{R}} \phi_B(\vb{r} - \boldsymbol{\tau}_B - \vb{R})
+\end{equation}
+
+전자의 파동함수는 두 sublattice의 Bloch 상태의 선형 결합으로 표현될 수 있다.
+\begin{equation}
+    \psi_{\vb{k}}(\vb{r}) = c_A \psi_{\vb{k}}^{A}(\vb{r}) + c_B \psi_{\vb{k}}^{B}(\vb{r})
+\end{equation}
+
+각 탄소원자를 살펴보면, 3개의 인접한 탄소원자가 존재한다. 따라서 nearest neighbor approximation을 적용하면, 각 sublattice의 Bloch 상태를 기저로 해서 해밀토니안 행렬을 구성할 수 있다.
+\begin{align}
+\begin{split}
+    \mel{\psi_{\vb{k}}^{A}}{\hat{H}}{\psi_{\vb{k}}^{A}} &= E_0, \\
+    \mel{\psi_{\vb{k}}^{B}}{\hat{H}}{\psi_{\vb{k}}^{B}} &= E_0, \\
+    \mel{\psi_{\vb{k}}^{A}}{\hat{H}}{\psi_{\vb{k}}^{B}} &= t \sum_{j=1}^{3} e^{i\vb{k} \cdot \boldsymbol{\delta}_j} = t f(\vb{k})
+    \\
+    \mel{\psi_{\vb{k}}^{B}}{\hat{H}}{\psi_{\vb{k}}^{A}} &= t \sum_{j=1}^{3} e^{-i\vb{k} \cdot \boldsymbol{\delta}_j} = t f^*(\vb{k})
+\end{split}
+\end{align}
+
+($t$는 왜 실수로 둘 수 있는가?) 여기서 $\boldsymbol{\delta}_j$는 A sublattice의 탄소원자에서 B sublattice의 인접한 3개의 탄소원자로 향하는 벡터이다. 즉,
+\begin{align}
+\begin{split}
+    \boldsymbol{\delta}_1 &= \frac{\vb{a}_1}{3} + \frac{2\vb{a}_2}{3}, \\
+    \boldsymbol{\delta}_2 &= -\frac{2\vb{a}_1}{3} - \frac{\vb{a}_2}{3}, \\
+    \boldsymbol{\delta}_3 &= \frac{\vb{a}_1}{3} - \frac{\vb{a}_2}{3}.
+\end{split}
+\end{align}
+
+이 해밀토니안 행렬을 대각화하면, 전자의 에너지 밴드 구조를 얻을 수 있다.
+\begin{equation}
+    E_{\pm}(\vb{k}) = E_0 \pm t |f(\vb{k})|
+\end{equation}
+
+이 밴드 구조를 Brillouin zone 안에서 그려보자. 보통 2차원 이상 Brillouin zone의 경우, 특별히 중요한 점들을 high-symmetry point라고 부른다. Graphene의 경우, Brillouin zone은 육각형이며, 그 안에 $\Gamma$, $K$, $M$ 등의 high-symmetry point가 존재한다. 이 점들을 연결한 경로를 따라 에너지 밴드 구조를 그리면, 전자의 에너지 밴드 구조를 시각적으로 확인할 수 있다.
