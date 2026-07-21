@@ -1,0 +1,320 @@
+\chapter{다전자계와 밀도 범함수 이론}
+\section{다전자계의 기술}
+
+앞선 단원에서는 전부 전자가 1개만 존재하는 계를 다루었다. 그러나 실제 고체는 수많은 전자가 존재하는 다전자계이다. 따라서 다전자계의 기술은 고체물리학에서 매우 중요하다. 다전자계의 해밀토니안은 다음과 같이 표현된다.
+\begin{equation}
+    \hat{H} = \sum_{i=1}^{N} \left( -\frac{\hbar^2}{2m} \nabla_i^2 + V(\mathbf{r}_i) \right) + \sum_{i<j}^{N} \frac{e^2}{4\pi\epsilon_0 |\mathbf{r}_i - \mathbf{r}_j|}
+\end{equation}
+여기서 $N$은 전자의 수, $V(\mathbf{r}_i)$는 외부 퍼텐셜, $\mathbf{r}_i$는 $i$번째 전자의 위치 벡터를 나타낸다. 첫 번째 항은 각 전자의 운동 에너지와 외부 퍼텐셜에 의한 에너지를 나타내며, 두 번째 항은 전자 간의 쿨롱 상호작용을 나타낸다.
+
+앞으로는 위의 식을 좀 더 간단하게 표현하기 위해, atomic unit을 사용할 것이다. 이 단위계에서 길이 단위는 보어 반지름 $a_0 = 4\pi\epsilon_0 \hbar^2 / m e^2$이고, 에너지 단위는 하트리 $E_h = e^2 / 4\pi\epsilon_0 a_0$이다. 이 단위계 하에서 해밀토니안은 다음과 같이 간단하게 표현된다.
+\begin{equation}
+    \hat{H} = \sum_{i=1}^{N} \left( -\frac{1}{2} \nabla_i^2 + V(\mathbf{r}_i) \right) + \sum_{i<j}^{N} \frac{1}{|\mathbf{r}_i - \mathbf{r}_j|}
+\end{equation}
+
+한편, 전자는 페르미온이므로 다전자계 파동함수는 반대칭이어야 한다.
+\begin{equation}
+    \Psi(\mathbf{r}_1, \mathbf{r}_2, \ldots, \mathbf{r}_N) = -\Psi(\mathbf{r}_2, \mathbf{r}_1, \ldots, \mathbf{r}_N)
+\end{equation}
+
+문제를 복잡하게 만드는 것은 전자 간의 쿨롱 상호작용이다. 이 상호작용 항이 없으면, 다전자계의 해밀토니안은 단일 전자 해밀토니안의 합으로 분리될 수 있으며, 전체 파동함수는 단일 전자 파동함수의 Slater determinant로 표현될 수 있다. 그러나 쿨롱 상호작용이 존재하면, 전자들은 서로 상호작용하며, 전체 파동함수는 단일 전자 파동함수의 Slater determinant로 표현될 수 없다.
+
+다전자계 문제의 경우, 전자 개수 $N$에 대해 복잡도가 지수적으로 증가한다. 고체 내의 전자의 개수는 아보가드로 수 수준이므로, 다전자계 문제를 직접적으로 해결하는 것은 현실적으로 불가능하다. 따라서 다전자계 문제를 해결하기 위해 다양한 근사 방법이 개발되었다. 이 근사 방법들의 공통점은, 다전자계 문제를 effective한 단일 전자 문제로 변환하는 것이다.
+
+\section{Hartree-Fock 방정식}
+
+다전자계 문제를 해결하기 위한 여러 근사 방법 중 하나는 Hartree-Fock (HF) 방법이다. HF 방법은 다전자계 파동함수를 단일 Slater determinant로 근사하는 방법이다. 이를 통해, 다전자계 문제를 단일 전자 문제로 변환할 수 있다.
+
+어떤 effective 단일 전자 해밀토니안 $\hat{H}_{\rm eff}$가 있고, 그 해밀토니안의 고유함수 $\phi_i(\mathbf{r})$와 고유값 $\varepsilon_i$가 다음과 같이 주어진다고 하자.
+\begin{equation}
+    \hat{H}_{\rm eff} \phi_i(\mathbf{r}) = \qty(-\frac{1}{2}\nabla^2 + V(\mathbf{r}) + \hat{V}_{\rm eff}) \phi_i(\mathbf{r}) = \varepsilon_i \phi_i(\mathbf{r})
+\end{equation}
+
+이 고유함수들 중 가장 에너지가 낮은 $N$개의 고유함수 $\phi_1(\mathbf{r}), \phi_2(\mathbf{r}), \ldots, \phi_N(\mathbf{r})$를 선택하여, 다전자계 파동함수를 다음과 같이 Slater determinant로 근사할 수 있다.
+\begin{equation}
+    \Psi(\mathbf{r}_1, \mathbf{r}_2, \ldots, \mathbf{r}_N) = \frac{1}{\sqrt{N!}} \begin{vmatrix}
+    \phi_1(\mathbf{r}_1) & \phi_2(\mathbf{r}_1) & \cdots & \phi_N(\mathbf{r}_1) \\
+    \phi_1(\mathbf{r}_2) & \phi_2(\mathbf{r}_2) & \cdots & \phi_N(\mathbf{r}_2) \\
+    \vdots & \vdots & \ddots & \vdots \\
+    \phi_1(\mathbf{r}_N) & \phi_2(\mathbf{r}_N) & \cdots & \phi_N(\mathbf{r}_N)
+    \end{vmatrix}
+\end{equation}
+
+이 다전자계 파동함수를 가지고, 다전자계 해밀토니안의 기대값을 계산하자. 먼저 운동 에너지와 외부 퍼텐셜에 의한 에너지를 계산하면 다음과 같다.
+\begin{align}
+\begin{split}
+    \mel{\Psi}{-\frac{1}{2}\nabla^2 + V(\mathbf{r})}{\Psi} &= \sum_{i=1}^{N} \mel{\phi_i}{-\frac{1}{2}\nabla^2 + V(\mathbf{r})}{\phi_i} \\
+\end{split}
+\end{align}
+
+쿨롱 상호작용에 의한 에너지를 계산하면 다음과 같다.
+\begin{align}
+\begin{split}
+    \mel{\Psi}{\sum_{i<j}^{N} \frac{1}{|\mathbf{r}_i - \mathbf{r}_j|}}{\Psi} &= \frac{1}{2} \sum_{i,j=1}^{N} \qty[ \mel{\phi_i\phi_j}{\frac{1}{|\mathbf{r}_1 - \mathbf{r}_2|}}{\phi_i\phi_j} - \mel{\phi_i\phi_j}{\frac{1}{|\mathbf{r}_1 - \mathbf{r}_2|}}{\phi_j\phi_i} ]
+\end{split}
+\end{align}
+
+위의 결과를 깔끔하게 얻어내려면 second quantization formalism을 사용하는 것이 편리하나, 일단은 $N=2$인 경우에 직접 계산을 하고, 일반화를 하는 방향으로 가자.
+\begin{exer}
+    위의 결과를 $N=2$인 경우에 대해 직접 계산하여 확인하라.
+\end{exer}
+
+그러면 총 에너지는 아래과 같다.
+\begin{equation}
+    E[\phi] = \sum_{i=1}^{N} \mel{\phi_i}{-\frac{1}{2}\nabla^2 + V(\mathbf{r})}{\phi_i} + \frac{1}{2} \sum_{i,j=1}^{N} \qty[ \mel{\phi_i\phi_j}{\frac{1}{|\mathbf{r}_1 - \mathbf{r}_2|}}{\phi_i\phi_j} - \mel{\phi_i\phi_j}{\frac{1}{|\mathbf{r}_1 - \mathbf{r}_2|}}{\phi_j\phi_i} ]
+\end{equation}
+
+이제 위의 총 에너지를 최소화하는 $\phi_i$를 찾는 것이 목표이다. 이를 위해 라그랑주 승수법을 사용하여, $\phi_i$가 정규화 조건을 만족하도록 한다. 즉, 다음과 같은 조건을 추가한다.
+\begin{equation}
+    \braket{\phi_i}{\phi_j} = \delta_{ij}
+\end{equation}
+
+라그랑주 승수법을 적용하면, 다음과 같은 방정식을 얻는다.
+\begin{equation}
+    \fdv{E[\phi]}{\phi_i^*} - \sum_{j=1}^{N} \lambda_{ij} \phi_j = 0
+\end{equation}
+
+에너지의 변분은
+\begin{align}
+\begin{split}
+    \fdv{E[\phi]}{\phi_i^*} &= \qty(-\frac{1}{2}\nabla^2 + V(\mathbf{r}))\phi_i(\vb{r}) + \sum_{j=1}^{N} \qty[ \int \dd^3 \vb{r}' \, \frac{|\phi_j(\vb{r}')|^2}{|\vb{r-r'}|} \phi_i(\vb{r}) -  \int \dd^3 \vb{r}' \, \frac{\phi_j^*(\vb{r}') \phi_j(\vb{r})}{|\vb{r-r'}|} \phi_i(\vb{r}') \phi_j(\vb{r}) ] \\
+    &= \qty(-\frac{1}{2}\nabla^2 + V(\mathbf{r}) + V_{\rm H}(\vb{r})) \phi_i(\vb{r}) - \int \dd^3 \vb{r}' \, V_{\rm X}(\vb{r}, \vb{r}') \phi_i(\vb{r}')
+\end{split}
+\end{align}
+여기서 $\displaystyle V_{\rm H}(\vb{r}) = \sum_{j=1}^{N} \int \dd^3 \vb{r}' \, \frac{|\phi_j(\vb{r}')|^2}{|\vb{r-r'}|}$는 Hartree 퍼텐셜이고, $\displaystyle V_{\rm X}(\vb{r}, \vb{r}') = \sum_{j=1}^{N} \frac{\phi_j^*(\vb{r}') \phi_j(\vb{r})}{|\vb{r-r'}|}$는 exchange 퍼텐셜이다.
+
+이를 종합하면,
+\begin{equation}
+    \qty(-\frac{1}{2}\nabla^2 + V(\mathbf{r}) + V_{\rm H}(\vb{r})) \phi_i(\vb{r}) - \int \dd^3 \vb{r}' \, V_{\rm X}(\vb{r}, \vb{r}') \phi_i(\vb{r}') = \sum_{j=1}^{N} \lambda_{ij} \phi_j(\vb{r})
+\end{equation}
+
+좌변에서 $\phi_i$에 가해지는 연산자는 Hermitian 연산자임을 쉽게 확인할 수 있다. 따라서 $\lambda_{ij}$ 역시 Hermitian 행렬이므로, 적절한 unitary 기저 변환을 통해 $\lambda_{ij}$를 대각화할 수 있다. 따라서 $\lambda_{ij} = \varepsilon_i \delta_{ij}$로 만들 수 있으며, 이때 $\varepsilon_i$는 Hartree-Fock 방정식의 고유값이 된다. 따라서 최종적으로 Hartree-Fock 방정식은 다음과 같이 표현된다.
+\begin{thm}[Hartree-Fock 방정식]
+    \begin{equation}
+        \qty(-\frac{1}{2}\nabla^2 + V(\mathbf{r}) + V_{\rm H}(\vb{r})) \phi_i(\vb{r}) - \int \dd^3 \vb{r}' \, V_{\rm X}(\vb{r}, \vb{r}') \phi_i(\vb{r}') = \varepsilon_i \phi_i(\vb{r})
+    \end{equation}
+    \begin{equation}
+        V_{\rm H}(\vb{r}) = \sum_{j=1}^{N} \int \dd^3 \vb{r}' \, \frac{|\phi_j(\vb{r}')|^2}{|\vb{r-r'}|}, \quad V_{\rm X}(\vb{r}, \vb{r}') = \sum_{j=1}^{N} \frac{\phi_j^*(\vb{r}') \phi_j(\vb{r})}{|\vb{r-r'}|}
+    \end{equation}
+\end{thm}
+
+몇 가지 특징을 확인해보자.
+\begin{obs}
+    (Hartree-Fock 방정식의 특징)
+
+    \begin{enumerate}
+        \item Hartree-Fock 방정식은 단일 전자 방정식이므로, 다전자계 문제를 단일 전자 문제로 변환하였다.
+        \item Hartree-Fock 방정식은 self-consistent field (SCF) 방정식이다. 즉, $\phi_i$를 구하기 위해서는 $V_{\rm H}$와 $V_{\rm X}$를 계산해야 하는데, 이들은 $\phi_i$에 의존한다. 따라서 $\phi_i$를 초기값으로 설정하고, 반복적으로 계산하여 수렴할 때까지 반복해야 한다.
+        \item Hartree 퍼텐셜에서 $\sum_{j=1}^{N} |\phi_j(\vb{r})|^2$는 전자 밀도 $n(\vb{r})$와 같다. 이를 이용하면 Hartree 퍼텐셜을 다음과 같이 표현할 수 있다.
+        \begin{equation}
+            V_{\rm H}(\vb{r}) = \int \dd^3 \vb{r}' \, \frac{n(\vb{r}')}{|\vb{r-r'}|}
+        \end{equation}
+        즉, Hartree 퍼텐셜은 전자 밀도가 주는 고전적인 쿨롱 퍼텐셜이다.
+        \item Exchange 퍼텐셜은 non-local 퍼텐셜이다. 즉, $V_{\rm X}(\vb{r}, \vb{r}')$는 $\vb{r}$과 $\vb{r}'$에 동시에 의존한다. 따라서 Hartree-Fock 방정식은 non-local 방정식이다.
+        \item Exchange 퍼텐셜 항은 Slater determinant의 반대칭성을 보장하기 위해 존재한다. 즉, 이 항은 양자역학적인 페르미온의 반대칭성에 의해 발생하는 항이다.
+        \item Hartree 퍼텐셜에 의한 항과 exchange 퍼텐셜에 의한 항을 합치면, $j=i$인 경우에는 항이 상쇄된다. 이는, 자기 상호작용(self-interaction) 항이 제거됨을 의미한다. 즉, Hartree-Fock 방정식은 self-interaction free이다.
+        \item Hartree-Fock 방정식은 Hartree 퍼텐셜과 exchange 퍼텐셜로 표현되는 전자 쿨롱 상호작용에 의한 유효 퍼텐셜을 넘어서는 전자 간의 상관관계(Correlation)를 완전히 고려하지 못한다.
+    \end{enumerate}
+
+\end{obs}
+
+\section{Hohenberg-Kohn 정리}
+
+Hartree-Fock 방정식은 다전자계 문제를 성공적으로 단일 전자 문제로 변환하였으나, 실제 현상을 잘 설명하지 못하였다. 이는 Hartree-Fock 방정식이 전자 간의 상관관계를 완전히 고려하지 못하기 때문이다. 이를 해결하기 위해, 밀도 범함수 이론(Density Functional Theory, DFT)이 개발되었다. DFT는 전자 밀도 $n(\vb{r})$를 기본 변수로 사용하여 다전자계 문제를 해결하는 방법이다. DFT의 기초는 Hohenberg-Kohn 정리(Hohenberg-Kohn theorem)에 있다.
+
+왜 하필 전자 밀도일까? 다전자계가 어려운 이유는, 다전자계 파동함수에서 위치 변수가 전자 개수인 $N$개 만큼 존재해서 자유도가 $N$에 대해 지수적으로 증가하기 때문이다. 그러나 전자 밀도는 위치 변수 3개만 존재하므로, 자유도가 3개로 제한된다. 따라서 다전자계 문제를 전자 밀도를 기본 변수로 사용하여 해결하면, 문제의 복잡도를 크게 줄일 수 있다.
+
+그런데 전자 밀도를 기본 변수로 사용하여 다전자계 문제를 해결할 수 있는지에 대한 의문이 생긴다. 즉, 전자 밀도만으로 다전자계의 모든 물리적 성질을 결정할 수 있는가? Hohenberg-Kohn 정리는 이에 대한 답을 제공한다.
+
+다전자계의 전자밀도는 아래와 같이 계산할 수 있다.
+\begin{prop}[다전자계의 전자밀도]
+    \begin{equation}
+        n(\vb{r}) = \int \dd^3 \vb{r}_2 \cdots \dd^3 \vb{r}_N \, |\Psi(\vb{r}, \vb{r}_2, \ldots, \vb{r}_N)|^2
+    \end{equation}
+\end{prop}
+
+이 때, 외부 퍼텐셜에 의한 항은 아래와 같이 쓰여진다.
+\begin{equation}
+    \mel{\Psi}{\sum_{i=1}^{N} V(\vb{r}_i)}{\Psi} = \int \dd^3 \vb{r} \, V(\vb{r}) n(\vb{r})
+\end{equation}
+
+다전자계 해밀토니안에서 외부 퍼텐셜 $V(\vb{r})$가 주어지면, 다전자계의 바닥 상태 파동함수 $\Psi_0$와 바닥 상태 전자밀도 $n_0(\vb{r})$가 결정된다. Hohenberg-Kohn 정리는 이 관계를 역으로 말해준다. 즉, 바닥 상태 전자밀도 $n_0(\vb{r})$가 주어지면, 그 바닥 상태 전자 밀도를 주는 외부 퍼텐셜 $V(\vb{r})$이 상수를 제외하고 유일하게 결정된다는 것이다.
+
+\begin{thm}[Hohenberg-Kohn 정리]
+    다전자계에서 바닥 상태 전자밀도 $n_0(\vb{r})$가 주어지면, 그 바닥 상태 전자 밀도를 주는 외부 퍼텐셜 $V(\vb{r})$은 상수를 제외하고 유일하게 결정된다.
+\end{thm}
+
+\begin{proof}
+    논의의 편의를 위해 바닥 상태가 축퇴되어 있지 않다고 가정하자. 귀류법을 사용해서 주어진 바닥 상태 전자밀도 $n_0(\vb{r})$를 주는 외부 퍼텐셜이 두 개 이상 존재한다고 가정하자. 즉, $V_1(\vb{r})$와 $V_2(\vb{r})$가 존재하며, 이 두 퍼텐셜은 상수 차이를 넘어서는 차이가 존재한다고 하자. 이 때, 두 퍼텐셜에 대한 바닥 상태 파동함수를 각각 $\Psi_1$과 $\Psi_2$라고 하자. 그러면 다음과 같은 부등식이 성립한다.
+    \begin{align}
+    \begin{split}
+        E_1 = \mel{\Psi_1}{\hat{H}_1}{\Psi_1} < \mel{\Psi_2}{\hat{H}_1}{\Psi_2} &= \mel{\Psi_2}{\hat{H}_2 + \sum_{i=1}^{N} (V_1(\vb{r}_i) - V_2(\vb{r}_i))}{\Psi_2} \\ &= E_2 + \int \dd^3 \vb{r} \, (V_1(\vb{r}) - V_2(\vb{r})) n_0(\vb{r})
+    \end{split}
+    \end{align}
+
+    반대로 적용해보면,
+    \begin{align}
+    \begin{split}
+        E_2 = \mel{\Psi_2}{\hat{H}_2}{\Psi_2} < \mel{\Psi_1}{\hat{H}_2}{\Psi_1} &= \mel{\Psi_1}{\hat{H}_1 + \sum_{i=1}^{N} (V_2(\vb{r}_i) - V_1(\vb{r}_i))}{\Psi_1} \\ &= E_1 + \int \dd^3 \vb{r} \, (V_2(\vb{r}) - V_1(\vb{r})) n_0(\vb{r})
+    \end{split}
+    \end{align}
+
+    이제 두 부등식을 더하면, $0 < 0$이 되어 모순이 발생한다. 따라서 주어진 바닥 상태 전자밀도 $n_0(\vb{r})$를 주는 외부 퍼텐셜은 상수를 제외하고 유일하게 결정된다.
+\end{proof}
+
+위의 Hohenberg-Kohn 정리의 따름 정리로, 다전자계의 바닥 상태 전자밀도 $n_0(\vb{r})$가 주어지면, 그 바닥 상태 전자 밀도를 주는 외부 퍼텐셜 $V(\vb{r})$이 상수를 제외하고 유일하게 결정되므로, 다전자계의 바닥 상태 에너지가 결정된다. 따라서 다전자계의 바닥 상태 에너지는 전자 밀도의 범함수(functional)로 표현될 수 있다.
+
+\begin{thm}[Hohenberg-Kohn 따름 정리]
+    다전자계의 바닥 상태 전자밀도 $n_0(\vb{r})$가 주어지면, 그 바닥 상태 전자 밀도를 주는 외부 퍼텐셜 $V(\vb{r})$이 상수를 제외하고 유일하게 결정되므로, 다전자계의 바닥 상태 에너지가 결정된다. 따라서 다전자계의 바닥 상태 에너지는 전자 밀도의 범함수(functional)로 표현될 수 있다.
+    \begin{equation}
+        E[n] = F[n] + \int \dd^3 \vb{r} \, V(\vb{r}) n(\vb{r})
+    \end{equation}
+    여기서 $F[n]$는 외부 퍼텐셜에 의존하지 않는 범함수이다. 이 범함수는 $V(\vb{r})$에 대응되는 바닥 상태 전자밀도 $n_0(\vb{r})$에 의해 최소화된다.
+\end{thm}
+
+\begin{proof}
+    외부 퍼텐셜을 제외한 해밀토니안 $\hat{H}_0$는 계의 특성에 무관하고, Hohenberg-Kohn 정리에 의해 바닥 상태 전자밀도가 계의 모든 물리적 특성을 결정하므로, $F[n] = \mel{\Psi[n]}{\hat{H}_0}{\Psi[n]}$ 역시 전자 밀도의 범함수로 표현될 수 있다.
+
+    이제 주어진 바닥 상태 전자밀도와 다른 전자밀도 $n'(\vb{r})$을 생각하자. 이 때, $n'(\vb{r})$에 대응되는 바닥 상태 파동함수를 $\Psi[n']$라고 하자. 그러면 다음과 같은 부등식이 성립한다.
+    \begin{align}
+    \begin{split}
+        E[n'] &= \mel{\Psi[n']}{\hat{H}}{\Psi[n']} = \mel{\Psi[n']}{\hat{H}_0 + \sum_{i=1}^{N} V(\vb{r}_i)}{\Psi[n']} \\ &> \mel{\Psi[n_0]}{\hat{H}_0 + \sum_{i=1}^{N} V(\vb{r}_i)}{\Psi[n_0]} = E[n_0]
+    \end{split}
+    \end{align}
+\end{proof}
+
+\begin{obs}
+    (Hohenberg-Kohn 정리의 의미)
+    \begin{enumerate}
+        \item Hohenberg-Kohn 정리는 다전자계의 바닥 상태 전자밀도 $n_0(\vb{r})$가 주어지면, 그 바닥 상태 전자 밀도를 주는 외부 퍼텐셜 $V(\vb{r})$이 상수를 제외하고 유일하게 결정된다는 것을 의미한다. 즉, 바닥 상태 전자밀도 $n_0(\vb{r})$가 주어지면, 다전자계의 (들뜬 상태까지 포함한) 모든 물리적 성질이 결정된다.
+        \item 위의 증명에서는 축퇴되지 않은 바닥 상태를 가정했으나, 축퇴된 경우에도 Hohenberg-Kohn 정리는 성립한다. 다만, 증명 과정이 조금 더 복잡해진다.
+        \item 위의 증명에서는 온도가 절대 영도인 경우를 가정했다. 이에 대한 일반화는 Hohenberg-Kohn-Mermin 정리(Hohenberg-Kohn-Mermin theorem)에서 다루어진다.~\cite{HKM_thm} 
+        \item 위의 증명에서는 시간에 의존하지 않는 외부 퍼텐셜을 가정했다. 이에 대한 일반화는 Runge-Gross 정리(Runge-Gross theorem)에서 다루어진다.~\cite{RG_thm}
+        \item Hohenberg-Kohn 정리는 전자 밀도와 외부 퍼텐셜 사이의 일대일 대응 관계에 대한 존재성만 보장할 뿐, 그 대응이 실제로 어떻게 생겼는지에 대해서는 아무런 정보를 제공하지 않는다.
+        \item 따름 정리의 증명에서 외부 퍼텐셜 $V(\vb{r})$에 대응되는 바닥 상태 전자밀도 $n_0(\vb{r})$을 가정한다. 여기서 모든 $\vb{r}$에 대한 매끄러운 함수가 어떤 외부 퍼텐셜에 대응되는 바닥 상태 전자밀도인지에 대한 문제가 발생한다. 이 문제는 $V$-representability 문제라고 불리며, 어려운 문제이니 지금은 넘어가자.
+    \end{enumerate}
+\end{obs}
+
+\section{Kohn-Sham 방정식}
+앞의 Hohenberg-Kohn 정리와 그 따름 정리에서, 우리는 $F[n]$이라는 범함수가 존재함을 알아냈으며, 이 범함수가 어떻게 생겼는지만 알아내면 모든 다전자계 문제를 풀 수 있다. 그러나 실제로는 여러 가지 문제가 있다. 첫 번째 문제는 $F[n]$이 어떤 함수인지에 대한 정보가 전혀 없다는 것이다. 두 번째 문제는 만약 $F[n]$이 알려진다고 하더라도, 그 범함수를 최소화하는 전자밀도 $n_0(\vb{r})$를 찾는 것이 쉽지 않다는 것이다.
+
+이를 해결하기 위해, Hartree-Fock 방정식에서 얻은 아이디어를 사용하여, Kohn-Sham 방정식을 도입한다. Kohn-Sham 방정식은 Hohenberg-Kohn 정리를 바탕으로 다전자계 문제를 단일 전자 문제로 변환하는 방법이다.
+
+우선 $F[n]$을 다음과 같이 분리한다.
+\begin{equation}
+    F[n] = T_s[n] + E_{\rm H}[n] + E_{\rm XC}[n]
+\end{equation}
+
+우선 $E_{\rm H}[n]$은 아래와 같은 Hartree functional이다.
+\begin{equation}
+    E_{\rm H}[n] = \frac{1}{2} \int \dd^3 \vb{r} \, \dd^3 \vb{r}' \, \frac{n(\vb{r}) n(\vb{r}')}{|\vb{r-r'}|}
+\end{equation}
+이는 전자 밀도 $n(\vb{r})$가 주어졌을 때, 전자 간의 고전적인 쿨롱 상호작용에 의한 에너지를 계산하는 범함수이다.
+
+$T_s[n]$은 바닥 상태 전자밀도가 $n(\vb{r})$인 \textbf{상호작용하지 않는 다전자계}의 운동 에너지이다. 우리가 Hohenberg-Kohn 정리를 증명할 때, 전자간 상호작용이 어떠한 형태인지에 대한 정보는 들어가지 않았다. 따라서 상호작용이 없는 다전자계에도 Hohenberg-Kohn 정리가 성립하며, 주어진 전자 밀도 $n(\vb{r})$에 대응되는 상호작용하지 않는 다전자계 또한 유일하게 결정되므로, 그 계의 운동 에너지인 $T_s[n]$ 역시 전자 밀도의 범함수로 잘 정의된다.
+
+마지막으로 $E_{\rm XC}[n]$은 exchange-correlation functional이다. 이 범함수는 전자 간의 상관관계에 의한 에너지를 포함하며, 우리가 잘 모르는 부분이다.
+
+바닥 상태 전자밀도가 $n(\vb{r})$인 \textbf{상호작용하지 않는 다전자계}에 대응되는 외부 퍼텐셜을 $V_{\rm eff}(\vb{r})$이라고 하자. 그러면 상호작용하지 않는 다전자계를 풀기 위한 단일 전자 방정식은 다음과 같이 표현된다.
+\begin{equation}
+    \qty(-\frac{1}{2}\nabla^2 + V_{\rm eff}(\vb{r})) \phi_i(\vb{r}) = \varepsilon_i \phi_i(\vb{r})
+\end{equation}'
+
+이 계의 바닥상태는 에너지가 가장 낮은 $N$개의 단일 전자 고유함수 $\phi_1(\vb{r}), \phi_2(\vb{r}), \ldots, \phi_N(\vb{r})$를 선택하여, Slater determinant로 표현된다. 따라서 바닥 상태 전자밀도는 다음과 같이 계산된다.
+\begin{equation}
+    n(\vb{r}) = \sum_{i=1}^{N} |\phi_i(\vb{r})|^2
+\end{equation}
+
+따라서, 
+\begin{align}
+\begin{split}
+    T_s[n] &= \mel{\Psi}{-\frac{1}{2}\sum_{i=1}^{N} \nabla_i^2}{\Psi} \\ &= 
+    \sum_{i=1}^{N} \mel{\phi_i}{-\frac{1}{2}\nabla^2}{\phi_i} \\ &= \sum_{i=1}^{N} \varepsilon_i - \sum_{i=1}^{N} \mel{\phi_i}{V_{\rm eff}(\vb{r})}{\phi_i} = \sum_{i=1}^{N} \varepsilon_i - \int \dd^3 \vb{r} \, V_{\rm eff}(\vb{r}) n(\vb{r})
+\end{split}
+\end{align}
+
+한편, Hohenberg-Kohn 정리에 의해 $n(\vb{r})$과 $V_{\rm eff}(\vb{r})$ 사이에는 일대일 대응 관계가 존재하므로, 따름 정리에서 전자 밀도에 대해 변분을 취해 최소화하는 과정을 $V_{\rm eff}(\vb{r})$에 대해 변분을 취하는 과정으로 바꿀 수 있다. 운동 에너지의 변분을 계산하면,
+\begin{equation}
+    \varepsilon_i = \mel{\phi_i}{-\frac{1}{2}\nabla^2 + V_{\rm eff}(\vb{r})}{\phi_i} \implies \fdv{\varepsilon_i}{V_{\rm eff}(\vb{r})} = |\phi_i(\vb{r})|^2
+\end{equation}
+\begin{equation}
+    \fdv{V_{\rm eff}(\vb{r})} \qty[ \int \dd^3 \vb{r} \, V_{\rm eff}(\vb{r}) n(\vb{r}) ] = n(\vb{r}) +   V_{\rm eff}(\vb{r}) \fdv{n(\vb{r})}{V_{\rm eff}(\vb{r})}
+\end{equation}
+
+\begin{equation}
+    \therefore \fdv{T_s[n]}{V_{\rm eff}(\vb{r})} = - V_{\rm eff}(\vb{r}) \fdv{n(\vb{r})}{V_{\rm eff}(\vb{r})}
+\end{equation}
+
+Hartree functional의 경우,
+\begin{equation}
+    \fdv{E_{\rm H}[n]}{V_{\rm eff}(\vb{r})} = \int \dd^3 \vb{r}\, \frac{n(\vb{r}')}{|\vb{r-r'}|} \fdv{n(\vb{r})}{V_{\rm eff}(\vb{r})} = V_{\rm H}(\vb{r}) \fdv{n(\vb{r})}{V_{\rm eff}(\vb{r})}
+\end{equation}
+
+외부 퍼텐셜의 경우,
+\begin{equation}
+    \fdv{V_{\rm eff}(\vb{r})} \qty[ \int \dd^3 \vb{r} \, V(\vb{r}) n(\vb{r}) ] =  V(\vb{r}) \fdv{n(\vb{r})}{V_{\rm eff}(\vb{r})} 
+\end{equation}
+
+마지막으로,
+\begin{df}[Exchange-correlation 퍼텐셜]
+    \begin{equation}
+        V_{\rm XC}(\vb{r}) = \fdv{E_{\rm XC}[n]}{n(\vb{r})}
+    \end{equation}
+\end{df}
+
+이제 $\displaystyle \fdv{E[n]}{V_{\rm eff}(\vb{r})} = 0$을 계산하면, 아래 관계를 얻는다.
+\begin{equation}
+    V_{\rm eff}(\vb{r}) = V(\vb{r}) + V_{\rm H}(\vb{r}) + V_{\rm XC}(\vb{r})
+\end{equation}
+
+따라서, Kohn-Sham 방정식은 다음과 같이 표현된다.
+\begin{thm}[Kohn-Sham 방정식]
+    \begin{equation}
+        \qty(-\frac{1}{2}\nabla^2 + V(\vb{r}) + V_{\rm H}(\vb{r}) + V_{\rm XC}(\vb{r})) \phi_i(\vb{r}) = \varepsilon_i \phi_i(\vb{r})
+    \end{equation}
+    \begin{equation}
+        n(\vb{r}) = \sum_{i=1}^N |\phi_i(\vb{r})|^2, \quad V_{\rm H}(\vb{r}) = \int \dd^3 \vb{r}' \, \frac{n(\vb{r}')}{|\vb{r-r'}|}, \quad V_{\rm XC}(\vb{r}) = \fdv{E_{\rm XC}[n]}{n(\vb{r})}
+    \end{equation}
+\end{thm}
+
+\begin{thm}[DFT 에너지 범함수]
+    \begin{align}
+    \begin{split}
+        E[n] &= T_s[n] + E_{\rm H}[n] + E_{\rm XC}[n] + \int \dd^3 \vb{r} \, V(\vb{r}) n(\vb{r}) \\ &=
+        \sum_{i=1}^{N} \varepsilon_i - E_{\rm H}[n] + E_{\rm XC}[n] -\int \dd^3 \vb{r} \, V_{\rm XC}(\vb{r}) n(\vb{r})
+    \end{split}
+    \end{align}
+\end{thm}
+
+\begin{obs}
+    (Kohn-Sham 방정식의 특징)
+    
+    \begin{enumerate}
+        \item Kohn-Sham 방정식은 단일 전자 방정식이므로, 다전자계 문제를 단일 전자 문제로 변환하였다. 이 방정식에서 우리가 모르는 부분은 바로 $E_{\rm XC}[n]$과 그로부터 유도되는 $V_{\rm XC}(\vb{r})$이다. 이 exchange-correlation functional만 알아내면 Kohn-Sham 방정식을 통해 모든 다전자계 문제를 해결할 수 있으나, 아쉽게도 이 범함수는 정확하게 알려져 있지 않다. 따라서, 실제로는 여러 가지 근사 방법을 사용하여 $E_{\rm XC}[n]$을 계산한다.
+        \item 전체 에너지 범함수에서 크기가 클 것으로 예상되는 운동 에너지와 고전적 쿨롱 상호작용 에너지를 따로 빼놨기 때문에, $E_{\rm XC}[n]$은 상대적으로 작은 값일 것이라고 기대한다. 바로 이것이 $E_{\rm XC}[n]$을 근사해서 계산하는 것이 가능한 이유이다. 그러나 이 기대가 항상 부합하는 것은 아니기 때문에, Kohn-Sham 방정식의 정확도는 $E_{\rm XC}[n]$의 근사 방법에 따라 달라진다.
+        \item Hartree-Fock 방정식과 달리, Kohn-Sham 방정식은 non-local 퍼텐셜이 아닌 local 퍼텐셜을 사용한다. 따라서 Kohn-Sham 방정식은 local 방정식이다.
+        \item 외부 퍼텐셜이 주기적인 경우, Kohn-Sham 방정식의 유효 퍼텐셜 역시 같은 주기를 가지게 된다. 따라서 Bloch 정리를 적용할 수 있다.
+        \item Kohn-Sham 방정식은 self-consistent field (SCF) 방정식이다. 즉, $\phi_i$를 구하기 위해서는 $V_{\rm H}$와 $V_{\rm XC}$를 계산해야 하는데, 이들은 $\phi_i$에 의존한다. 따라서 $\phi_i$를 초기값으로 설정하고, 반복적으로 계산하여 수렴할 때까지 반복해야 한다.
+        \item 당연하지만, Kohn-Sham 방정식은 절대 0도에서, 시간에 의존하지 않는 외부 퍼텐셜에 대해서만 성립한다.
+        \item $\phi_i$와 $\varepsilon_i$는 Kohn-Sham 방정식의 해이나, 엄밀히 말해서 이들은 다전자계를 위한 중간 계산 과정에 쓰이는 보조적인 역할이다. 따라서, 이들은 엄밀히는 물리적인 의미가 없다. 그러나 Kohn-Sham 방정식의 유효 퍼텐셜이 전자가 평균적으로 느끼는 유효 퍼텐셜이라고 해석하면, 이들을 근사적인 전자의 에너지 준위와 전자 상태라고 해석할 수 있다. 따라서 $\phi_i$와 $\varepsilon_i$를 실제 전자 상태와 전자 에너지 준위로 해석하는 경우가 많다.
+        \item 그렇기 때문에 $\phi_i$와 $\varepsilon_i$를 실제 전자 상태와 전자 에너지 준위로 해석하는 것은, $E_{\rm XC}[n]$에 대한 정확한 답을 알고 있어도 엄밀히는 틀린 이야기이다. 즉, $E_{\rm XC}[n]$을 정확히 알고 있어도 Kohn-Sham 방정식의 고유값은 단일 입자의 excitation을 정확히 나타내지 못한다.
+    \end{enumerate}
+\end{obs}
+
+\section{Exchange-correlation functional의 근사 방법}
+
+이제 Kohn-Sham 방정식의 성패는 exchange-correlation functional $E_{\rm XC}[n]$을 얼마나 잘 근사하느냐에 달려있다. 그러나 $E_{\rm XC}[n]$은 정확하게 알려져 있지 않기 때문에, 실제로는 여러 가지 근사 방법을 사용하여 $E_{\rm XC}[n]$을 계산한다. 가장 대표적인 근사 방법은 Local Density Approximation (LDA)와 Generalized Gradient Approximation (GGA)이다.
+
+Walter Kohn은 Ref.~\cite{nearsightedness}에서 ``nearsightedness''라는 개념을 제안하였다. 이는 다전자계에서 전자는 가까이 있는 것 밖에 못 본다는 것이다. 물론 이 개념이 항상 성립하는 것은 아니지만, 다전자계를 근사하는 방법에 대해 많은 힌트를 제공한다. 즉, 전자 밀도 $n(\vb{r})$가 주어졌을 때, 그 주변의 전자 밀도만 고려하여 $E_{\rm XC}[n]$을 근사할 수 있다는 것이다. 이를 바탕으로 LDA와 GGA가 개발되었다.
+
+LDA의 경우, exchange-correlation functional을 전자 밀도의 범함수가 아니라, 전자 밀도의 함수로 근사한다. 즉, $E_{\rm XC}[n]$을 다음과 같이 근사한다.
+\begin{prop}[Local Density Approximation (LDA)]
+    \begin{equation}
+        E_{\rm XC}^{\rm LDA}[n] = \int \dd^3 \vb{r} \, n(\vb{r}) \varepsilon_{\rm XC}(n(\vb{r})), \quad V_{\rm XC}^{\rm LDA}(\vb{r}) = \fdv{E_{\rm XC}^{\rm LDA}[n]}{n(\vb{r})} = \varepsilon_{\rm XC}(n(\vb{r})) + n(\vb{r}) \fdv{\varepsilon_{\rm XC}(n)}{n}\eval_{n=n(\vb{r})}
+    \end{equation}
+\end{prop}
+이 근사하에서는 $\varepsilon_{\rm XC}(n)$만 구하면 된다. 이는 전자 밀도가 균일한 균일 전자 가스(Homogeneous Electron Gas)에서 계산할 수 있다. Ref.~\cite{QMC}에서 Qunatum Monte Carlo (QMC) 방법을 사용하여 균일 전자 가스에서 $\varepsilon_{\rm XC}(n)$을 매우 정확하게 계산하였으며, Ref.~\cite{PZ81}에서 그 결과를 잘 근사하는 함수식을 제안하였다. 이 함수식을 Perdew-Zunger (PZ) functional이라 하며, 현재까지 LDA 근사에서 가장 널리 쓰이는 함수이다. 
+
+이러한 LDA는 성공적이었다. 그러나, 이내 LDA의 한계가 드러났다. 특히, 전반적으로 binding energy를 과대평가(overbinding)하는 경향이 있었다. 이를 개선하기 위해, Generalized Gradient Approximation (GGA)가 개발되었다. GGA는 전자 밀도뿐만 아니라, 전자 밀도의 기울기(gradient)까지 고려하여 exchange-correlation functional을 근사한다. GGA에는 여러 종류가 있으나, 고체물리에서 가장 널리 쓰이는 GGA는 Perdew-Burke-Ernzerhof (PBE) functional이다. PBE functional은 Ref.~\cite{PBE96}에서 제안되었다.
+
+이외에도 meta-GGA, hybrid functional 등 다양한 근사 방법이 제안되었으며, 현재까지도 활발히 연구되고 있다. Exchange-correlation functional에서 가장 중요한 것은, 이 모든 근사 방법들이 uncontrolled approximation이기 때문에, 더 복잡한 근사법이 항상 더 정확한 것은 아니라는 것이다.
