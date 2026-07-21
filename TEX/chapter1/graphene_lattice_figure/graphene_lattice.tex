@@ -1,0 +1,115 @@
+\documentclass[tikz,border=7pt]{standalone}
+\usepackage{amsmath}
+\usetikzlibrary{calc,arrows.meta,angles,quotes}
+
+\begin{document}
+
+\begin{tikzpicture}[
+    x=1.25cm,
+    y=1.25cm,
+    bond/.style={
+        line width=0.8pt
+    },
+    A site/.style={
+        circle,
+        draw=black,
+        fill=white,
+        minimum size=5.5pt,
+        inner sep=0pt
+    },
+    B site/.style={
+        circle,
+        draw=black,
+        fill=black,
+        minimum size=5.5pt,
+        inner sep=0pt
+    },
+    vector/.style={
+        -{Latex[length=2.2mm]},
+        line width=1pt
+    }
+]
+
+% Nearest-neighbor vectors.
+% The nearest-neighbor distance is one.
+\coordinate (d1) at (0,1);
+\coordinate (d2) at ({sqrt(3)/2},-0.5);
+\coordinate (d3) at ({-sqrt(3)/2},-0.5);
+
+% Primitive vectors of the triangular Bravais lattice.
+% The angle between a1 and a2 is 120 degrees.
+\coordinate (a1) at ({sqrt(3)},0);
+\coordinate (a2) at ({-sqrt(3)/2},1.5);
+
+% Compact 3 x 3 set of primitive cells.
+\foreach \m in {-1,...,1}{
+    \foreach \n in {-1,...,1}{
+
+        % Position of the A-sublattice site.
+        \coordinate (A-\m-\n) at
+            ($\m*(a1)+\n*(a2)$);
+
+        % Position of the B-sublattice site.
+        \coordinate (B-\m-\n) at
+            ($(A-\m-\n)+(d1)$);
+
+        % Three nearest-neighbor bonds from each A site.
+        \draw[bond]
+            (A-\m-\n) -- ($(A-\m-\n)+(d1)$);
+
+        \draw[bond]
+            (A-\m-\n) -- ($(A-\m-\n)+(d2)$);
+
+        \draw[bond]
+            (A-\m-\n) -- ($(A-\m-\n)+(d3)$);
+    }
+}
+
+% Draw lattice sites on top of the bonds.
+\foreach \m in {-1,...,1}{
+    \foreach \n in {-1,...,1}{
+        \node[A site] at (A-\m-\n) {};
+        \node[B site] at (B-\m-\n) {};
+    }
+}
+
+% Origin and endpoints of the primitive vectors.
+\coordinate (O)  at (A-0-0);
+\coordinate (P1) at ($(O)+(a1)$);
+\coordinate (P2) at ($(O)+(a2)$);
+
+% Sublattice labels.
+\node[anchor=east]
+    at ($(A-0-0)+(-0.10,0)$) {$A$};
+
+\node[anchor=west]
+    at ($(B-0-0)+(0.10,0)$) {$B$};
+
+% primitive cell
+\coordinate (O)  at (A-0-0);
+\coordinate (P1) at ($(O)+(a1)$);
+\coordinate (P2) at ($(O)+(a2)$);
+
+\draw[
+    black,
+    dashed,
+    line width=0.8pt
+]
+(O)
+-- (P1)
+-- ($(P1)+(a2)$)
+-- (P2)
+-- cycle;
+
+% Primitive lattice vectors.
+\draw[vector]
+    (O) -- (P1)
+    node[midway,below=2pt] {$\mathbf a_1$};
+
+\draw[vector]
+    (O) -- (P2)
+    node[midway,left=2pt] {$\mathbf a_2$};
+
+\end{tikzpicture}
+
+\end{document}

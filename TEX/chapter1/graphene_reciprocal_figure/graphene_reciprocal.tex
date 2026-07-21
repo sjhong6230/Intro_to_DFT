@@ -1,0 +1,151 @@
+\documentclass[tikz,border=8pt]{standalone}
+\usepackage{amsmath}
+\usetikzlibrary{calc,arrows.meta}
+
+\begin{document}
+
+\begin{tikzpicture}[
+    x=1cm,
+    y=1cm,
+    reciprocal point/.style={
+        circle,
+        fill=black,
+        inner sep=1.45pt
+    },
+    reciprocal vector/.style={
+        -{Latex[length=2.5mm]},
+        blue!70!black,
+        line width=1.0pt
+    },
+    k path/.style={
+        -{Latex[length=2.5mm]},
+        red!75!black,
+        line width=1.35pt
+    },
+    brillouin zone/.style={
+        line width=1.1pt
+    }
+]
+
+% Magnitude of the reciprocal-lattice primitive vectors
+\def\B{2.4}
+
+% Compact bounding box
+\useasboundingbox
+    (-3.25,-2.30) rectangle (3.25,2.55);
+
+% Reciprocal-lattice primitive vectors.
+% The angle between b1 and b2 is 120 degrees.
+\def\B{2.4}
+
+\coordinate (b1) at ({sqrt(3)/2*\B},{0.5*\B});
+\coordinate (b2) at (0,\B);
+
+\coordinate (Gamma) at (0,0);
+
+%--------------------------------------------------
+% Reciprocal lattice
+%--------------------------------------------------
+
+% The reciprocal lattice of a honeycomb lattice
+% is a triangular lattice.
+\foreach \m in {-2,...,2}{
+    \foreach \n in {-2,...,2}{
+
+        \coordinate (R-\m-\n) at
+            ($\m*(b1)+\n*(b2)$);
+
+        \node[reciprocal point]
+            at (R-\m-\n) {};
+    }
+}
+
+%--------------------------------------------------
+% First Brillouin zone
+%--------------------------------------------------
+
+% Corners of the Wigner--Seitz cell of the reciprocal triangular lattice.
+\coordinate (K1) at ({ \B/sqrt(3)},0);
+\coordinate (K2) at ({ \B/(2*sqrt(3))},{ \B/2});
+\coordinate (K3) at ({-\B/(2*sqrt(3))},{ \B/2});
+\coordinate (K4) at ({-\B/sqrt(3)},0);
+\coordinate (K5) at ({-\B/(2*sqrt(3))},{-\B/2});
+\coordinate (K6) at ({ \B/(2*sqrt(3))},{-\B/2});
+% Shaded first Brillouin zone
+\fill[black!7]
+    (K1)
+    -- (K2)
+    -- (K3)
+    -- (K4)
+    -- (K5)
+    -- (K6)
+    -- cycle;
+
+% Boundary of the first Brillouin zone
+\draw[brillouin zone]
+    (K1)
+    -- (K2)
+    -- (K3)
+    -- (K4)
+    -- (K5)
+    -- (K6)
+    -- cycle;
+
+%--------------------------------------------------
+% Reciprocal-lattice vectors
+%--------------------------------------------------
+
+\draw[reciprocal vector]
+    (Gamma) -- (b1)
+    node[pos=0.90,above=3pt]
+    {$\mathbf b_1$};
+
+\draw[reciprocal vector]
+    (Gamma) -- (b2)
+    node[pos=0.80,left=0.2pt]
+    {$\mathbf b_2$};
+
+%--------------------------------------------------
+% High-symmetry points
+%--------------------------------------------------
+
+% M is the midpoint of one Brillouin-zone edge
+\coordinate (M) at
+    ({sqrt(3)/4*\B},{1/4*\B});
+
+% K is the corner adjacent to the chosen M point.
+\coordinate (K) at (K1);
+
+%--------------------------------------------------
+% k-point path: Gamma -> M -> K -> Gamma
+%--------------------------------------------------
+
+\draw[k path]
+    (Gamma) -- (M);
+
+\draw[k path]
+    (M) -- (K);
+
+\draw[k path]
+    (K) -- (Gamma);
+
+%--------------------------------------------------
+% Markers and labels
+%--------------------------------------------------
+
+\node[reciprocal point] at (Gamma) {};
+\node[reciprocal point] at (M) {};
+\node[reciprocal point] at (K) {};
+
+\node[below left=0.25pt]
+    at (Gamma) {$\Gamma$};
+
+\node[above=3.25pt]
+    at (M) {M};
+
+\node[right=1pt]
+    at (K) {K};
+
+\end{tikzpicture}
+
+\end{document}
