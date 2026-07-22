@@ -68,3 +68,33 @@ Norm-conserving pseudopotential은 아래의 조건을 만족해야 한다.~\cit
     \end{enumerate}
 \end{prop}
 조건 4번과 5번은 pseudo 원자 오비탈이 all-electron 파동 함수와 동일한 scattering property를 가지도록 하는 조건이다.
+
+위의 조건을 잘 만족하려면 local한 pseudopotential로는 보통 불충분하고, non-local한 pseudopotential을 사용해야 한다. Non-local pseudopotential은 각운동량 양자수 $l$에 따라 다른 pseudopotential을 가지도록 설계된 pseudopotential이다. Non-local pseudopotential은 아래와 같이 나타낼 수 있다.
+\begin{equation}
+    \hat{V}_{\rm ps} = V_{\rm loc}(r) + \sum_{lm} \ket{Y_{lm}} V_l^{\rm NL}(r) \bra{Y_{lm}}
+\end{equation}
+여기서 $V_{\rm loc}(r)$은 local pseudopotential이고, $V_l^{\rm NL}(r)$은 각운동량 양자수 $l$에 따라 다른 non-local pseudopotential이다. $\ket{Y_{lm}}$은 구면 조화 함수이다.
+
+위의 형태는 수학적으로 아래와 같은 형태와 같은 역할을 함을 보일 수 있다.
+\begin{equation}
+    \hat{V}_{\rm ps} = V_{\rm loc}(r) + \sum_{lm} \ket{\chi_{lm}} D_l \bra{\chi_{lm}}
+\end{equation}
+여기서 $\ket{\chi_{lm}}$은 non-local pseudopootential에 쓰이는 projector이고, $D_l$은 각운동량 양자수 $l$에 따라 다른 상수이다. 위의 형태를 사용하면 같은 효과를 줌에도 계산량을 줄일 수 있다. 이를 Kleinman-Bylander form이라고 한다.~\cite{KB_PP} 보통은 pseudopotential은 미리 만들어진 pseudopotential 파일을 사용하는 경우가 많으나, 필요에 따라 직접 만들어야 하는 경우도 있다.
+
+\section{스핀}
+
+지금까지는 전자의 스핀을 고려하지 않았다. 하지만, 자기적 성질을 다루거나, 스핀-궤도 결합이 강한 물질을 다루는 경우에는 전자의 스핀을 고려해야 한다.
+
+전자의 스핀을 고려하는 단계로는 크게 두 가지가 있다. 첫 번째는 local spin density approximation (LSDA)이다. LSDA는 전자 밀도를 spin-up 전자 밀도와 spin-down 전자 밀도로 나누어, 각 전자 밀도에 대해 Kohn-Sham 방정식을 푸는 방법이다. 즉, 에너지 범함수를 spin-up 전자 밀도와 spin-down 전자 밀도, 두 개의 전자 밀도의 범함수로 보는 것이다. 이 경우, Kohn-Sham 방정식은 spin-up 전자와 spin-down 전자 각각에 대해 풀어야 한다.
+
+이러한 LSDA는 전자의 스핀을 고려하는 가장 간단한 방법이지만, 스핀의 양과 음만 고려할 수 있고, 스핀의 방향은 고려할 수 없다. 따라서, 스핀의 방향을 고려해야 하는 경우에는 non-collinear spin 계산을 수행해야 한다. Non-collinear spin 계산에서는 파동함수를 spinor로 표현하고, 에너지 범함수 역시 전자 밀도에 더해, 스핀 밀도의 $x,y,z$ 성분에도 의존하게 된다. 
+
+이러한 non-collinear spin 계산에서 LDA를 쓰는 경우의 exchange-correlation 에너지 범함수는 local한 스핀의 방향에 대해 homogeneous electron gas의 exchange-correlation 에너지 범함수를 적용하는 방법을 사용한다. 이 때, 스핀 밀도가 0이 되는 지점에서는 스핀의 방향이 잘 정의되지 않으므로, 그 gradient 역시 잘 정의되지 않는다. 이 때문에 non-collinear spin 계산에서 GGA를 쓰는 경우에는 특별한 처리를 하지 않으면 잘 수렴이 되지 않으며, 이러한 처리를 제대로 하는 방법은 아직 개발되지 않았다. 필자의 연구실의 경우, 이러한 이유로 non-collinear spin 계산에서 GGA를 사용하는 경우는 거의 없으며, 대부분 LDA를 사용한다.~\cite{TY_GGA}
+
+Non-collinear spin 계산에서 스핀-궤도 결합을 고려하는 경우에는, Kohn-Sham 방정식에 스핀-궤도 결합 항이 추가된다. 보통 스핀-궤도 결합의 영향은 pseudopotential의 non-local 항에 포함된다. 이를 위해서는 all-electron 계산에서 상대론적 효과가 고려된 디랙 방정식을 풀어야 한다. 이러한 상대론적 효과를 고려한 pseudopotential을 full-relativistic pseudopotential이라고 한다. Full-relativistic pseudopotential은 기존의 scalar-relativistic pseudopotential과 달리, 각운동량 양자수 $l$에 따라 두 개의 pseudopotential을 가지게 된다. 이는 스핀-궤도 결합으로 인해 $j=l+1/2$와 $j=l-1/2$로 나뉘기 때문이다.
+\begin{equation}
+    \hat{V}_{\rm ps}^{\rm full-rel} = V_{\rm loc}(r) + \sum_{l,j=l\pm 1/2} \ket{\chi_{jlm}} D_{jl} \bra{\chi_{jlm}}
+\end{equation}
+$j = l \pm 1/2$에 해당하는 두 non-local pseudopotential이 다른 것에서 스핀-궤도 결합의 효과가 나타난다.
+
+스핀-궤도 결합을 넣게 되면, 원래 독립적으로 존재했던 스핀 자유도가 공간 파동 함수와 결합하게 된다. 따라서, 스핀-궤도 결합이 없을 때는 스핀 방향을 돌려도 에너지가 변하지 않지만, 스핀-궤도 결합을 넣으면 스핀 방향에 따라 에너지가 달라지게 된다. 이러한 현상을 magnetic anisotropy라고 한다. 즉, magnetic anisotropy는 스핀-궤도 결합으로 인해 나타나는 현상이다.
