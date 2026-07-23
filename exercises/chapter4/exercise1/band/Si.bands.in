@@ -1,0 +1,5 @@
+&bands
+  prefix = 'Si'
+  outdir = './temp'
+  filband = 'Si.bands.dat'
+/
