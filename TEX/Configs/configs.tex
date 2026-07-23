@@ -1,8 +1,9 @@
 \usepackage[a4paper,left=20mm,right=20mm,top=40mm,bottom=40mm]{geometry}
 \usepackage[utf8]{inputenc}
-\usepackage{amsmath, amsthm, amsfonts, kotex, enumitem, setspace, lipsum, amssymb, mathtools, chngcntr, tikz, tikz-cd, graphicx, scalerel, graphbox, stmaryrd, float, colortbl, multirow, multicol, caption, subcaption, pgffor, appendix, makeidx, physics, bbm}
+\usepackage{xurl, listings, amsmath, amsthm, amsfonts, kotex, enumitem, setspace, lipsum, amssymb, mathtools, chngcntr, tikz, tikz-cd, graphicx, scalerel, graphbox, stmaryrd, float, colortbl, multirow, multicol, caption, subcaption, pgffor, appendix, makeidx, physics, bbm}
 \usepackage[colorlinks=true,linkcolor=blue,citecolor=blue]{hyperref}
 \usepackage{newtxtext, newtxmath}
+\usepackage{DejaVuSansMono}
 \setstretch{1.2}
 
 % Upper cases
@@ -120,4 +121,21 @@
 
 \input{Configs/thmstyles}
 
+% Keep code listings visually consistent with theorem boxes.
+\lstset{
+	basicstyle=\small\ttfamily,
+	literate={~}{{\raisebox{-0.7ex}{\textasciitilde}}}1,
+	backgroundcolor=\color{black!3!white},
+	frame=r,
+	framerule=2pt,
+	rulecolor=\color{black}
+}
+
+\lstdefinestyle{terminaloutput}{
+	basicstyle=\small\ttfamily,
+	breaklines=true,
+	breakatwhitespace=false,
+	columns=fullflexible,
+	keepspaces=true
+}
 \allowdisplaybreaks

@@ -92,7 +92,7 @@
     \begin{align}
     \begin{split}
         V(x) \psi(x) &= \qty(\sum_G e^{iGx} \, V(G))\qty(\int \frac{\dd q}{2\pi} \, e^{iqx}\tilde{\psi}(q) ) \\ &= \sum_G \int \frac{\dd q}{2\pi} e^{i(q+G)x} \tilde{V}(G)\tilde{\psi}(q) \\ &=
-        = \sum_G \int \frac{\dd q}{2\pi} e^{iqx} \tilde{V}(G)\tilde{\psi}(q-G) \quad (q+G \rightarrow q)
+        \sum_G \int \frac{\dd q}{2\pi} e^{iqx} \tilde{V}(G)\tilde{\psi}(q-G) \quad (q+G \rightarrow q)
     \end{split}
     \end{align}
 
@@ -290,7 +290,7 @@ $\braket{\phi_{n-1}}{\phi_n} = \braket{\phi_{n+1}}{\phi_n} = S$라고 하자. �
 \end{split}
 \end{align}
 
-보통 tight-binding model에서는 $S \ll 1$이므로, $\braket{\psi_k}{\psi_k} \approx 1$로 근사할 수 있다. 따라서, 전자의 에너지는 아래와 같이 쓸 수 있다.
+보통 tight-binding model에서는 $S$를 무시하고, $\braket{\psi_k}{\psi_k} \approx 1$로 근사한다. 따라서, 전자의 에너지는 아래와 같이 쓸 수 있다.
 \begin{equation}
     E(k) = \frac{\mel{\psi_k}{\hat{H}}{\psi_k}}{\braket{\psi_k}{\psi_k}} \approx E_0 + 2t \cos(ka)
 \end{equation}

@@ -1,0 +1,311 @@
+\chapter{실습 1: Quantum ESPRESSO를 이용한 밀도 범함수 이론 계산}
+\section{WSL에 Quantum ESPRESSO 설치하기}
+이제 실제로 DFT 계산을 수행해보자. 본 실습에서는 Quantum ESPRESSO를 이용하여 DFT 계산을 수행할 것이다. Quantum ESPRESSO({\footnotesize\url{https://www.quantum-espresso.org/}})는 대표적인 오픈 소스 평면파 기반 DFT 소프트웨어이다. 
+
+본 실습은 Windows 환경에서 WSL(Windows Subsystem for Linux)을 이용하여 진행한다. WSL이 설치되어 있지 않다면, 먼저 WSL을 설치해야 한다. WSL 설치 방법은 Microsoft 공식 문서를 참고하면 된다.({\footnotesize\url{https://learn.microsoft.com/ko-kr/windows/wsl/install}})
+
+Windows PowerShell에서 아래 명령어를 치면 WSL이 설치된다.
+\begin{lstlisting}[style=terminaloutput]
+wsl --install
+\end{lstlisting}
+
+Quantum ESPRESSO 홈페이지({\footnotesize\url{https://www.quantum-espresso.org/}})에 접속해서 최신 버전 압축 파일을 다운로드한다. 다운로드한 압축 파일을 WSL 환경에서 압축 해제한다. 윈도우의 파일들은 WSL 환경에서 {\small\ttfamily /mnt/c} 경로에 위치한다. 따라서 다운로드한 압축 파일은 {\small\ttfamily /mnt/c/Users/\textless user \newline name\textgreater/Downloads}에 위치한다. (여기서 {\small\ttfamily\textless username\textgreater}은 사용자의 Windows 사용자 이름이다.) WSL 환경의 홈 디렉토리에서 아래 명령어를 이용하여 압축 해제한다.
+\begin{lstlisting}[style=terminaloutput]
+<username>@<username>:~$ mv /mnt/c/Users/<username>/Downloads/qe-<version>-ReleasePack.tar.gz .
+<username>@<username>:~$ tar -xvzf qe-<version>-ReleasePack.tar.gz
+<username>@<username>:~$ rm qe-<version>-ReleasePack.tar.gz
+\end{lstlisting}
+
+그러면, WSL 환경의 홈 디렉토리에 {\small\ttfamily qe-\textless version\textgreater}이라는 디렉토리가 생성된다.
+
+Quantum ESPRESSO는 Fortran으로 작성되어 있으므로, Fortran 컴파일러가 필요하다. 또한 선형대수 라이브러리도 요구한다. 해당 라이브러리들은 WSL 환경에서 {\small\ttfamily apt} 명령어를 이용하여 설치할 수 있다. 아래 명령어를 이용하여 필요한 패키지들을 설치한다.
+\begin{lstlisting}[style=terminaloutput]
+<username>@<username>:~$ sudo apt update
+<username>@<username>:~$ sudo apt install build-essential gfortran libblas-dev liblapack-dev
+\end{lstlisting}
+
+또한, 나중에 post-processing을 위해 conda를 설치해서 Python 환경을 구축하는 것을 추천한다. Conda 홈페이지({\footnotesize\url{https://www.anaconda.com/docs/getting-started/installation}})에 가서 Linux용 Miniconda 설치 방법을 찾을 수 있다.
+\begin{lstlisting}[style=terminaloutput]
+<username>@<username>:~$ curl -O https://repo.anaconda.com/miniconda/Miniconda3-latest-Linux-x86_64.sh
+<username>@<username>:~$ bash Miniconda3-latest-Linux-x86_64.sh
+<username>@<username>:~$ rm Miniconda3-latest-Linux-x86_64.sh
+\end{lstlisting}
+
+위의 명령어를 실행하고, WSL을 다시 시작하면 명령어를 치는 창에서 유저 이름 앞에 {\small\ttfamily (base)}가 붙어 있는 것을 확인할 수 있다. 이는 conda 환경이 활성화되어 있다는 의미이다. 우리는 새로운 conda 환경을 만들어서 post-processing을 위한 Python 환경을 구축할 것이다. 아래 명령어를 이용하여 {\small\ttfamily DFT}라는 이름의 conda 환경을 만들고 활성화한 뒤에, 필요한 패키지들을 설치한다.
+\begin{lstlisting}[style=terminaloutput]
+(base) <username>@<username>:~$ conda create -n DFT
+(base) <username>@<username>:~$ conda activate DFT
+(DFT) <username>@<username>:~$ conda install numpy scipy sympy matplotlib
+\end{lstlisting}
+
+한편, 실제 연구에서는 서버에서 무거운 계산을 병렬로 돌리기 위해서 MPI 라이브러리를 설치하는 경우가 많다. MPI 라이브러리는 WSL 환경에서 {\small\ttfamily apt} 명령어를 이용하여 설치할 수 있다. 아래 명령어를 이용하여 MPI 라이브러리를 설치한다.
+\begin{lstlisting}[style=terminaloutput]
+(DFT) <username>@<username>:~$ sudo apt install libopenmpi-dev openmpi-bin
+\end{lstlisting}
+
+이제 Quantum ESPRESSO를 설치할 준비가 되었다. WSL 환경에서 아래 명령어를 이용하여 Quantum ESPRESSO를 설치한다.
+\begin{lstlisting}[style=terminaloutput]
+(DFT) <username>@<username>:~$ cd qe-<version>/
+(DFT) <username>@<username>:~/qe-<version>$ ./configure
+(DFT) <username>@<username>:~/qe-<version>$ make all
+\end{lstlisting}
+viom Si
+Quantum ESPRESSO는 많은 기능이 있는 복잡한 패키지이기 때문에, 설치에 조금 시간이 걸릴 것이다. 설치가 완료되면, {\small\ttfamily bin} 디렉토리 안에 {\small\ttfamily pw.x}라는 실행 파일이 생성된다. 이 파일이 바로 Quantum ESPRESSO의 핵심 실행 파일이다. 설치가 제대로 되었는지 확인하기 위해 {\small\ttfamily pw.x}를 실행하면 아래와 같은 메시지가 출력될 것이다.
+\begin{lstlisting}[style=terminaloutput]
+(DFT) <username>@<username>:~$ mpirun -np 2 ~/qe-<version>/bin/pw.x
+\end{lstlisting}
+
+\begin{lstlisting}[style=terminaloutput]
+     Program PWSCF v.7.5 starts on 23Jul2026 at 12: 8: 9
+
+     This program is part of the open-source Quantum ESPRESSO suite
+     for quantum simulation of materials; please cite
+         "P. Giannozzi et al., J. Phys.:Condens. Matter 21 395502 (2009);
+         "P. Giannozzi et al., J. Phys.:Condens. Matter 29 465901 (2017);
+         "P. Giannozzi et al., J. Chem. Phys. 152 154105 (2020);
+          URL http://www.quantum-espresso.org",
+     in publications or presentations arising from this work. More details at
+     http://www.quantum-espresso.org/quote
+
+     Parallel version (MPI), running on     2 processors
+
+     MPI processes distributed on     1 nodes
+     15109 MiB available memory on the printing compute node when the environment starts
+
+     Waiting for input...
+\end{lstlisting}
+
+위의 결과가 출력되면 Quantum ESPRESSO 설치가 성공적으로 완료된 것이다. 이제 DFT 계산을 수행할 준비가 되었다.
+
+\section{실습 1-1: 실리콘 결정의 밴드 구조 계산}
+이번 단원에서는 Quantum ESPRESSO를 이용하여 실리콘 결정의 밴드 구조를 계산하는 방법을 배워보자. 실리콘 결정은 다이아몬드 구조를 가지며, 이는 FCC 격자에 두 개의 원자가 basis로 존재하는 구조이다. 
+
+{\small\ttfamily pw.x}는 굉장히 많은 input parameter를 가지고 있다.({\footnotesize\url{https://www.quantum-espresso.org/Doc/INPUT_PW.html}}) 따라서, 처음에는 input parameter를 모두 이해하기 어렵다. 하지만, 실제로 DFT 계산을 수행할 때는 대부분의 input parameter는 default 값으로 두고, 몇 가지 중요한 parameter만 바꾸어 주면 된다.
+
+실리콘에 대한 예시 input 파일은 아래와 같다.
+\begin{lstlisting}[style=terminaloutput]
+&control
+  calculation = 'scf'
+  prefix = 'Si'
+  pseudo_dir = './pseudo'
+  outdir = './temp'
+  verbosity = 'high'
+  tprnfor = .true.
+  tstress = .true.
+/
+
+&system
+  ibrav = 2
+  celldm(1) = 10.18000000
+  nat = 2
+  ntyp = 1
+  ecutwfc = 100
+  occupations = 'fixed'
+  nbnd = 20
+/
+
+&electrons
+  electron_maxstep = 300
+  mixing_beta = 0.1
+  conv_thr = 1.0e-12
+/
+
+ATOMIC_SPECIES
+  Si   28.085   Si.upf
+
+ATOMIC_POSITIONS crystal
+  Si   0.00000000  0.00000000  0.00000000
+  Si   0.25000000  0.25000000  0.25000000
+
+K_POINTS automatic
+  12 12 12 0 0 0
+\end{lstlisting}
+
+각 input parameter의 의미는 다음과 같다.
+\begin{itemize}
+    \item \texttt{\&control}: 계산과 입출력에 관한 설정
+    \begin{itemize}
+        \item \texttt{calculation}: 계산의 종류. 여기선 self-consistent field 계산을 의미하는 \texttt{scf}를 사용
+        \item \texttt{prefix}: raw data 파일의 prefix
+        \item \texttt{pseudo\_dir}: pseudopotential 파일이 위치한 경로
+        \item \texttt{outdir}: raw data 파일 출력 디렉토리
+        \item \texttt{verbosity}: 출력 정보의 상세 수준. 보통 \texttt{high}를 사용
+        \item \texttt{tprnfor}: 원자에 작용하는 힘의 출력 여부
+        \item \texttt{tstress}: stress tensor의 출력 여부
+    \end{itemize}
+
+    \item \texttt{\&system}: 계산계와 기저에 관한 설정
+    \begin{itemize}
+        \item \texttt{ibrav}: 격자 구조. 여기선 FCC 격자를 의미하는 2를 사용
+        \item \texttt{celldm(1)}: 격자 상수. 단위는 보어 반지름.
+        \item \texttt{nat}: 원자의 수
+        \item \texttt{ntyp}: 원자 종류의 수
+        \item \texttt{ecutwfc}: kinetic cutoff 에너지. 단위는 Ry.
+        \item \texttt{occupations}: 전자 점유 방식. 실리콘은 절연체이므로 \texttt{fixed}를 사용
+        \item \texttt{nbnd}: 계산할 band의 수. \texttt{occupations}가 \texttt{fixed}인 경우, default는 단위 격자의 전자 개수에 맞게 정해진다. \texttt{occupations}가 \texttt{smearing}인 경우, default는 단위 격자의 전자 개수보다 조금 더 많은 수로 정해진다.
+    \end{itemize}
+
+    \item \texttt{\&electrons}: self-consistent field 계산에 관한 설정
+    \begin{itemize}
+        \item \texttt{electron\_maxstep}: 최대 SCF iteration 횟수. 보통 300번을 수행해도 수렴하지 않는 경우에는 계산에 이상이 있음.
+        \item \texttt{mixing\_beta}: 전자 밀도 mixing parameter. Default 값은 0.7이지만, 수렴이 잘 안될 경우 0.1 정도로 낮추는 것이 좋다.
+        \item \texttt{conv\_thr}: SCF 계산의 수렴 조건. 보통 1.0e-8 정도로 설정하지만, 더 정확한 계산을 위해 1.0e-12 정도로 낮추는 경우도 있다.
+    \end{itemize}
+
+    \item \texttt{ATOMIC\_SPECIES}: 원자 종류에 관한 설정
+    \begin{itemize}
+        \item 원소 기호
+        \item 원자 질량
+        \item pseudopotential 파일명
+    \end{itemize}
+
+    \item \texttt{ATOMIC\_POSITIONS}: 각 원자의 위치 설정. \texttt{crystal} 옵션은 격자 벡터에 대한 좌표를 사용한다는 의미.
+
+    \item \texttt{K\_POINTS}: k-point mesh 설정. \texttt{automatic} 옵션은 Monkhorst-Pack mesh~\cite{mp_grid}를 사용한다는 의미. 마지막 세 개의 숫자는 k-point mesh의 크기, 마지막 세 개의 숫자는 k-point mesh의 shift 여부를 의미.
+\end{itemize}
+
+DFT 계산을 돌릴 때, 가장 중요한 것 중 하나는 정확한 구조를 넣는 것이다. 위의 파일의 경우 FCC 격자 ({\small\ttfamily ibrav=2})에 두 Si 원자가 원점과 $(\frac{1}{4},\frac{1}{4},\frac{1}{4})$에 위치하도록 설정되어 있다.
+
+Quantum ESPRESSO에서는 default로 대칭성을 사용하게 되어 있다. 이 대칭성을 잘 잡아내기 위해서는 격자 상수나 원자 위치 같은 구조 정보의 유효 숫자를 충분히 높게 설정해야 한다. 예를 들어 graphene 같은 경우, 원자를 1/3 지점 같은데에 놓아야 하는데, 이때 1/3을 0.33333333로 넣어야 대칭성을 잘 잡아낸다. 만약 0.33 정도로 넣으면 대칭성을 잘 못 잡아내게 된다.
+
+또한, DFT 계산이 결과가 이상하게 나오거나, 수렴이 잘 안되는 경우에는 구조가 잘못 들어간 경우가 많다. 따라서, {\small\ttfamily pw.x} input 파일을 {\footnotesize\url{https://www.densityflow.com/en/p2p.php}} 같은 곳에서 VASP POSCAR 파일로 변환하고, 이를 {\small\ttfamily VESTA} ({\footnotesize\url{https://jp-minerals.org/vesta/en/}})와 같은 구조 시각화 프로그램으로 열어서 맞는 결정 구조인지를 확인하는 것이 좋다.
+
+Quantum ESPRESSO를 이용하여 DFT 계산을 수행하기 위해서는 pseudopotential 파일이 필요하다. pseudopotential 파일은 {\small\ttfamily pseudo} 디렉토리에 위치해야 한다. Quantum ESPRESSO에서 사용하는 pseudopotential은 {\small\ttfamily UPF} 형식이다. 필자의 경우 {\small\ttfamily PseudoDojo} ({\footnotesize\url{https://www.pseudo-dojo.org/}})에서 {\small\ttfamily Si.upf} pseudopotential 파일을 다운로드하여 사용하였다. 해당 사이트에서 Type은 NC SR (ONCVPSP v0.5), XC는 PBE, Accuracy는 standard, 마지막으로 format은 upf로 설정하고 다운로드 하면 된다. 다운로드는 압축 파일로 되어있으므로, 압축을 해제한 뒤에 {\small\ttfamily Si.upf} 파일을 {\small\ttfamily pseudo} 디렉토리에 넣어주면 된다.
+
+이제 실제 계산을 진행해보자. 먼저 kinetic cutoff 에너지랑 $k$-point mesh를 늘려가면서 언제 결과가 잘 수렴하는지를 살펴봐야 한다. 이를 위해서 {\small\ttfamily run\_cutoff\_conv.sh}와 {\small\ttfamily run\_kgrid\_conv.sh}라는 스크립트를 만들었다. 이 스크립트들은 kinetic cutoff 에너지랑 $k$-point mesh를 늘려가면서 {\small\ttfamily pw.x} input 파일을 만들고, 계산을 돌린 후에, total energy를 output 파일에서 뽑아내서 별도의 텍스트 파일에 저장한다. 아래 명령어로 두 스크립트를 실행할 수 있다.
+\begin{lstlisting}[style=terminaloutput]
+(DFT) <username>@<username>:~/exercises/chapter4/exercise1/convergence$ bash run_cutoff_conv.sh
+(DFT) <username>@<username>:~/exercises/chapter4/exercise1/convergence$ bash run_kgrid_conv.sh
+\end{lstlisting}
+
+계산을 다 돌리면, {\small\ttfamily cutoff\_convergence.dat}와 {\small\ttfamily kgrid\_convergence.dat}라는 파일이 생성된다. 이 파일에는 kinetic cutoff 에너지와 $k$-point mesh에 따른 total energy가 저장되어 있다. 이를 {\small\ttfamily plot\_convergence.py}라는 Python 스크립트를 이용하여 그래프로 그려보자. 아래 명령어로 스크립트를 실행할 수 있다.
+\begin{lstlisting}[style=terminaloutput]
+(DFT) <username>@<username>:~/exercises/chapter4/exercise1/convergence$ python plot_convergence.py
+\end{lstlisting}
+
+\begin{figure}[!ht]
+    \centering
+    \includegraphics[width=0.8\textwidth]{chapter4/exercise1/convergence_energy.pdf}
+    \caption{실리콘의 kinetic cutoff 에너지와 $k$-point mesh에 따른 total energy 수렴 결과.}
+\end{figure}
+
+그림에서 볼 수 있듯이, kinetic cutoff 에너지와 $k$-point mesh를 충분히 높이면 total energy가 수렴하는 것을 확인할 수 있다. 필자의 경우 원자당 total energy 수렴하는 kinetic cutoff 에너지는 40 Ry, $k$-point mesh는 6x6x6 정도로 판단하였다. 사람마다 기준은 다를 수 있지만, 보통 원자당 에너지가 50 meV 이하로 떨어지고, 그래프가 충분히 평평해지는 구간부터 수렴했다고 판단하게 된다.
+
+이제 kinetic cutoff 에너지와 $k$-point mesh를 정했으니, 실리콘의 밴드 구조를 그려보자. 밴드 구조를 그리기 위해서는 먼저 self-consistent field 계산을 수행해서 수렴된 전자 밀도를 얻어야 한다. 이를 위해서 아래 명령어를 이용하여 {\small\ttfamily pw.x}를 실행한다.
+\begin{lstlisting}[style=terminaloutput]
+(DFT) <username>@<username>:~/exercises/chapter4/exercise1/band$ mpirun -np 2 ~/qe-<version>/bin/pw.x -inp Si.scf.in > Si.scf.out
+\end{lstlisting}
+
+이제 output으로 나온 {\small\ttfamily Si.scf.out} 파일을 열어보자. 이 파일에는 self-consistent field 계산의 결과가 저장되어 있다. 파일의 첫 부분에는 Quantum ESPRESSO의 버전과 계산에 사용된 input 파일과 pseudopotential 파일의 내용이 출력되어 있다. 실제 연구에서는 맨 첫 부분에 나오는 논문들을 참고문헌으로 달아주어야 한다. 그 다음으로는 대칭성에 대한 정보가 출력된다. 구조의 유효 숫자가 충분하지 판단하기 위해, 원하는 대칭성이 다 잘 잡혔는지 확인해 보는 것이 좋다. 실리콘의 공간군은 $Fd\bar{3}m$이고, 이 군의 대칭 조작은 48개 있으므로, 구조가 정확히 입력 되었음을 확인할 수 있다. 그 아래에는 원자의 위치와 $k$-point 정보가 출력되고, 필요한 메모리의 양을 어림한 것도 출력된다. 
+
+그 아래에는 self-consistent field 계산의 진행 상황이 출력되어 있다. 각 SCF iteration마다 total energy와 어림한 accuracy가 출력된다. 이 accuracy가 {\small\ttfamily conv\_thr}보다 작아지면 SCF 계산이 수렴했다고 판단한다. 마지막으로, SCF 계산이 수렴하면, 각 $k$-point마다 Kohn-Sham 고유값이 출력되고, 최종 total energy, Fermi energy나 VBM/CBM, 원자에 작용하는 힘, stress tensor 등이 출력된다. 끝으로 계산이 얼마나 오래 걸렸는지가 출력된다.
+
+이렇게 SCf 계산으로 전자 밀도를 수렴시키고 나면, 우리가 원하는 $k$-point 경로를 따라서 Kohn-Sham 고유값을 계산해야 한다. 이를 non-self-consistent field (NSCF) 계산이라고 한다. 이를 위해서 {\small\ttfamily Si.nscf.in}이라는 input 파일을 만들어야 한다.
+\begin{lstlisting}[style=terminaloutput]
+&control
+  calculation = 'bands'
+  prefix = 'Si'
+  pseudo_dir = './pseudo'
+  outdir = './temp'
+  verbosity = 'high'
+/
+
+&system
+  ibrav = 2
+  celldm(1) = 10.18000000
+  nat = 2
+  ntyp = 1
+  ecutwfc = 40
+  occupations = 'fixed'
+  nbnd = 10
+/
+
+&electrons
+  conv_thr = 1.0e-8
+/
+
+ATOMIC_SPECIES
+  Si   28.085   Si.upf
+
+ATOMIC_POSITIONS crystal
+  Si   0.00000000  0.00000000  0.00000000
+  Si   0.25000000  0.25000000  0.25000000
+
+K_POINTS crystal_b
+  5
+  0.00000000  0.00000000  0.00000000  20 ! Gamma
+  0.50000000  0.50000000  0.50000000  20 ! L
+  0.50000000  0.00000000  0.50000000  20 ! X
+  0.37500000  0.37500000  0.75000000  20 ! W
+  0.00000000  0.00000000  0.00000000  1  ! Gamma
+\end{lstlisting}
+차이를 살펴보면, 먼저 {\small\ttfamily \&control}에서 {\small\ttfamily calculation}이 {\small\ttfamily scf}에서 {\small\ttfamily bands}로 바뀌었다. 이는 self-consistent field 계산이 아니라, 밴드 구조를 계산하기 위한 non-self-consistent field 계산을 수행한다는 의미이다. 그리고, {\small\ttfamily nbnd}를 10으로 지정해줬는데, 이는 valence band 4개 뿐만 아니라, conduction band까지 계산하기 위함이다. {\small\ttfamily \&electrons}에선 더 이상 전자 밀도를 update하지 않으므로, Kohn-Sham 방정식을 얼마나 정확하게 풀지를 정하는 {\small\ttfamily conv\_thr}만 설정하였다. 마지막으로, {\small\ttfamily K\_POINTS}에서 {\small\ttfamily automatic} 대신에 {\small\ttfamily crystal\_b}를 사용했다. 이는 우리가 원하는 $k$-point 경로를 직접 지정하겠다는 의미이다. 마지막으로, $k$-point 경로를 지정할 때, 각 $k$-point마다 몇 개의 점을 찍을지를 지정해야 한다. 예를 들어, $\Gamma$에서 L까지 20개의 점을 찍고, L에서 X까지 20개의 점을 찍고, X에서 W까지 20개의 점을 찍고, W에서 $\Gamma$까지 20개의 점을 찍도록 설정했다.
+
+Brillouin zone에서 대칭성이 높은 지점들과 그 이름들은 {\small\ttfamily Bilbao Crystallographic Server} ({\footnotesize\url{https://cryst.ehu.es/index.html}})에서 확인할 수 있다. Space-group symmetry에서 KVEC을 선택하고, 계산하는 물질의 공간군을 입력하면, Brillouin zone의 대칭성이 높은 지점들과 그 이름들을 확인할 수 있다. 
+
+이제 아래 명령어로 NSCF 계산을 수행한다.
+\begin{lstlisting}[style=terminaloutput]
+(DFT) <username>@<username>:~/exercises/chapter4/exercise1/band$ mpirun -np 2 ~/qe-<version>/bin/pw.x -inp Si.nscf.in > Si.nscf.out
+\end{lstlisting}
+
+다음으로 {\small\ttfamily bands.x}라는 프로그램을 이용하여, NSCF 계산으로 얻은 Kohn-Sham 고유값을 이용하여 밴드 구조를 그리기 위한 데이터를 만들어야 한다. 이를 위해서 {\small\ttfamily Si.bands.in}이라는 input 파일을 만들어야 한다.
+\begin{lstlisting}[style=terminaloutput]
+&bands
+  prefix = 'Si'
+  outdir = './temp'
+  filband = 'Si.bands.dat'
+/
+\end{lstlisting}
+\begin{lstlisting}[style=terminaloutput]
+(DFT) <username>@<username>:~/exercises/chapter4/exercise1/band$ mpirun -np 2 ~/qe-<version>/bin/bands.x -inp Si.bands.in > Si.bands.out
+\end{lstlisting}
+
+Python으로 밴드 구조를 그려보자.
+\begin{lstlisting}[style=terminaloutput]
+(DFT) <username>@<username>:~/exercises/chapter4/exercise1/band$ python plot_band_structure.py
+\end{lstlisting}
+
+\begin{figure}[!ht]
+    \centering
+    \includegraphics[width=0.8\textwidth]{chapter4/exercise1/Si_band_structure.pdf}
+    \caption{실리콘의 밴드 구조}
+\end{figure}
+
+그림에서 볼 수 있듯이, 실리콘은 간접 밴드갭을 가지며, valence band maximum (VBM)은 $\Gamma$점에, conduction band minimum (CBM)은 X점에 위치한다. 또한, 밴드갭의 크기는 약 0.64 eV 정도로 계산되었다. 이는 실리콘의 실험적 밴드갭 값보다 작게 계산되었는데, 이는 앞선 단원에서 언급했듯이 Kohn-Sham 고유값은 엄밀하게는 물리적 의미가 없기 때문이다. 즉, 정확한 exchange-correlation functional을 사용해도 이 차이가 존재한다. 이를 보정하기 위해서 DFT$+U$, hybrid functional, GW approximation 등의 방법이 존재한다.
+
+\section{실습 1-2: 알루미늄 결정의 밴드 구조 계산}
+
+이번에는 절연체가 아닌 알루미늄 금속의 밴드 구조를 계산해보자. 알루미늄은 FCC 격자에 하나의 원자가 basis로 존재하는 구조이다. 따라서, 실리콘과는 달리 {\small\ttfamily nat}를 1로 설정해야 한다. 또한, 알루미늄은 금속이므로, 전자 점유 방식을 {\small\ttfamily smearing}으로 설정해야 한다. Smearing 방식은 {\small\ttfamily smearing = 'mp'}으로 설정했고, 너비는 {\small\ttfamily degauss = 0.01}로 설정하였다. {\small\ttfamily degauss}의 단위는 Ry이다.
+
+역시나 수렴 테스트부터 시작한다.
+\begin{lstlisting}[style=terminaloutput]
+(DFT) <username>@<username>:~/exercises/chapter4/exercise2/convergence$ bash run_cutoff_conv.sh
+(DFT) <username>@<username>:~/exercises/chapter4/exercise2/convergence$ bash run_kgrid_conv.sh
+(DFT) <username>@<username>:~/exercises/chapter4/exercise2/convergence$ python plot_convergence.py
+\end{lstlisting}
+
+\begin{figure}[!ht]
+    \centering
+    \includegraphics[width=0.8\textwidth]{chapter4/exercise2/convergence_energy.pdf}
+    \caption{알루미늄의 kinetic cutoff 에너지와 $k$-point mesh에 따른 total energy 수렴 결과.}
+\end{figure}
+
+실리콘 결과와 비교하면, $k$-point mesh 수렴이 더 느린 것을 확인할 수 있다. 이는 알루미늄이 금속이기 때문에, Fermi surface 근처에서 전자 상태가 급격하게 변하기 때문이다. 따라서, 금속의 경우에는 절연체보다 더 촘촘한 $k$-point mesh를 사용해야 한다. 필자의 경우 원자당 total energy 수렴하는 kinetic cutoff 에너지는 40 Ry, $k$-point mesh는 12x12x12 정도로 판단하였다.
+
+밴드 구조도 마찬가지로 그릴 수 있다.
+\begin{lstlisting}[style=terminaloutput]
+(DFT) <username>@<username>:~/exercises/chapter4/exercise2/band$ mpirun -np 2 ~/qe-<version>/bin/pw.x -inp Al.scf.in > Al.scf.out
+(DFT) <username>@<username>:~/exercises/chapter4/exercise2/band$ mpirun -np 2 ~/qe-<version>/bin/pw.x -inp Al.nscf.in > Al.nscf.out
+(DFT) <username>@<username>:~/exercises/chapter4/exercise2/band$ mpirun -np 2 ~/qe-<version>/bin/bands.x -inp Al.bands.in > Al.bands.out
+(DFT) <username>@<username>:~/exercises/chapter4/exercise2/band$ python plot_band_structure.py
+\end{lstlisting}
+
+\begin{figure}[!ht]
+    \centering
+    \includegraphics[width=0.8\textwidth]{chapter4/exercise2/Al_band_structure.pdf}
+    \caption{알루미늄의 밴드 구조}
+\end{figure}
+
+보다시피 Fermi energy를 지나가는 band가 존재하므로, 금속임을 알 수 있다.
+
+\section{실습 1-3: Graphene의 밴드 구조 계산}
