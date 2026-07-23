@@ -3,10 +3,10 @@
 QE="/home/sjhong6230/qe-7.5/bin"  # Quantum ESPRESSO 설치 경로를 지정해주세요.
 
 for cutoff in {20..160..20}; do
-cat > Al.scf.in << EOF
+cat > C.scf.in << EOF
 &control
   calculation = 'scf'
-  prefix = 'Al'
+  prefix = 'C'
   pseudo_dir = './pseudo'
   outdir = './temp'
   verbosity = 'high'
@@ -15,9 +15,10 @@ cat > Al.scf.in << EOF
 /
 
 &system
-  ibrav = 2
-  celldm(1) = 7.65000000
-  nat = 1
+  ibrav = 4
+  celldm(1) = 4.65000000
+  celldm(3) = 10.00000000
+  nat = 2
   ntyp = 1
   ecutwfc = $cutoff
   occupations = 'smearing'
@@ -32,17 +33,18 @@ cat > Al.scf.in << EOF
 /
 
 ATOMIC_SPECIES
-  Al   26.98   Al.upf
+  C   12.000   C.upf
 
 ATOMIC_POSITIONS crystal
-  Al   0.00000000  0.00000000  0.00000000
+  C   0.00000000  0.00000000  0.00000000
+  C   0.33333333  0.66666667  0.00000000
 
 K_POINTS automatic
-  12 12 12 0 0 0
+  12 12 1 0 0 0
 EOF
 
-mpirun -np 2 $QE/pw.x -in Al.scf.in > Al.scf.out
-energy=`grep ! Al.scf.out | awk '{print $5}'`
+mpirun -np 2 $QE/pw.x -in C.scf.in > C.scf.out
+energy=`grep ! C.scf.out | awk '{print $5}'`
 echo $cutoff $energy >> cutoff_convergence.dat
 rm -r ./temp
 

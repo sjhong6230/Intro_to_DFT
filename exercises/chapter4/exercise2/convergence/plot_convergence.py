@@ -6,8 +6,8 @@ k_points = np.loadtxt("./kgrid_convergence.dat")
 
 fig, ax = plt.subplots(1, 2, figsize=(10, 5.5), sharey=True, constrained_layout=True)
 
-ax[0].plot(cutoff[:,0], (cutoff[:,1] - cutoff[-1,1])*1000*13.6/2, "ko-")
-ax[1].plot(k_points[:,0], (k_points[:,1] - k_points[-1,1])*1000*13.6/2, "ko-")
+ax[0].plot(cutoff[:,0], (cutoff[:,1] - cutoff[-1,1])*1000*13.6, "ko-")
+ax[1].plot(k_points[:,0], (k_points[:,1] - k_points[-1,1])*1000*13.6, "ko-")
 
 ax[0].set_xticks([40,80,120,160])
 ax[0].set_xticklabels([40,80,120,160], fontsize=20)
