@@ -1,0 +1,37 @@
+&control
+  calculation = 'bands'
+  prefix = 'C'
+  pseudo_dir = './pseudo'
+  outdir = './temp'
+  verbosity = 'high'
+/
+
+&system
+  ibrav = 4
+  celldm(1) = 4.65000000
+  celldm(3) = 4.00000000
+  nat = 2
+  ntyp = 1
+  ecutwfc = 100
+  occupations = 'smearing'
+  smearing = 'mp'
+  degauss = 0.01
+/
+
+&electrons
+  conv_thr = 1.0e-8
+/
+
+ATOMIC_SPECIES
+  C   12.000   C.upf
+
+ATOMIC_POSITIONS crystal
+  C   0.00000000  0.00000000  0.00000000
+  C   0.33333333  0.66666667  0.00000000
+
+K_POINTS crystal_b
+  4
+  0.00000000  0.00000000  0.00000000  20   !Gamma
+  0.50000000  0.00000000  0.00000000  20   !M
+  0.66666667 -0.33333333  0.00000000  20   !K
+  0.00000000  0.00000000  0.00000000  1    !Gamma

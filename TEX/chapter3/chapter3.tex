@@ -93,7 +93,7 @@ Norm-conserving pseudopotential은 아래의 조건을 만족해야 한다.~\cit
 
 Non-collinear spin 계산에서 스핀-궤도 결합을 고려하는 경우에는, Kohn-Sham 방정식에 스핀-궤도 결합 항이 추가된다. 보통 스핀-궤도 결합의 영향은 pseudopotential의 non-local 항에 포함된다. 이를 위해서는 all-electron 계산에서 상대론적 효과가 고려된 디랙 방정식을 풀어야 한다. 이러한 상대론적 효과를 고려한 pseudopotential을 full-relativistic pseudopotential이라고 한다. Full-relativistic pseudopotential은 기존의 scalar-relativistic pseudopotential과 달리, 각운동량 양자수 $l$에 따라 두 개의 pseudopotential을 가지게 된다. 이는 스핀-궤도 결합으로 인해 $j=l+1/2$와 $j=l-1/2$로 나뉘기 때문이다.
 \begin{equation}
-    \hat{V}_{\rm ps}^{\rm full-rel} = V_{\rm loc}(r) + \sum_{l,j=l\pm 1/2} \ket{\chi_{jlm}} D_{jl} \bra{\chi_{jlm}}
+    \hat{V}_{\rm ps}^{\rm full-rel} = V_{\rm loc}(r) + \sum_{l,j=l\pm 1/2,m} \ket{\chi_{jlm}} D_{jl} \bra{\chi_{jlm}}
 \end{equation}
 $j = l \pm 1/2$에 해당하는 두 non-local pseudopotential이 다른 것에서 스핀-궤도 결합의 효과가 나타난다.
 

@@ -1,0 +1,5 @@
+&bands
+  prefix = 'C'
+  outdir = './temp'
+  filband = 'C.bands.dat'
+/

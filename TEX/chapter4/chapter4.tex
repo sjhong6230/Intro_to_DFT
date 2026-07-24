@@ -348,3 +348,134 @@ Python으로 밴드 구조를 그려보자.
 \end{figure}
 
 필자는 두 수렴 테스트를 종합해서 kinetic cutoff 에너지는 100 Ry, $k$-point mesh는 $9 \times 9 \times 1$, 진공 영역은 10 \AA면 수렴하였다고 판단하였다.
+
+이제 진공 영역에서 Kohn-Sham 퍼텐셜을 0으로 맞추고, Graphene의 밴드 구조를 그려보자.
+\begin{lstlisting}[style=terminaloutput]
+(DFT) <username>@<username>:~/exercises/chapter4/exercise3/band$ mpirun -np 2 ~/qe-<version>/bin/pw.x -inp C.scf.in > C.scf.out
+(DFT) <username>@<username>:~/exercises/chapter4/exercise3/band$ mpirun -np 2 ~/qe-<version>/bin/pp.x -inp C.pp.in > C.pp.out
+(DFT) <username>@<username>:~/exercises/chapter4/exercise3/band$ mpirun -np 2 ~/qe-<version>/bin/pw.x -inp C.nscf.in > C.nscf.out
+(DFT) <username>@<username>:~/exercises/chapter4/exercise3/band$ mpirun -np 2 ~/qe-<version>/bin/bands.x -inp C.bands.in > C.bands.out
+(DFT) <username>@<username>:~/exercises/chapter4/exercise3/band$ python plot_band_structure.py
+\end{lstlisting}
+
+\begin{figure}[!ht]
+    \centering
+    \includegraphics[width=0.8\textwidth]{chapter4/exercise3/C_band_structure.pdf}
+    \caption{Graphene의 밴드 구조.}
+\end{figure}
+
+그림에서 볼 수 있듯이, K 점 근처에서 선형적으로 교차하는 밴드 구조를 확인할 수 있다. 이는 Graphene의 Dirac cone 구조를 나타낸다. 또한, Fermi energy가 Dirac point에서 위치하고 있음을 확인할 수 있다.
+
+\begin{exer}
+  앞선 1장에서 tight-binding 모델을 사용하여 Graphene의 K 점 근처에서 밴드 구조는 아래와 같이 근사됨을 보였다.
+  \begin{equation}
+    E_{\pm}(\vb{K}+\vb{q}) \approx E_0 \pm \frac{\sqrt{3}at}{2} |\vb{q}|
+  \end{equation}
+
+  (a) K 점 근처에서 Brillouin zone을 2차원으로 scan해서 Dirac cone의 기울기를 계산하고, 이를 이용하여 hopping parameter $t$를 계산하라. (힌트: {\small\ttfamily K\_POINTS} 옵션을 {\small\ttfamily tpiba}로 하면, $2 \pi /a$의 단위의 Cartesian 좌표로 $k$-point를 지정할 수 있다. Python 스크립트로 {\small\ttfamily K\_POINTS}를 생성하고, {\small\ttfamily >>} 명령어로 붙여서 input 파일을 만들면 된다.) (정답: $|t| \approx 2.56$ eV)
+  
+
+  (b) 계산한 hopping parameter $t$를 이용하여, K 점 근처에서 밴드 구조를 tight-binding 모델로 그려보고, DFT 계산으로 얻은 밴드 구조와 비교하라.
+
+  \begin{center}
+    \includegraphics[width=0.8\linewidth]{chapter4/exercise3/C_band_structure_TB.pdf}
+    \captionof{figure}{Graphene의 DFT 밴드 구조와 tight-binding 모델 밴드 구조 비교.}
+  \end{center}
+\end{exer}
+
+\begin{exer}
+  이번 연습문제에서는 진공 영역의 길이를 늘려가면서 Graphene의 밴드 구조를 그려본다.
+
+  (a) {\small\ttfamily celldm(3)}을 2, 4, 6, 8로 늘려가면서 밴드 구조를 그려보자. 이 때, 계산하는 밴드 개수를 100개 정도로 매우 크게 잡아준다. (때문에 계산이 오래 걸린다.)
+
+  계산 결과는 아래와 같이 나온다.
+  \begin{center}
+    \includegraphics[width=0.4\linewidth]{chapter4/exercise3/vacuum_2.pdf}
+    \includegraphics[width=0.4\linewidth]{chapter4/exercise3/vacuum_4.pdf}
+    
+    \includegraphics[width=0.4\linewidth]{chapter4/exercise3/vacuum_6.pdf}
+    \includegraphics[width=0.4\linewidth]{chapter4/exercise3/vacuum_8.pdf}
+    \captionof{figure}{Graphene의 진공 영역에 따른 밴드 구조 변화.}
+  \end{center}
+
+  차이가 보이는가? 아래쪽 밴드들은 진공 영역의 길이에 따른 큰 변화를 보이지 않지만, 위쪽 밴드들은 진공 영역의 길이가 늘어날 수록 더욱 빽빽해 지는 것을 볼 수 있다. 왜 이런 현상이 발생하는 것일까?
+
+  이를 알아보기 위해, 1차원 attractive Dirac comb 문제를 생각해보자. 아래와 같이, 1차원에서 $a$ 간격으로 delta function potential이 존재한다고 하자.
+  \begin{equation}
+    V(x) = -\alpha \sum_{n=-\infty}^{\infty} \delta(x-na) \quad (\alpha > 0)
+  \end{equation}
+
+  Dirac delta 퍼텐셜 문제의 속박 상태는 쌍곡함수 $\cosh(\kappa x)$와 $\sinh(\kappa x)$로 표현된다. 따라서, Bloch 정리를 적용하면 속박 상태의 파동함수는 아래와 같이 표현된다.
+  \begin{equation}
+    \psi_k(x) =  
+    \left\{\begin{matrix}
+      A \cosh(\kappa x) + B \sinh(\kappa x) & (0 < x <a) \\
+      e^{-ika} \qty[A \cosh(\kappa (x+a)) + B \sinh(\kappa (x+a))] & (-a < x < 0)
+    \end{matrix}\right.
+  \end{equation}
+  여기서 $\displaystyle \kappa = \sqrt{-2mE}/\hbar$이다. $x=0$에서 경계 조건은 아래와 같다.
+  \begin{align}
+    \psi_k(0^+) &= \psi_k(0^-) \\
+    \psi_k'(0^+) - \psi_k'(0^-) &= -\frac{2m\alpha}{\hbar^2} \psi_k(0)
+  \end{align}
+
+  (b) 위의 경계 조건을 이용해서, 속박 상태가 존재하기 위해서는 아래 식을 만족해야 함을 보이시오.
+  \begin{equation}
+    \cos (ka) = \cosh (\kappa a) - \frac{m\alpha}{\hbar^2 \kappa} \sinh(\kappa a)
+  \end{equation}
+
+  (c) $z = \kappa a$라 두고, 우변을 $f(z)$로 정의하자. $\displaystyle \frac{m\alpha a}{\hbar^2} = 0.5, 1, 2, 3$인 경우, $f(z)$를 그려보고, 주어진 $k \in [-\pi /a , +\pi/a)$에 대해 속박 상태가 몇 개 존재하는지 확인해보자. (정답: 0개 혹은 1개)
+  \begin{center}
+    \includegraphics[width=0.8\linewidth]{chapter4/exercise3/attractive_dirac_comb_bound.pdf}
+    \captionof{figure}{1차원 attractive Dirac comb 문제의 속박 상태 존재 조건.}
+  \end{center}
+
+  (d) 이제 $E > 0$인 산란 상태를 생각해보자. 같은 방법을 적용해서, 산란 상태가 존재하기 위해서는 아래 식을 만족해야 함을 보이시오.
+  \begin{equation}
+    \cos (ka) = \cos (qa) + \frac{m\alpha}{\hbar^2 q} \sin(qa)
+  \end{equation}
+  여기서 $\displaystyle q = \sqrt{2mE}/\hbar$이다.
+
+  (e) 마찬가지로  $\displaystyle \frac{m\alpha a}{\hbar^2} = 0.5, 1, 2, 3$인 경우에 대해 우변을 그려보고, 주어진 $k \in [-\pi /a , +\pi/a)$에 대해 산란 상태가 몇 개 존재하는지 확인해보자. (정답: 무한개)
+  \begin{center}
+    \includegraphics[width=0.8\linewidth]{chapter4/exercise3/attractive_dirac_comb_scattering.pdf}
+    \captionof{figure}{1차원 attractive Dirac comb 문제의 산란 상태 존재 조건.}
+  \end{center}
+
+  (f) 에너지가 매우 큰 산란 상태를 생각해보자. 이 때, $\displaystyle \frac{m\alpha}{\hbar^2 q} \ll 1$이므로, 산란 상태의 존재 조건은 아래와 같이 근사된다.
+  \begin{equation}
+    \cos (ka) \approx \cos (qa)
+  \end{equation}
+  근사가 성립하기 위해선,
+  \begin{equation}
+    \frac{m\alpha}{\hbar^2 q} \ll 1 \implies q \gg \frac{m\alpha}{\hbar^2} \implies E_n \gg \frac{\hbar^2}{2m} \qty(\frac{m\alpha}{\hbar^2})^2 = \frac{m\alpha^2}{2\hbar^2}
+  \end{equation}
+  따라서, 에너지가 매우 큰 산란 상태의 에너지는 아래와 같이 근사된다.
+  \begin{equation}
+    qa \approx ka + 2\pi n \implies E_n \approx \frac{\hbar^2}{2m} \qty(k+\frac{2\pi n}{a})^2 \quad (n \in \mathbb{Z})
+  \end{equation} 
+  이 결과를 바탕으로 (a)의 결과를 설명해보자.
+
+  (g) (Challenge!) 위의 결과들을 바탕으로, $k \in [-\pi /a , +\pi/a)$에서 1차원 attractive Dirac comb 문제의 밴드 구조를 그려보자.
+  \begin{center}
+    \includegraphics[width=0.9\linewidth]{chapter4/exercise3/attractive_dirac_comb.pdf}
+    \captionof{figure}{1차원 attractive Dirac comb 문제의 밴드 구조.}
+  \end{center}
+
+  (h) ((g)를 한 사람만) 1차원 attractive Dirac Delta potential 문제의 속박 상태는 아래와 같다.
+  \begin{equation}
+    \psi(x) = \sqrt{\kappa} e^{-\kappa |x|} \quad (\kappa = \frac{m\alpha}{\hbar^2})
+  \end{equation}
+
+  각 Dirac Delta 퍼텐셜 마다 속박 상태가 존재한다고 보고, tight-binding model에 필요한 on-site energy $E_0 = \mel{\psi_n}{\hat{H}}{\psi_n}$, overlap matrix $S=\braket{\psi_n}{\psi_{n+1}}$와 hopping parameter $t = \mel{\psi_n}{\hat{H}}{\psi_{n+1}}$를 계산해보자. (힌트: $\hat{H} = \hat{H}_n + \Delta \hat{H}$)
+  
+  (정답: $\displaystyle E_0 = -\frac{\hbar^2 \kappa^2}{2m}\qty(1 + \frac{4e^{-2\kappa a}}{1-e^{-2\kappa a}})$, $S = (1+\kappa a) e^{-\kappa a}$, $\displaystyle t = -\frac{\hbar^2 \kappa^2}{2m} e^{-\kappa a} \qty[(1+\kappa a)+ 2 \coth(\kappa a) ]$)
+
+  (i) 위의 tight-binding model을 이용하여, 1차원 attractive Dirac comb 문제의 밴드 구조를 그려보고, (g)의 결과와 비교해보자.
+  \begin{center}
+    \includegraphics[width=0.9\linewidth]{chapter4/exercise3/attractive_dirac_comb_TB.pdf}
+    \captionof{figure}{1차원 attractive Dirac comb 문제의 tight-binding 모델 밴드 구조.}
+  \end{center}
+\end{exer}
+
+\section{실습 1-4: bcc Fe의 자성 계산}

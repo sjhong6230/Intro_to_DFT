@@ -262,18 +262,12 @@
     \psi_k(x+a) = \frac{1}{\sqrt{N}} \sum_n e^{ikna} \phi_n(x+a) = \frac{1}{\sqrt{N}} \sum_n e^{ikna} \phi_{n-1}(x) = e^{ika} \frac{1}{\sqrt{N}} \sum_m e^{ikma} \phi_m(x) = e^{ika} \psi_k(x)
 \end{equation}
 
-이제 해밀토니안을 아래와 같이 나누자.
+이제 nearest neighbor approximation을 적용하여, $\hat{H}$을 $n$번째 원자와 인접한 원자들에 대해서만 고려하자. 즉,
 \begin{equation}
-    \hat{H} = \hat{H}^{\rm at}_n + \Delta \hat{H}_n
-\end{equation}
-여기서 $\hat{H}^{\rm at}_n$은 $n$번째 원자에 대한 원자 해밀토니안이고, $\Delta \hat{H}_n$은 $n$번째 원자에 대한 다른 원자들의 perturbation이다. 또한, $E_0$는 각 원자의 $1s$ 오비탈의 에너지이다.
-
-이제 nearest neighbor approximation을 적용하여, $\Delta \hat{H}_n$을 $n$번째 원자와 인접한 원자들에 대해서만 고려하자. 즉,
-\begin{equation}
-    \mel{\phi_m}{\Delta \hat{H}^{\rm at}_n}{\phi_n} = 0, \quad |m-n| > 1
+    \mel{\phi_m}{\hat{H}}{\phi_n} = 0, \quad |m-n| > 1
 \end{equation}
 
-$\mel{\phi_{n-1}}{\hat{H}^{\rm at}_n}{\phi_n} = \mel{\phi_{n+1}}{\hat{H}^{\rm at}_n}{\phi_n} = t$라고 하자. 한편, 정의에 의해 $\mel{\phi_n}{\hat{H}_n^{\rm at}}{\phi_n} = E_0$이다. 또한 아래와 같은 근사도 적용하자.
+$\mel{\phi_{n-1}}{\hat{H}}{\phi_n} = \mel{\phi_{n+1}}{\hat{H}}{\phi_n} = t$라고 하자. 또, $\mel{\phi_n}{\hat{H}}{\phi_n} = E_0$이라 정의하자. 마지막으로 아래와 같은 근사도 적용하자.
 \begin{equation}
     \braket{\phi_m}{\phi_n} = 0, \quad |m-n| > 1
 \end{equation}
@@ -281,12 +275,12 @@ $\mel{\phi_{n-1}}{\hat{H}^{\rm at}_n}{\phi_n} = \mel{\phi_{n+1}}{\hat{H}^{\rm at
 $\braket{\phi_{n-1}}{\phi_n} = \braket{\phi_{n+1}}{\phi_n} = S$라고 하자. 그러면, 
 \begin{align}
 \begin{split}
-    \mel{\psi_k}{\hat{H}}{\psi_k} &= E_0 + \frac{1}{N} \sum_m \sum_n e^{ikna} e^{-ikma} \mel{\phi_m}{\Delta \hat{H}_n}{\phi_n} \\ &= E_0 + \frac{1}{N}\sum_n e^{ikna} e^{-ik(n+1)a} \mel{\phi_{n+1}}{\Delta \hat{H}_n}{\phi_n} + \frac{1}{N}\sum_n e^{ikna} e^{-ik(n-1)a} \mel{\phi_{n-1}}{\Delta \hat{H}_n}{\phi_n} \\ &= E_0 + \frac{1}{N}\sum_n e^{-ika} \mel{\phi_{n+1}}{\Delta \hat{H}_n}{\phi_n} + \frac{1}{N}\sum_n e^{ika} \mel{\phi_{n-1}}{\Delta \hat{H}_n}{\phi_n} \\ &= E_0 + 2t \cos(ka)
+    \mel{\psi_k}{\hat{H}}{\psi_k} &= E_0 + \frac{1}{N} \sum_{m \neq n} e^{ikna} e^{-ikma} \mel{\phi_m}{\hat{H}}{\phi_n} \\ &= E_0 + \frac{1}{N}\sum_n e^{ikna} e^{-ik(n+1)a} \mel{\phi_{n+1}}{\hat{H}}{\phi_n} + \frac{1}{N}\sum_n e^{ikna} e^{-ik(n-1)a} \mel{\phi_{n-1}}{\hat{H}}{\phi_n} \\ &= E_0 + \frac{1}{N}\sum_n e^{-ika} \mel{\phi_{n+1}}{\hat{H}}{\phi_n} + \frac{1}{N}\sum_n e^{ika} \mel{\phi_{n-1}}{\hat{H}}{\phi_n} \\ &= E_0 + 2t \cos(ka)
 \end{split}
 \end{align}
 \begin{align}
 \begin{split}
-    \braket{\psi_k}{\psi_k} &= 1 + \frac{1}{N} \sum_m \sum_n e^{ikna} e^{-ikma} \braket{\phi_m}{\phi_n} \\ &= 1 + \frac{1}{N}\sum_n e^{ikna} e^{-ik(n+1)a} \braket{\phi_{n+1}}{\phi_n} + \frac{1}{N}\sum_n e^{ikna} e^{-ik(n-1)a} \braket{\phi_{n-1}}{\phi_n} \\ &= 1 + \frac{1}{N}\sum_n e^{-ika} \braket{\phi_{n+1}}{\phi_n} + \frac{1}{N}\sum_n e^{ika} \braket{\phi_{n-1}}{\phi_n} \\ &= 1 + 2S \cos(ka)
+    \braket{\psi_k}{\psi_k} &= 1 + \frac{1}{N} \sum_{m \neq n} e^{ikna} e^{-ikma} \braket{\phi_m}{\phi_n} \\ &= 1 + \frac{1}{N}\sum_n e^{ikna} e^{-ik(n+1)a} \braket{\phi_{n+1}}{\phi_n} + \frac{1}{N}\sum_n e^{ikna} e^{-ik(n-1)a} \braket{\phi_{n-1}}{\phi_n} \\ &= 1 + \frac{1}{N}\sum_n e^{-ika} \braket{\phi_{n+1}}{\phi_n} + \frac{1}{N}\sum_n e^{ika} \braket{\phi_{n-1}}{\phi_n} \\ &= 1 + 2S \cos(ka)
 \end{split}
 \end{align}
 
@@ -371,10 +365,10 @@ B sublattice의 $2p_z$ 오비탈로 구성된 Bloch 상태는 아래와 같이 �
     \caption{Graphene의 Brillouin zone과 밴드 구조}
 \end{figure}
 
-Graphene의 경우, 역격자 벡터는 $\vb{b}_1 = (2\pi / \sqrt{3}a, 2 \pi / 3a)$와 $\vb{b}_2 = (0, 4\pi / 3a)$로 잡을 수 있다. 이 역격자에서 Brillouin zone은 육각형이며, 그 안에 $\Gamma$, $K$, $M$ 등의 high-symmetry point가 존재한다. 이 점들을 연결한 경로를 따라 에너지 밴드 구조를 그리면, 전자의 에너지 밴드 구조를 시각적으로 확인할 수 있다.
+Graphene의 경우, 역격자 벡터는 $\vb{b}_1 = (2\pi / a, 2 \pi / (\sqrt{3}a))$와 $\vb{b}_2 = (0, 4\pi / (\sqrt{3}a))$로 잡을 수 있다. 이 역격자에서 Brillouin zone은 육각형이며, 그 안에 $\Gamma$, $K$, $M$ 등의 high-symmetry point가 존재한다. 이 점들을 연결한 경로를 따라 에너지 밴드 구조를 그리면, 전자의 에너지 밴드 구조를 시각적으로 확인할 수 있다.
 
 밴드 구조를 그린 결과는 위와 같다. (${\rm TEX/chapter1/graphene\_band/graphene\_band.py}$에 있는 코드를 이용하여 그린다.)
-밴드 구조를 보면 K point에서 두 밴드가 만나는 것을 볼 수 있다. 이 점 근처에서 밴드 구조를 보기 위해, K point 근처에서 $\vb{k} = \vb{K} + \vb{q}$라고 두고, $|\vb{q}| \ll |\vb{K}|$라고 하자. 이 때, $\vb{K} = (0, 4\pi/(\sqrt{3}a))$이다. 그러면,
+밴드 구조를 보면 K point에서 두 밴드가 만나는 것을 볼 수 있다. 이 점 근처에서 밴드 구조를 보기 위해, K point 근처에서 $\vb{k} = \vb{K} + \vb{q}$라고 두고, $|\vb{q}| \ll |\vb{K}|$라고 하자. 이 때, $\vb{K} = (4\pi/(3a), 0) = 2\vb{b}_1 / 3 - \vb{b}_2/3$이다. 그러면,
 \begin{align}
 \begin{split}
     f(\vb{K}+\vb{q})
