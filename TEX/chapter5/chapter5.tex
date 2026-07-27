@@ -1,0 +1,207 @@
+\chapter{물질의 역학적 성질}
+
+\section{Born-Oppenheimer 근사}
+
+앞선 단원들에서는 DFT 계산에서 total energy랑 Kohn-Sham 고유값을 이용한 밴드 구조 계산에 대해 다루었다. 이번 단원에서는 DFT 계산을 이용해 물질의 역학적 성질을 구하는 방법에 대해 알아볼 것이다.
+
+역학적 성질을 계산하기 위해서는, 원자 위치와 격자 모양에 따라 total energy가 어떻게 변하는지를 봐야 한다. 이 때, 이 근간에 딸려 있는 근사 중 하나가 바로 Born-Oppenheimer 근사이다.~\cite{BO_approx} Born-Oppenheimer 근사는 원자핵의 질량이 전자보다 훨씬 크기 때문에, 전자의 운동은 원자핵의 위치에 따라 즉각적으로 반응한다고 가정하는 것이다.
+
+전자 $n$개랑 원자핵 $N$개를 모두 고려한 해밀토니안은 아래와 같다.
+\begin{equation}
+    \hat{H} = -\sum_{i=1}^n \frac{\nabla_i^2}{2m} - \sum_{I=1}^{N} \frac{\nabla_I^2}{2M_I} - \sum_{i=1}^n \sum_{I=1}^{N} \frac{Z_I}{|\mathbf{r}_i - \mathbf{R}_I|} + \sum_{i<j}^n \frac{1}{|\mathbf{r}_i - \mathbf{r}_j|} + \sum_{I<J}^{N} \frac{Z_I Z_J}{|\mathbf{R}_I - \mathbf{R}_J|}
+\end{equation}
+여기서 $i$은 전자의 index, $I$는 원자핵의 index, $m$은 전자의 질량, $M_I$는 $I$번째 원자핵의 질량, $Z_I$는 $I$번째 원자핵의 전하량, $\mathbf{r}_i$는 $i$번째 전자의 위치, $\mathbf{R}_I$는 $I$번째 원자핵의 위치를 의미한다.
+
+위 해밀토니안의 슈뢰딩거 방정식은 아래와 같다.
+\begin{equation}
+    \hat{H} \Psi(\vb{r}, \vb{R}) = E \Psi(\vb{r}, \vb{R})
+\end{equation}
+
+한편, 전자의 해밀토니안을 아래와 같이 정의하자.
+\begin{equation}
+    \hat{H}_e(\vb{R}) = -\sum_{i=1}^n \frac{\nabla_i^2}{2m} - \sum_{i=1}^n \sum_{I=1}^{N} \frac{Z_I}{|\mathbf{r}_i - \mathbf{R}_I|} + \sum_{i<j}^n \frac{1}{|\mathbf{r}_i - \mathbf{r}_j|} + \sum_{I<J}^{N} \frac{Z_I Z_J}{|\mathbf{R}_I - \mathbf{R}_J|}
+\end{equation}
+
+이 전자의 해밀토니안의 슈뢰딩거 방정식은 아래와 같다.
+\begin{equation}
+    \hat{H}_e(\vb{R}) \psi_\alpha(\vb{r}; \vb{R}) = E_\alpha(\vb{R}) \psi_\alpha(\vb{r}; \vb{R}) \quad (\alpha = 0, 1, 2, \cdots)
+\end{equation}
+여기서 세미콜론 뒤의 $\vb{R}$은 전자의 파동함수가 원자핵의 위치에 따라 parametric하게 의존함을 의미한다.
+
+이제, 전체 계의 파동함수를 전자 해밀토니안의 파동함수를 가지고 전개하자.
+\begin{equation}
+    \Psi(\vb{r}, \vb{R}) = \sum_\alpha \chi_\alpha(\vb{R}) \psi_\alpha(\vb{r}; \vb{R})
+\end{equation}
+
+그러면,
+\begin{equation}
+    \hat{H}_e(\vb{R}) \Psi(\vb{r}, \vb{R}) = \sum_\alpha \chi_\alpha(\vb{R}) E_\alpha(\vb{R}) \psi_\alpha(\vb{r}; \vb{R})
+\end{equation}
+이고,
+\begin{align}
+\begin{split}
+    \qty(-\sum_{I=1}^{N} \frac{\nabla_I^2}{2M_I}) \Psi(\vb{r}, \vb{R}) &= -\sum_{I=1}^{N} \frac{\nabla_I^2}{2M_I} \sum_\alpha \chi_\alpha(\vb{R}) \psi_\alpha(\vb{r}; \vb{R}) \\ &=
+    -\sum_{I=1}^{N} \sum_\alpha \frac{1}{2M_I} \qty(\nabla_I^2 \chi_\alpha(\vb{R})) \psi_\alpha(\vb{r}; \vb{R}) -\sum_{I=1}^{N} \sum_\alpha \frac{1}{M_I} \qty(\nabla_I \chi_\alpha(\vb{R})) \cdot \qty(\nabla_I \psi_\alpha(\vb{r}; \vb{R})) \\ &\quad -\sum_{I=1}^{N} \sum_\alpha \frac{1}{2M_I} \chi_\alpha(\vb{R}) \qty(\nabla_I^2 \psi_\alpha(\vb{r}; \vb{R}))
+\end{split}
+\end{align}
+
+양변에 $\psi_\beta^*(\vb{r}; \vb{R})$를 곱하고 전자 좌표에 대해 적분하고, 기저 함수를 $\psi_\alpha(\vb{r}; \vb{R})$로 잡으면, 아래와 같은 식을 얻는다.
+\begin{equation}
+    \qty(\mathbb{H}_e(\vb{R}) + \mathbb{H}_n(\vb{R})) \boldsymbol{\chi}(\vb{R}) = E \boldsymbol{\chi}(\vb{R})
+\end{equation}
+\begin{equation}
+    \mathbb{H}_e^{\alpha\beta}(\vb{R}) = E_\alpha(\vb{R}) \delta_{\alpha\beta}
+\end{equation}
+\begin{equation}
+    \mathbb{H}_n^{\alpha\beta}(\vb{R}) = -\sum_{I=1}^{N} \frac{1}{2M_I} \qty(\nabla_I^2 \delta_{\alpha\beta} + 2 \bra{\psi_\alpha(\vb{r}; \vb{R})} \nabla_I \ket{\psi_\beta(\vb{r}; \vb{R})} \cdot \nabla_I + \bra{\psi_\alpha(\vb{r}; \vb{R})} \nabla_I^2 \ket{\psi_\beta(\vb{r}; \vb{R})})
+\end{equation}
+
+문제를 어렵게 만드는 것은 $\mathbb{H}_n(\vb{R})$이다. 일단 off-diagonal 항을 생각해보면, 섭동 이론에 의해 아래와 같이 쓸 수 있다.
+\begin{equation}
+    \mel{\psi_\alpha(\vb{r}; \vb{R})}{\nabla_I}{\psi_\beta(\vb{r}; \vb{R})} = \frac{\mel{\psi_\alpha(\vb{r}; \vb{R})}{\nabla_I \hat{H}_e(\vb{R})}{\psi_\beta(\vb{r}; \vb{R})}}{E_\beta(\vb{R}) - E_\alpha(\vb{R})}
+\end{equation}
+\begin{align}
+\begin{split}
+    \mel{\psi_\alpha(\vb{r}; \vb{R})}{\nabla_I^2}{\psi_\beta(\vb{r}; \vb{R})} &= \frac{\mel{\psi_\alpha(\vb{r}; \vb{R})}{\nabla_I^2 \hat{H}_e(\vb{R})}{\psi_\beta(\vb{r}; \vb{R})}}{E_\beta(\vb{R}) - E_\alpha(\vb{R})} \\ &+ 2 \sum_{\gamma \neq \alpha} \frac{\mel{\psi_\alpha(\vb{r}; \vb{R})}{\nabla_I \hat{H}_e(\vb{R})}{\psi_\gamma(\vb{r}; \vb{R})} \cdot \mel{\psi_\gamma(\vb{r}; \vb{R})}{\nabla_I \hat{H}_e(\vb{R})}{\psi_\beta(\vb{r}; \vb{R})}}{\qty(E_\beta(\vb{R}) - E_\alpha(\vb{R}))\qty(E_\beta(\vb{R}) - E_\gamma(\vb{R}))}
+\end{split}
+\end{align}
+
+만약 모든 $\vb{R}$에 대해서 $E_\alpha(\vb{R})$과 $E_\beta(\vb{R})$가 충분히 떨어져 있다면, 이 off-diagonal 항은 무시할 수 있다. 즉, 원자핵의 위치를 바꾸면서 전자 상태의 index가 바뀌지 않는다면, $\mathbb{H}_n(\vb{R})$의 off-diagonal 항은 무시할 수 있다. 이 조건은 학부 양자물리에서 배우는 adiabatic approximation과 동일하다. 따라서, Born-Oppenheimer 근사는 일종의 adiabatic approximation이라고 볼 수 있다.
+
+한편, 논의의 편의를 위해 시간 반전 대칭성을 가정하면 $\psi_\alpha(\vb{r}; \vb{R})$는 실수 함수가 된다. 따라서, $\mel{\psi_\alpha(\vb{r}; \vb{R})}{\nabla_I}{\psi_\alpha(\vb{r}; \vb{R})} = 0$이 된다. 마지막으로,
+\begin{equation}
+    \Delta E_\alpha(\vb{R}) = -\sum_{I=1}^{N} \frac{1}{2M_I} \mel{\psi_\alpha(\vb{r}; \vb{R})}{\nabla_I^2}{\psi_\alpha(\vb{r}; \vb{R})}
+\end{equation}
+라 정의하면, Born-Oppenheimer 근사 하에서 슈뢰딩거 방정식은 아래와 같이 쓸 수 있다.
+\begin{equation}
+    \qty(-\frac{\nabla_I^2}{2M_I} + E_\alpha(\vb{R}) + \Delta E_\alpha(\vb{R})) \chi(\vb{R}) = E \chi(\vb{R})
+\end{equation}
+
+한편,
+\begin{align}
+\begin{split}
+    \mel{\psi_\alpha(\vb{r}; \vb{R})}{\nabla_I^2}{\psi_\alpha(\vb{r}; \vb{R})} &= \nabla_I \cdot \mel{\psi_\alpha(\vb{r}; \vb{R})}{\nabla_I}{ \psi_\alpha(\vb{r}; \vb{R})} - \braket{\nabla_I \psi_\alpha(\vb{r}; \vb{R})}{\nabla_I \psi_\alpha(\vb{r}; \vb{R})} \\ &=
+    - \sum_{\beta} \braket{\nabla_I \psi_\alpha(\vb{r}; \vb{R})}{\psi_\beta(\vb{r}; \vb{R})} \cdot \braket{\psi_\beta(\vb{r}; \vb{R})}{\nabla_I \psi_\alpha(\vb{r}; \vb{R})} \\ &=
+    -\sum_{\beta \neq \alpha} \frac{|\mel{\psi_\beta(\vb{r};\vb{R})}{\nabla_I \hat{H}_e(\vb{R})}{\psi_\alpha(\vb{r};\vb{R})}|^2}{(E_\alpha(\vb{R}) - E_\beta(\vb{R}))^2}
+\end{split}
+\end{align}
+이므로 역시나 Born-Oppenheimer 근사 하에서 무시할 수 있다.
+
+따라서, Born-Oppenheimer 근사 하에서 전자+원자핵의 슈뢰딩거 방정식은 아래와 같이 쓸 수 있다.
+\begin{thm}[Born-Oppenheimer 근사]
+\begin{align}
+\begin{split}
+    \hat{H}_e(\vb{R}) \psi_\alpha(\vb{r}; \vb{R}) &= E_\alpha(\vb{R}) \psi_\alpha(\vb{r}; \vb{R}) \\
+    \qty(-\frac{\nabla_I^2}{2M_I} + E_\alpha(\vb{R})) \chi(\vb{R}) &= E \chi(\vb{R})
+\end{split}
+\end{align}
+\end{thm}
+즉, 각 원자핵의 위치를 고정해 놓고 전자 상태를 계산한 뒤에, 그 전자 상태의 total energy로 정의된 potential surface에서 원자핵이 움직이고 있다고 보면 되는 것이다. 이 근사는 본질적으로, 원자핵이 전자에 비해 매우 무겁기 때문에 원자핵의 위치가 바뀌어도 전자 상태가 즉각적으로 반응해서, 전자 상태의 index가 바뀌지 않는다는 가정에 기반한다. 따라서 potential surface들이 서로 교차하는 지점에서는 잘 성립하지 않게 된다.
+
+\section{Force, Stress, 그리고 구조 최적화}
+
+앞선 단원들에서는 DFT 계산에서 total energy랑 Kohn-Sham 고유값을 이용한 밴드 구조 계산에 대해 다루었다. 이번 단원에서는 DFT 계산을 이용해 물질의 역학적 성질을 구하는 방법에 대해 알아볼 것이다.
+
+가장 먼저 살펴볼 것은 DFT를 이용한 구조 최적화이다. 이를 위해서는 두 가지 방법이 있다. 첫 번째 방법은 격자 상수나 원자 위치 등을 직접 scan해보면서 total energy가 최소가 되는 구조를 찾는 것이다. 이 방법은 total energy만 계산할 수 있으면 되지만, 구조의 자유도가 높아질 수록 계산량이 매우 크게 증가한다는 단점이 있다.
+
+그래서 보통 두 번째 방법을 많이 사용한다. 바로 주어진 구조에서 원자가 받는 힘과 격자가 받는 응력을 계산하고, 이를 이용해 구조를 최적화 하는 방법이다.
+
+Born-Oppenheimer 근사 하에서, 원자핵이 받는 힘은 아래와 같이 계산할 수 있다.
+\begin{equation}
+    \vb{F}_I = -\nabla_I E_\alpha(\vb{R})
+\end{equation}
+
+위의 식을 계산하기 위해서는 아래 Hellmann-Feynman 정리를 이용하면 된다.~\cite{HF_thm}
+\begin{thm}[Hellmann-Feynman 정리]
+해밀토니안 $\hat{H}(\lambda)$가 어떤 파라미터 $\lambda$에 의존한다고 하자. 이 때, $\hat{H}(\lambda)$의 고유상태 $\ket{\psi_\alpha(\lambda)}$와 고유값 $E_\alpha(\lambda)$이 아래 슈뢰딩거 방정식을 만족한다고 하자.
+\begin{equation}
+    \hat{H}(\lambda) \ket{\psi_\alpha(\lambda)} = E_\alpha(\lambda) \ket{\psi_\alpha(\lambda)}
+\end{equation}
+
+그러면, 아래 식이 성립한다,
+\begin{equation}
+    \dv{E_\alpha(\lambda)}{\lambda} = \mel{\psi_\alpha(\lambda)}{\dv{\hat{H}(\lambda)}{\lambda}}{\psi_\alpha(\lambda)}
+\end{equation}
+\end{thm}
+\begin{proof}
+\begin{align}
+\begin{split}
+    \dv{E_\alpha(\lambda)}{\lambda} &= \dv{}{\lambda} \mel{\psi_\alpha(\lambda)}{\hat{H}(\lambda)}{\psi_\alpha(\lambda)} \\ &= \mel{\dv{\psi_\alpha(\lambda)}{\lambda}}{\hat{H}(\lambda)}{\psi_\alpha(\lambda)} + \mel{\psi_\alpha(\lambda)}{\dv{\hat{H}(\lambda)}{\lambda}}{\psi_\alpha(\lambda)} + \mel{\psi_\alpha(\lambda)}{\hat{H}(\lambda)}{\dv{\psi_\alpha(\lambda)}{\lambda}} \\ &=
+    \mel{\psi_\alpha(\lambda)}{\dv{\hat{H}(\lambda)}{\lambda}}{\psi_\alpha(\lambda)} + E_\alpha(\lambda) \qty(\braket{\dv{\psi_\alpha(\lambda)}{\lambda}}{\psi_\alpha(\lambda)} + \braket{\psi_\alpha(\lambda)}{\dv{\psi_\alpha(\lambda)}{\lambda}})
+\end{split}
+\end{align}
+
+한편, normalization $\braket{\psi_\alpha(\lambda)}{\psi_\alpha(\lambda)} = 1$을 $\lambda$에 대해 미분하면, 아래 식을 얻는다.
+\begin{equation}
+    \dv{}{\lambda} \braket{\psi_\alpha(\lambda)}{\psi_\alpha(\lambda)} = \braket{\dv{\psi_\alpha(\lambda)}{\lambda}}{\psi_\alpha(\lambda)} + \braket{\psi_\alpha(\lambda)}{\dv{\psi_\alpha(\lambda)}{\lambda}} = 0
+\end{equation}
+
+따라서, 위의 Hellmann-Feynman 정리를 얻는다.
+\end{proof}
+
+즉, 원자핵이 받는 힘은 아래와 같이 계산할 수 있다.
+\begin{equation}
+    \vb{F}_I = -\nabla_I E_\alpha(\vb{R}) = -\mel{\psi_\alpha(\vb{r}; \vb{R})}{\nabla_I \hat{H}_e(\vb{R})}{\psi_\alpha(\vb{r}; \vb{R})}
+\end{equation}
+
+Hellmann-Feynman 정리가 유용한 것은, 에너지의 미분값을 얻기 위해, 이미 구한 고유 상태와 해밀토니안의 미분만 알고 있으면, 슈뢰딩거 방정식을 새로 풀 필요가 없다는 것이다. DFT 계산의 관점으로 얘기하면, 힘을 계산하기 위해 원자핵을 약간 움직이고 다시 SCF 계산을 할 필요 없이, SCF 계산 한번 만으로 힘을 계산할 수 있는 것이다.
+
+실제 DFT에서 힘은 어떻게 계산될까? DFT total energy는 아래와 같이 쓸 수 있다.
+\begin{equation}
+    E_\text{DFT} = \sum_i \varepsilon_i - E_{\rm H}[n] + E_{\rm XC}[n] - \int \dd^3 \vb{r} \, V_{\rm XC}[n](\vb{r}) n(\vb{r})
+\end{equation}
+
+Hellmann-Feynman 정리에 의해,
+\begin{align}
+\begin{split}
+    \nabla_I \varepsilon_i &= \mel{\psi_i}{\nabla_I \hat{H}_{\rm KS}}{\psi_i} \\ &=
+    \mel{\psi_i}{\nabla_I V}{\psi_i} + \mel{\psi_i}{\fdv{V_{\rm H}[n]}{n} \nabla_I n}{\psi_i} + \mel{\psi_i}{\fdv{V_{\rm XC}[n]}{n} \nabla_I n}{\psi_i} \\ &=
+    \mel{\psi_i}{\nabla_I V_{\vb{R}}}{\psi_i} + \mel{\psi_i}{\fdv[2]{E_{\rm H}[n]}{n} \nabla_I n}{\psi_i} + \mel{\psi_i}{\fdv[2]{E_{\rm XC}[n]}{n} \nabla_I n}{\psi_i}
+\end{split}
+\end{align}
+이므로,
+\begin{align}
+\begin{split}
+    \nabla_I E_\text{DFT} &= \sum_i \nabla_I \varepsilon_i - \nabla_I E_{\rm H}[n] + \nabla_I E_{\rm XC}[n] - \int \dd^3 \vb{r} \, \nabla_I V_{\rm XC}[n](\vb{r}) n(\vb{r}) \\ &=
+    \int \dd^3 \vb{r} \, \nabla_I V_{\vb{R}}(\vb{r}) n(\vb{r}) + \int \dd^3 \vb{r} \dd^3 \vb{r}' \, \fdv[2]{E_{\rm H}[n]}{n} \nabla_I n(\vb{r}) n(\vb{r}') + \int \dd^3 \vb{r} \dd^3 \vb{r}' \, \fdv[2]{E_{\rm XC}[n]}{n} \nabla_I n(\vb{r}) n(\vb{r}')
+    \\ &\quad - \int \dd^3 \vb{r} \, \fdv{E_{\rm H}[n]}{n} \nabla_I n(\vb{r}) + \int \dd^3 \vb{r} \, \fdv{E_{\rm XC}[n]}{n} \nabla_I n(\vb{r})
+    \\ &\quad - \int \dd^3 \vb{r} \dd^3 \vb{r}' \, \fdv[2]{E_{\rm XC}[n]}{n} \nabla_I n(\vb{r}) n(\vb{r}') - \int \dd^3 \vb{r} \fdv{E_{\rm XC}[n]}{n} \nabla_I n(\vb{r}) \\ &=
+    \int \dd^3 \vb{r} \, \nabla_I V_{\vb{R}}(\vb{r}) n(\vb{r}) \quad \qty(\because \fdv[2]{E_{\rm H}[n]}{n} = \frac{1}{|\vb{r} - \vb{r}'|}, \, \fdv{E_{\rm H}[n]}{n} = \int \dd^3 \vb{r}' \, \frac{n(\vb{r}')}{|\vb{r} - \vb{r}'|})
+\end{split}
+\end{align}
+이 된다. 이 에너지에는 원자핵 간의 Coulomb interaction이 포함되어 있지 않으므로, 최종적으로 원자핵이 받는 힘은 아래와 같이 쓸 수 있다.
+
+\begin{prop}[DFT Force]
+\begin{equation}
+    \vb{F}_I = -\int \dd^3 \vb{r} \, \nabla_I V_{\vb{R}}(\vb{r}) n(\vb{r}) - \sum_{J \neq I} \frac{Z_I Z_J (\vb{R}_I - \vb{R}_J)}{|\vb{R}_I - \vb{R}_J|^3}
+\end{equation}
+\end{prop}
+
+즉, 수렴된 SCF 전자 밀도와 원자핵의 위치에 따른 외부 퍼텐셜의 변화만 가지고 원자핵이 받는 힘을 계산할 수 있다. 응력의 경우에도 비슷하게 계산할 수 있다. 이렇게 얻은 힘과 응력을 이용하면 원자 좌표와, 필요한 경우 격자 벡터를 변화시켜 Born-Oppenheimer potential energy surface의 국소 최솟값을 찾을 수 있다. 이것이 DFT 구조 최적화이다. 최적화할 자유도를 하나의 벡터 $\vb{q}$로 나타내면
+\begin{equation}
+    \vb{g}(\vb{q}) = \nabla_{\vb{q}} E(\vb{q})
+\end{equation}
+이며, 원자 좌표에 대한 gradient는 힘과 $\vb{g}_I=-\vb{F}_I$의 관계를 가진다. 따라서 각 단계에서 SCF 계산으로 에너지, 힘, 그리고 필요하면 응력을 구한 뒤, 선택한 알고리즘으로 새로운 구조를 만든다. 이 과정을 최대 힘, 에너지 변화, 원자 변위, 그리고 격자 최적화의 경우 응력이 정해진 허용 오차보다 작아질 때까지 반복한다.
+
+\paragraph{Steepest descent}
+가장 단순한 방법으로, gradient의 반대 방향으로
+\begin{equation}
+    \vb{q}_{k+1} = \vb{q}_k - \alpha_k \vb{g}_k
+\end{equation}
+와 같이 이동한다. 이 방법은 구현이 간단하다는 장점이 있다. 그러나 좁고 굽은 에너지 골짜기에서는 이동 방향이 지그재그로 변하여 수렴이 매우 느리다. 따라서 보통 steepest descent는 잘 사용되지 않는다.
+
+\paragraph{BFGS와 L-BFGS}
+BFGS는 연속한 구조에서 얻은 위치 변화와 gradient 변화를 이용하여 inverse Hessian을 반복적으로 근사하는 quasi-Newton 방법이다. 구조 update는 대략
+\begin{equation}
+    \vb{q}_{k+1} = \vb{q}_k - \alpha_k \mathbb{B}_k^{-1}\vb{g}_k
+\end{equation}
+로 주어지며, $\mathbb{B}_k^{-1}$은 계산 과정에서 점차 실제 inverse Hessian에 가까워진다. 평형 구조 근처에서 수렴이 빠르고 원자 구조 최적화에 널리 사용된다는 장점이 있다. 그러나 초기 Hessian 근사가 나쁘거나 구조가 최솟값에서 매우 멀면 불안정한 step을 제안할 수 있으므로 최대 원자 변위를 제한하는 경우가 많다. 또한 일반 BFGS는 자유도 수의 제곱에 비례하는 메모리를 요구한다. L-BFGS는 최근 몇 단계의 정보만 저장하여 이 문제를 완화하므로 큰 계에 적합하지만, 완전한 BFGS보다 이용하는 곡률 정보가 적다.
+
+\paragraph{Damped dynamics와 FIRE}
+Damped dynamics는 원자에 가상의 질량을 부여하고
+\begin{equation}
+    M_I\ddot{\vb{R}}_I = \vb{F}_I-\gamma_I\dot{\vb{R}}_I
+\end{equation}
+와 같은 감쇠된 운동 방정식을 적분한다. 마찰 항이 운동 에너지를 제거하므로 원자들은 점차 국소 최솟값에 정착한다. FIRE(Fast Inertial Relaxation Engine)는 힘과 속도의 방향을 이용하여 속도, time step, 감쇠 정도를 자동으로 조절하는 대표적인 변형이다. 이 계열은 Hessian이나 line search가 필요 없고, 초기 구조가 좋지 않거나 큰 힘이 존재할 때도 견고한 편이다. 반면 가상 질량, time step, 감쇠 계수에 따라 효율이 달라지며, 잘 조절되지 않으면 최솟값 주변에서 진동하거나 quasi-Newton 방법보다 천천히 수렴한다.
+
+실제 계산에서는 한 알고리즘만 고집할 필요가 없다. 예를 들어 초기 구조의 힘이 매우 크면 damped dynamics로 먼저 안정화하고, 평형 구조에 가까워진 뒤 BFGS 또는 L-BFGS로 전환하면 효율적이다. 어떤 방법을 사용하더라도 SCF 수렴 오차가 구조 최적화의 힘 허용 오차보다 충분히 작아야 한다. 또한 이 모든 방법은 global minimum을 보장하지 않기 때문에, 구조의 자유도가 높은 경우에는 여러 초기 구조를 가지고 시도해보는 것이 좋다.
