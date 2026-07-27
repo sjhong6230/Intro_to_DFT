@@ -1,0 +1,8 @@
+&dos
+  prefix = 'Fe'
+  outdir = './temp'
+  degauss = 0.001
+  Emin = 5.0
+  Emax = 45.0
+  DeltaE = 0.001
+/

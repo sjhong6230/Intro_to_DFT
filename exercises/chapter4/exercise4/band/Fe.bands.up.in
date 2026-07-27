@@ -1,0 +1,6 @@
+&bands
+  prefix = 'Fe'
+  outdir = './temp'
+  filband = 'Fe.bands.up.dat'
+  spin_component = 1
+/

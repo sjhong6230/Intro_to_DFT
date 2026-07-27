@@ -452,17 +452,21 @@ Python으로 밴드 구조를 그려보자.
   \end{equation}
   따라서, 에너지가 매우 큰 산란 상태의 에너지는 아래와 같이 근사된다.
   \begin{equation}
-    qa \approx ka + 2\pi n \implies E_n \approx \frac{\hbar^2}{2m} \qty(k+\frac{2\pi n}{a})^2 \quad (n \in \mathbb{Z})
+    qa \approx (-1)^m ka + 2\pi n \implies \varepsilon_{nmk} \approx \frac{\hbar^2}{2m} \qty((-1)^m k+\frac{2\pi n}{a})^2 \quad (n \in \mathbb{Z}, ,m = 0,1)
   \end{equation} 
   이 결과를 바탕으로 (a)의 결과를 설명해보자.
 
-  (g) (Challenge!) 위의 결과들을 바탕으로, $k \in [-\pi /a , +\pi/a)$에서 1차원 attractive Dirac comb 문제의 밴드 구조를 그려보자.
+  (g) (f)의 결과에서 1차 근사를 해보자. $qa \approx (-1)^m ka + 2\pi n + \epsilon$이라 두고, $\epsilon \ll 1$이라 하자. 이 때, 산란 상태의 에너지를 계산하자. (정답: $\displaystyle \varepsilon_{nmk} \approx \frac{\hbar^2}{2m} \qty((-1)^m k+\frac{2\pi n}{a})^2 + (-1)^m \frac{\alpha}{a}$)
+
+  (h) 위의 결과를 바탕으로 $k = 0, \pm \pi /a$에서 band gap을 계산하시오. (정답: $\displaystyle \Delta = \frac{2\alpha}{a}$)
+
+  (i) (Challenge!) 위의 결과들을 바탕으로, $k \in [-\pi /a , +\pi/a)$에서 1차원 attractive Dirac comb 문제의 밴드 구조를 그려보자.
   \begin{center}
     \includegraphics[width=0.9\linewidth]{chapter4/exercise3/attractive_dirac_comb.pdf}
     \captionof{figure}{1차원 attractive Dirac comb 문제의 밴드 구조.}
   \end{center}
 
-  (h) ((g)를 한 사람만) 1차원 attractive Dirac Delta potential 문제의 속박 상태는 아래와 같다.
+  (j) ((i)를 한 사람만) 1차원 attractive Dirac Delta potential 문제의 속박 상태는 아래와 같다.
   \begin{equation}
     \psi(x) = \sqrt{\kappa} e^{-\kappa |x|} \quad (\kappa = \frac{m\alpha}{\hbar^2})
   \end{equation}
@@ -471,11 +475,214 @@ Python으로 밴드 구조를 그려보자.
   
   (정답: $\displaystyle E_0 = -\frac{\hbar^2 \kappa^2}{2m}\qty(1 + \frac{4e^{-2\kappa a}}{1-e^{-2\kappa a}})$, $S = (1+\kappa a) e^{-\kappa a}$, $\displaystyle t = -\frac{\hbar^2 \kappa^2}{2m} e^{-\kappa a} \qty[(1+\kappa a)+ 2 \coth(\kappa a) ]$)
 
-  (i) 위의 tight-binding model을 이용하여, 1차원 attractive Dirac comb 문제의 밴드 구조를 그려보고, (g)의 결과와 비교해보자.
+  (k) ((i)와 (j)를 한 사람만)위의 tight-binding model을 이용하여, 1차원 attractive Dirac comb 문제의 밴드 구조를 그려보고, (g)의 결과와 비교해보자.
   \begin{center}
     \includegraphics[width=0.9\linewidth]{chapter4/exercise3/attractive_dirac_comb_TB.pdf}
     \captionof{figure}{1차원 attractive Dirac comb 문제의 tight-binding 모델 밴드 구조.}
   \end{center}
+
+  (l) ((i)를 한 사람만) Scattering state에 대해 $k=0, \pm \pi /a$에서 band gap들을 계산하고, (h)의 결과와 비교해보자.
+  \begin{center}
+    \includegraphics[width=0.9\linewidth]{chapter4/exercise3/attractive_dirac_comb_band_gap.pdf}
+    \captionof{figure}{1차원 attractive Dirac comb 문제의 scattering state band gap}
+  \end{center}
+
 \end{exer}
 
 \section{실습 1-4: bcc Fe의 자성 계산}
+
+BCC 구조를 하고 있는 철 금속은 가장 유명한 강자성체이다. 따라서, BCC Fe의 DFT 계산에서는 전자의 스핀을 고려해야 한다.
+
+우선 LSDA 수준의 계산부터 진행해보자. 역시나 수렴 테스트부터 진행한다.
+\begin{lstlisting}[style=terminaloutput]
+(DFT) <username>@<username>:~/exercises/chapter4/exercise4/convergence$ bash run_cutoff_conv.sh
+(DFT) <username>@<username>:~/exercises/chapter4/exercise4/convergence$ bash run_kgrid_conv.sh
+(DFT) <username>@<username>:~/exercises/chapter4/exercise4/convergence$ python plot_convergence.py
+\end{lstlisting}
+
+Input 파일을 보면 {\small\ttfamily nspin = 2}로 설정되어 있다. 이는 LSDA 계산을 수행한다는 의미이다. 또한, {\small\ttfamily starting\_magnetization(1)}을 0.1로 설정했는데, 이는 해당 원자의 초기 자화(magnetization)를 0.1로 설정한다는 의미이다. 이 값을 설정하지 않으면, 초기 자화가 0으로 설정된 상태에서 대칭성을 깰 수 없기 때문에 자성이 나타나지 않게 된다.
+
+\begin{figure}[!ht]
+    \centering
+    \includegraphics[width=0.8\textwidth]{chapter4/exercise4/convergence_energy.pdf}
+    \caption{Bcc Fe의 kinetic cutoff 에너지와 $k$-point mesh에 따른 total energy 수렴 결과.}
+\end{figure}
+
+필자는 kinetic cutoff 에너지는 100 Ry, $k$-point mesh는 $8 \times 8 \times 8$ 정도면 수렴했다고 판단하였다.
+
+LSDA는 스핀 up과 스핀 down 전자 밀도를 따로 다루기 때문에, Quantum ESPRESSO는 $k$-point마다 스핀 up과 스핀 down 전자 밀도를 따로 계산한다. 그래서 NSCF 계산을 하면 $k$-point가 두 배로 나오고, 앞의 절반은 스핀 up, 뒤의 절반은 스핀 down 전자에 대한 계산에 해당한다. 이를 이용해서 스핀 up과 스핀 down 전자의 밴드 구조를 따로 그릴 수 있다. 
+\begin{lstlisting}[style=terminaloutput]
+(DFT) <username>@<username>:~/exercises/chapter4/exercise4/band$ mpirun -np 2 ~/qe-<version>/bin/pw.x -inp Fe.scf.in > Fe.scf.out
+(DFT) <username>@<username>:~/exercises/chapter4/exercise4/band$ mpirun -np 2 ~/qe-<version>/bin/pw.x -inp Fe.nscf.in > Fe.nscf.out
+(DFT) <username>@<username>:~/exercises/chapter4/exercise4/band$ mpirun -np 2 ~/qe-<version>/bin/bands.x -inp Fe.bands.up.in > Fe.bands.up.out
+(DFT) <username>@<username>:~/exercises/chapter4/exercise4/band$ mpirun -np 2 ~/qe-<version>/bin/bands.x -inp Fe.bands.dn.in > Fe.bands.dn.out
+(DFT) <username>@<username>:~/exercises/chapter4/exercise4/band$ python plot_band_structure.py
+\end{lstlisting}
+
+\begin{figure}[!ht]
+    \centering
+    \includegraphics[width=0.8\textwidth]{chapter4/exercise4/Fe_band_structure.pdf}
+    \caption{Bcc Fe의 밴드 구조}
+\end{figure}
+
+위의 밴드 구조에서 볼 수 있듯이 스핀 up (빨간색)과 스핀 down (파란색) 전자의 에너지 상태가 다르게 나타난다. 또한 그림에는 안 나타나있지만, 낮은 에너지에 평평한 밴드 묶음이 두 개 존재하는데, 이는 pseudopotential에 semi-core state인 $3s$와 $3p$ 전자가 포함되어 있기 때문이다. 만약 pseudopotential에 semi-core state가 포함되어 있지 않다면, 이 밴드 묶음은 나타나지 않는다.
+
+다음으로 DOS (Density of States, 상태 밀도)를 계산해보자. DOS는 아래와 같이 정의된다.
+\begin{equation}
+  D(\varepsilon) = \sum_{n,\vb{k}} \delta(\varepsilon - \varepsilon_{n\vb{k}})
+\end{equation}
+
+DOS를 계산하기 위해선, 촘촘한 $k$-grid mesh에서 NSCF 계산을 한 뒤에, {\small\ttfamily dos.x}라는 프로그램을 이용하여 DOS를 계산한다.
+\begin{lstlisting}[style=terminaloutput]
+(DFT) <username>@<username>:~/exercises/chapter4/exercise4/DOS$ mpirun -np 2 ~/qe-<version>/bin/pw.x -inp Fe.scf.in > Fe.scf.out
+(DFT) <username>@<username>:~/exercises/chapter4/exercise4/DOS$ mpirun -np 2 ~/qe-<version>/bin/pw.x -inp Fe.nscf.in > Fe.nscf.out
+(DFT) <username>@<username>:~/exercises/chapter4/exercise4/DOS$ mpirun -np 2 ~/qe-<version>/bin/dos.x -inp Fe.dos.in > Fe.dos.out
+(DFT) <username>@<username>:~/exercises/chapter4/exercise4/DOS$ python plot_fe_dos.py
+\end{lstlisting}
+
+\begin{figure}[!ht]
+    \centering
+    \includegraphics[width=0.8\textwidth]{chapter4/exercise4/Fe_dos.pdf}
+    \caption{Bcc Fe의 DOS}
+\end{figure}
+
+DOS를 보면, Fermi energy 아래에서 빨간색 면적이 파란색 면적보다 더 큼을 알 수 있다. 이는 Fermi energy 아래에서 스핀 up 전자가 더 많다는 것을 의미한다.
+
+\section{실습 1-5: bcc Fe의 자기 이방성 계산}
+마지막 실습은 bcc Fe의 자기 이방성(magnetic anisotropy) 계산이다. 자기 이방성은 자화 방향에 따라 물질의 에너지가 달라지는 현상을 의미한다. 이는 스핀-궤도 결합(spin-orbit coupling, SOC) 때문에 발생한다. 따라서, 자기 이방성을 계산하기 위해서는 SOC가 고려된 full-relativistic pseudopotential을 사용해야 한다.
+
+그런데 {\small\ttfamily pseudoDojo}에 있는 full-relativistic pseudopotential은 GGA를 사용한 것 밖에 없다. 그래서 필자는 해당 pseudopotential을 LDA로 바꿔서 사용했다. 이를 위해서는 pseudopotential을 만드는 프로그램을 사용해야 한다.
+
+우리는 {\small\ttfamily ONCVPSP} ({\footnotesize\url{https://github.com/oncvpsp/oncvpsp}})라는 프로그램을 사용할 것이다. 아래 단계를 따라 설치하면 된다.
+\begin{lstlisting}[style=terminaloutput]
+(DFT) <username>@<username>:~$ git clone https://github.com/oncvpsp/oncvpsp.git
+(DFT) <username>@<username>:~$ sudo apt install cmake libxc-dev gnuplot
+(DFT) <username>@<username>:~$ cmake -S . -B build
+(DFT) <username>@<username>:~$ cmake --build build --parallel
+(DFT) <username>@<username>:~$ sudo cmake --build build -t install
+\end{lstlisting}
+
+이렇게 설치가 완료되고 나면 {\small\ttfamily pseudoDojo}에서 Fe의 NC FR pseudopotential을 다운로드 받는다. 이 파일에는 {\small\ttfamily ONCVPSP}를 이용하여 pseudopotential을 만들 때 사용한 input 파일 정보가 포함되어 있다. {\small\ttfamily Fe.upf} 파일을 열고, 아래 부분을 제외하고 전부 지운다.
+\begin{lstlisting}[style=terminaloutput]
+# ATOM AND REFERENCE CONFIGURATION
+# atsym  z   nc   nv     iexc    psfile
+Fe 26.00    3    4       4      both
+#
+#   n    l    f        energy (Ha)
+1    0    2.00
+2    0    2.00
+2    1    6.00
+3    0    2.00
+3    1    6.00
+3    2    6.00
+4    0    2.00
+#
+# PSEUDOPOTENTIAL AND OPTIMIZATION
+# lmax
+2
+#
+#   l,   rc,     ep,   ncon, nbas, qcut
+0   1.25000  -3.45430    3    7   9.40000
+1   1.20000  -2.18733    3    7   9.40000
+2   1.55000  -0.27358    3    7   9.40000
+#
+# LOCAL POTENTIAL
+# lloc, lpopt,  rc(5),   dvloc0
+4    5   1.10000      0.00000
+#
+# VANDERBILT-KLEINMAN-BYLANDER PROJECTORs
+# l, nproj, debl
+0    2   3.25983
+1    2   2.13915
+2    2   0.79777
+#
+# MODEL CORE CHARGE
+# icmod, fcfact, rcfact
+3   3.00000   1.70000
+#
+# LOG DERIVATIVE ANALYSIS
+# epsh1, epsh2, depsh
+-24.00   12.00    0.02
+#
+# OUTPUT GRID
+# rlmax, drl
+6.00    0.01
+#
+# TEST CONFIGURATIONS
+# ncnf
+0
+# nvcnf
+#   n    l    f
+\end{lstlisting}
+이 파일에서 iexc 아래 숫자를 4 (GGA)에서 3 (LDA)로 바꾸고, 파일 이름을 Fe.in으로 해서 저장한다.
+
+이제 아래 명령어들을 실행하면 LDA로 된 full-relativistic pseudopotential을 얻을 수 있다.
+\begin{lstlisting}[style=terminaloutput]
+(DFT) <username>@<username>:~$ oncvpspr.x < Fe.in > Fe.out
+(DFT) <username>@<username>:~$ sudo ~/oncvpsp/scripts/extract.sh Fe
+(DFT) <username>@<username>:~$ sudo mv /Fe.oncvpsp.upf ~/Fe.upf
+\end{lstlisting}
+
+똑같은 방법으로 수렴 테스트를 한다.
+\begin{lstlisting}[style=terminaloutput]
+(DFT) <username>@<username>:~/exercises/chapter4/exercise5/convergence$ bash run_cutoff_conv.sh
+(DFT) <username>@<username>:~/exercises/chapter4/exercise5/convergence$ bash run_kgrid_conv.sh
+(DFT) <username>@<username>:~/exercises/chapter4/exercise5/convergence$ python plot_convergence.py
+\end{lstlisting}
+
+\begin{figure}[!ht]
+    \centering
+    \includegraphics[width=0.8\textwidth]{chapter4/exercise5/convergence_energy.pdf}
+    \caption{Bcc Fe의 kinetic cutoff 에너지와 $k$-point mesh에 따른 total energy 수렴 결과.}
+\end{figure}
+
+결과는 거의 비슷하다. Bcc Fe는 상대론적 효과가 그렇게 큰 물질은 아니기 때문이다.
+
+다음으로는 밴드 구조와 각 Kohn-Sham state의 spin expectation value를 계산해보자. {\small\ttfamily Fe.bands.in} 파일에서 {\small\ttfamily lsigma(3) = .true.}로 설정하면, 각 Kohn-Sham state의 $\hat{S}_z$의 expectation value를 계산할 수 있다. 아래 명령어로 계산을 돌리자.
+\begin{lstlisting}[style=terminaloutput]
+(DFT) <username>@<username>:~/exercises/chapter4/exercise5/band_and_spin$ mpirun -np 2 ~/qe-<version>/bin/pw.x -inp Fe.scf.in > Fe.scf.out
+(DFT) <username>@<username>:~/exercises/chapter4/exercise5/band_and_spin$ mpirun -np 2 ~/qe-<version>/bin/pw.x -inp Fe.nscf.in > Fe.nscf.out
+(DFT) <username>@<username>:~/exercises/chapter4/exercise5/band_and_spin$ mpirun -np 2 ~/qe-<version>/bin/bands.x -inp Fe.bands.in > Fe.bands.out
+(DFT) <username>@<username>:~/exercises/chapter4/exercise5/band_and_spin$ python plot_band_structure.py
+\end{lstlisting}
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.8\textwidth]{chapter4/exercise5/Fe_band_structure.pdf}
+    \caption{Bcc Fe의 밴드 구조와 각 Kohn-Sham state의 spin expectation value.}
+\end{figure}
+
+Band들이 교차하는 지점들을 제외하면, 대부분의 Kohn-Sham state들은 spin up 혹은 spin down으로 거의 완전히 분리되어 있음을 알 수 있다. 
+
+이제 자기 이방성을 계산해보자. 자기 이방성을 계산하기 위해서는 {\small\ttfamily Fe.scf.in} 파일에서 {\small\ttfamily angle1(1), angle2(1)}으로 초기 Fe 원자 스핀의 각도를 설정할 수 있다. 아래 명령어로 계산을 돌리자.
+\begin{lstlisting}[style=terminaloutput]
+(DFT) <username>@<username>:~/exercises/chapter4/exercise5/MAE$ mpirun -np 2 ~/qe-<version>/bin/pw.x -inp Fe.scf.001.in > Fe.scf.001.out
+(DFT) <username>@<username>:~/exercises/chapter4/exercise5/MAE$ mpirun -np 2 ~/qe-<version>/bin/pw.x -inp Fe.scf.110.in > Fe.scf.110.out
+(DFT) <username>@<username>:~/exercises/chapter4/exercise5/MAE$ mpirun -np 2 ~/qe-<version>/bin/pw.x -inp Fe.scf.111.in > Fe.scf.111.out
+(DFT) <username>@<username>:~/exercises/chapter4/exercise5/MAE$ grep ! *.out
+Fe.scf.001.out:!    total energy              =    -250.32563037 Ry
+Fe.scf.110.out:!    total energy              =    -250.32563023 Ry
+Fe.scf.111.out:!    total energy              =    -250.32563018 Ry
+\end{lstlisting}
+단위를 환산하면, $E_{100} - E_{110} = -1.90 \mu$eV, $E_{100} - E_{111} = -2.58 \mu$eV 정도이다. 이는 Bcc Fe의 자기 이방성이 매우 작음을 의미한다.
+
+앞선 단원에서, 자기 이방성의 근본적인 원인은 스핀-궤도 결합이라고 했다. 그러므로, 스핀-궤도 결합의 크기를 바꿔보면서 자기 이방성이 어떻게 변하는지 한번 확인해보자. {\small\ttfamily Quantum ESPRESSO}에서는 pseudopotential을 통해 스핀-궤도 결합을 고려하므로, pseudopotential을 바꾸면 스핀-궤도 결합의 크기를 바꿀 수 있다. 
+
+$j= l \pm 1/2$에 대한 두 pseudopotential을 아래와 같이 평균 내면 SOC가 없는 pseudopotential을 만들 수 있다.
+\begin{align}
+\begin{split}
+  \ket{\chi_{lm}^{\rm no-SOC}} &= \frac{l+1}{2l+1} \ket{\chi_{lm}^{j=l+1/2}} + \frac{l}{2l+1} \ket{\chi_{lm}^{j=l-1/2}} \\
+  D_l^{\rm no-SOC} &= \frac{l+1}{2l+1} D_l^{j=l+1/2} + \frac{l}{2l+1} D_l^{j=l-1/2}
+\end{split}
+\end{align}
+
+평균할 때의 계수는 각 $j$에 해당하는 $m$의 개수에 비례한다. 위의 식을 이용해서 SOC가 없는 pseudopotential을 만들고, 이를 SOC가 있는 pseudopotential과 linear interpolation을 하면 중간 크기의 SOC를 가진 pseudopotential을 만들 수 있다.
+
+{\small\ttfamily MAE\_SOC} 폴더에서 각 하위 폴더마다 SOC의 크기를 바꿔서 pseudopotential을 출력해주는 {\small\ttfamily upfout\_r.f90} 파일을 만들어 놨다. 이를 {\small\ttfamily oncvpsp/src}에 복사하고, 다시 컴파일을 하면, 해당하는 SOC 크기를 가지는 pseudopotential을 만들 수 있다. Pseudopotential을 만들기 위한 input은 그대로 사용한다.
+
+이렇게 pseudopotential을 만들고 나면, 각 하위 폴더에서 자기 이방성 계산을 진행하면 된다. 결과는 위와 같이 나온다.
+\begin{figure}
+  \centering
+  \includegraphics[width=0.8\textwidth]{chapter4/exercise5/mae_vs_soc.pdf}
+  \caption{Bcc Fe의 자기 이방성과 스핀-궤도 결합의 크기 관계.}
+\end{figure}

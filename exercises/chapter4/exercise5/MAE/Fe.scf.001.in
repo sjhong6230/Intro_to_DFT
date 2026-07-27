@@ -1,0 +1,40 @@
+&control
+  calculation = 'scf'
+  prefix = 'Fe'
+  pseudo_dir = './pseudo'
+  outdir = './temp'
+  verbosity = 'high'
+  tprnfor = .true.
+  tstress = .true.
+/
+
+&system
+  ibrav = 3
+  celldm(1) = 5.42000000
+  nat = 1
+  ntyp = 1
+  ecutwfc = 100
+  occupations = 'smearing'
+  smearing = 'mp'
+  degauss = 0.01
+  noncolin = .true.
+  lspinorb = .true.
+  starting_magnetization(1) = 0.1
+  angle1(1) = 0.0
+  angle2(1) = 0.0
+/
+
+&electrons
+  electron_maxstep = 300
+  mixing_beta = 0.1
+  conv_thr = 1.0e-8
+/
+
+ATOMIC_SPECIES
+  Fe   55.845   Fe.upf
+
+ATOMIC_POSITIONS crystal
+  Fe   0.00000000  0.00000000  0.00000000
+
+K_POINTS automatic
+  8 8 8 0 0 0
