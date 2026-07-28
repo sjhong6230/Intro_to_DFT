@@ -205,3 +205,1143 @@ Damped dynamics는 원자에 가상의 질량을 부여하고
 와 같은 감쇠된 운동 방정식을 적분한다. 마찰 항이 운동 에너지를 제거하므로 원자들은 점차 국소 최솟값에 정착한다. FIRE(Fast Inertial Relaxation Engine)는 힘과 속도의 방향을 이용하여 속도, time step, 감쇠 정도를 자동으로 조절하는 대표적인 변형이다. 이 계열은 Hessian이나 line search가 필요 없고, 초기 구조가 좋지 않거나 큰 힘이 존재할 때도 견고한 편이다. 반면 가상 질량, time step, 감쇠 계수에 따라 효율이 달라지며, 잘 조절되지 않으면 최솟값 주변에서 진동하거나 quasi-Newton 방법보다 천천히 수렴한다.
 
 실제 계산에서는 한 알고리즘만 고집할 필요가 없다. 예를 들어 초기 구조의 힘이 매우 크면 damped dynamics로 먼저 안정화하고, 평형 구조에 가까워진 뒤 BFGS 또는 L-BFGS로 전환하면 효율적이다. 어떤 방법을 사용하더라도 SCF 수렴 오차가 구조 최적화의 힘 허용 오차보다 충분히 작아야 한다. 또한 이 모든 방법은 global minimum을 보장하지 않기 때문에, 구조의 자유도가 높은 경우에는 여러 초기 구조를 가지고 시도해보는 것이 좋다.
+
+\section{Phonons}
+
+결정 구조를 그릴 때에는 흔히 원자들이 격자점에 정지해 있는 것처럼
+표현하지만, 실제 결정의 원자는 평형 위치에 정확히 고정되어 있지 않다.
+유한한 온도에서는 열에너지 때문에 원자들이 끊임없이 움직이며, 절대온도
+$T=0$에서도 양자역학적인 영점 운동(zero-point motion)이 남는다.
+
+작은 진폭의 진동에서는 퍼텐셜 에너지를 평형구조 주위에서 이차항까지
+전개할 수 있다. 이 조화 근사(harmonic approximation)에서 복잡하게 결합된
+원자들의 운동은 서로 독립적인 정상 모드(normal mode)들의 중첩으로 정확히
+분해된다. 각 정상 모드는 파동 벡터와 단위 세포 안 원자들의
+상대적인 운동 방향을 나타내는 편극벡터로 지정된다. 고전적으로 정상 모드는
+결정 안을 전파하는 탄성파이며, 이를 양자화하면 각 모드의 에너지는
+$\hbar\omega$ 단위로 변한다. 이때 생기는 격자 진동의 양자, 즉 집단적인
+bosonic 준입자를 \textbf{포논}(phonon)이라 한다. 포논은 새로운 기본입자가
+아니라, 전자나 정공과 마찬가지로 다체계의 저에너지 여기(excitation)를
+효율적으로 기술하기 위한 준입자이다.
+
+포논은 고체의 열역학을 이해하는 데 필수적이다. 결정의 진동
+자유에너지는 내부 에너지, 엔트로피, 열용량 및 상의 상대적 안정성을
+결정하며, 비조화성(anharmonicity)은 열팽창과 온도에 따른 구조 변화를
+일으킨다. 특히 저온 고체의 열용량이 Debye의 $T^3$ 법칙을 따르는 현상과
+고온에서 Dulong--Petit 한계에 접근하는 현상은 포논의 통계역학으로
+설명된다. 영점 에너지는 가벼운 원소를 포함한 물질, 동위원소 치환계,
+수소결합계 및 서로 에너지가 비슷한 결정상들의 안정성에도 정량적으로
+중요할 수 있다.
+
+포논은 수송 및 분광학에서도 중심적인 역할을 한다. 전기적으로 절연된
+결정에서 열은 주로 포논에 의해 운반되며, 열전도도는 포논의 군속도와
+비열뿐 아니라 포논--포논, 포논--결함 및 포논--경계 산란에 의해 정해진다.
+적외선 흡수, Raman 산란, 비탄성 중성자 산란과 비탄성 X선 산란은 서로
+다른 선택규칙과 운동량 영역에서 포논의 진동수와 편극을 측정한다. 따라서
+계산된 phonon dispersion 및 phonon density of states를 실험과 비교하면
+원자 사이의 결합과 결정구조를 민감하게 검증할 수 있다.
+
+또한 포논은 전자계와 분리된 부차적인 자유도가 아니다. 전자--포논
+상호작용은 전자의 산란과 금속의 유한 저항, 반도체에서의 carrier mobility,
+온도에 따른 band gap renormalization, polaron 형성 및 전통적인
+BCS 초전도성을 지배한다. 특정 포논 모드의 진동수가 0에 가까워지는
+soft-mode 현상은 구조 상전이의 전조가 될 수 있고, 조화 계산에서 나타나는
+허수 진동수는 주어진 구조가 Born--Oppenheimer 에너지의 국소 최솟값이
+아닐 가능성을 나타낸다. 그러므로 포논 계산은 단순히 진동 스펙트럼을
+얻는 절차가 아니라, 구조의 동역학적 안정성, 유한온도 물성, 열 및 전하
+수송, 그리고 다양한 집단현상을 연결하는 핵심적인 도구이다.
+
+이 절에서는 이러한 격자 진동을 가장 단순한 일차원 단원자 사슬과 이원자
+사슬에서 고전적으로 먼저 해석한다. 이어서 정상 모드를 양자화하여 포논의
+생성 및 소멸 연산자와 열평형 통계를 도입하고, 마지막으로 임의의
+삼차원 결정에 적용되는 force-constant 및 dynamical-matrix 형식으로
+일반화한다.
+
+Born-Oppenheimer 근사에서 원자핵은 전자 바닥상태 에너지 $E(\vb{R})$가 만드는 퍼텐셜 에너지 표면 위를 운동한다. 평형 위치 $\vb{R}_{l\kappa}^{0}$에서의 변위를
+$\vb{u}_{l\kappa}=\vb{R}_{l\kappa}-\vb{R}_{l\kappa}^{0}$라 하자. $l$은
+단위 격자, $\kappa$는 단위 격자 안의 원자를 나타낸다. 평형점에서는 힘이 사라지므로
+\begin{equation}
+ E=E_0+\frac{1}{2}
+ \sum_{l\kappa,l'\kappa'} \sum_{\alpha,\beta=1}^{3}
+ \Phi_{\alpha\beta}(l\kappa,l'\kappa')
+ u_{l\kappa\alpha}u_{l'\kappa'\beta}+O(u^3),
+\end{equation}
+\begin{equation}
+ \Phi_{\alpha\beta}(l\kappa,l'\kappa')
+ =\left.\frac{\partial^2E}
+ {\partial u_{l\kappa\alpha}\partial u_{l'\kappa'\beta}}\right|_0
+ =-\left.\frac{\partial F_{l\kappa\alpha}}
+ {\partial u_{l'\kappa'\beta}}\right|_0
+\end{equation}
+이다. $\Phi$를 harmonic force constant라 한다. 따라서 포논 계산은
+Born--Oppenheimer 에너지의 Hessian을 질량 가중 대각화하는 문제이다.
+$O(u^3)$ 이상의 비조화항은 열팽창, 유한 포논 수명, 열전도도 및 온도에
+따른 진동수 이동을 발생시키지만, 우선 조화 근사에서 출발한다.
+
+\subsection{고전적인 일차원 단원자 사슬}
+
+질량 $M$인 원자가 간격 $a$로 배열된 무한 사슬을 생각하자. $n$번째 원자의
+평형 위치는 $na$, 종방향 변위는 $u_n(t)$이고, 최근접 원자 사이의 용수철
+상수는 $K$이다. 조화 근사 하에서 라그랑지안과 운동방정식은
+\begin{align}
+ L&=\sum_n\frac{M}{2}\dot u_n^2-\frac{K}{2}\sum_n(u_{n+1}-u_n)^2,\\
+ M\ddot u_n&=K(u_{n+1}+u_{n-1}-2u_n)
+\end{align}
+이다. 이제, Born--von K\'arm\'an 경계조건 $u_{n+N}=u_n$과 평면파
+\begin{equation}
+ u_n(t)=\epsilon(q)e^{i(qna-\omega t)},\qquad q=\frac{2\pi m}{Na} \quad (m=0, \pm1,\dots,\pm N/2)
+\end{equation}
+를 대입하면
+\begin{equation}
+    -M\omega^2 \epsilon(q) = K \epsilon(q) \qty(e^{iqa}+e^{-iqa}-2)
+\end{equation}
+가 되어
+\begin{equation}
+ \boxed{\omega(q)=2\sqrt{\frac{K}{M}}
+ \left|\sin\left(\frac{qa}{2}\right)\right|}
+ \label{eq:mono-chain-dispersion}
+\end{equation}
+을 얻는다. $q$와 $q+2\pi/a$는 격자점에서 같은 파동이므로 첫 번째
+Brillouin zone $-\pi/a<q\leq\pi/a$만 고려하면 된다. 이 경우에는 하나의 진동 모드만 존재한다.
+
+\begin{figure}[!ht]
+    \centering
+    \includegraphics[width=0.72\textwidth]
+    {chapter5/figures/monatomic_chain_dispersion.pdf}
+    \caption{일차원 단원자 사슬의 포논 분산관계.}
+    \label{fig:monatomic-chain-dispersion}
+\end{figure}
+
+장파장 한계에서는
+\begin{equation}
+ \omega(q)\simeq v_s|q|,\qquad v_s=a\sqrt{\frac{K}{M}},
+\end{equation}
+이므로 연속체의 음파가 회복된다. 군속도
+\begin{equation}
+ v_g(q)=\frac{\partial\omega}{\partial q}
+ =a\sqrt{\frac{K}{M}}\cos\left(\frac{qa}{2}\right)
+\end{equation}
+는 zone boundary에서 0이다. $q=0$에서는 모든 원자가 같은 양만큼 움직이는
+강체 병진이므로 $\omega(0)=0$이다. 이는 에너지가 절대 위치가 아니라
+상대변위에만 의존한다는 병진 대칭성의 결과이다. (어려운 말로는 병진 대칭성에 의한 Goldstone boson에 해당한다.)
+
+\subsection{고전적인 일차원 이원자 사슬}
+
+하나의 길이 $a$인 단위세포에 질량 $M_1$, $M_2$인 두 원자가 있다고 하자.
+평형 위치를 각각 $na$, $na+a/2$로 잡고 변위를 $u_n$, $v_n$이라 하겠다.
+모든 최근접 결합의 용수철 상수가 $K$이면
+\begin{equation}
+ L=\sum_n\left(\frac{M_1}{2}\dot u_n^2+\frac{M_2}{2}\dot v_n^2\right)
+ -\frac{K}{2}\sum_n\left[(v_n-u_n)^2+(u_{n+1}-v_n)^2\right].
+\end{equation}
+운동방정식은
+\begin{align}
+ M_1\ddot u_n&=K(v_n+v_{n-1}-2u_n),\\
+ M_2\ddot v_n&=K(u_n+u_{n+1}-2v_n)
+\end{align}
+이다. $u_n=Ue^{i(qna-\omega t)}$,
+$v_n=Ve^{i(qna-\omega t)}$를 대입하면
+\begin{equation}
+ \begin{pmatrix}
+ 2K-M_1\omega^2&-K(1+e^{-iqa})\\
+ -K(1+e^{iqa})&2K-M_2\omega^2
+ \end{pmatrix}\begin{pmatrix}U\\V\end{pmatrix}=0.
+\end{equation}
+행렬식을 0으로 놓아 얻는 두 분산관계는
+\begin{equation}
+ \boxed{\omega_{\pm}^2(q)=K\left(\frac{1}{M_1}+\frac{1}{M_2}\right)
+ \pm K\sqrt{\left(\frac{1}{M_1}+\frac{1}{M_2}\right)^2
+ -\frac{4}{M_1M_2}\sin^2\left(\frac{qa}{2}\right)}}
+ \label{eq:diatomic-chain-dispersion}
+\end{equation}
+이다. $-$는 acoustic, $+$는 optical branch이다. $q\rightarrow0$에서
+\begin{align}
+ \omega_-^2(q)&\simeq\frac{K}{2(M_1+M_2)}(qa)^2,&
+ v_s&=a\sqrt{\frac{K}{2(M_1+M_2)}},\\
+ \omega_+^2(0)&=2K\left(\frac{1}{M_1}+\frac{1}{M_2}\right).
+\end{align}
+Acoustic 장파장 모드에서는 $U\simeq V$로 두 부분격자가 같은 위상으로
+움직인다. $q=0$ optical 모드에서는 $M_1U+M_2V=0$이고 두 부분격자가 반대
+위상으로 움직인다. 이온 결정에서는 이 상대운동이 전기 쌍극자를 만들어
+빛과 결합할 수 있다.
+
+Zone boundary $q=\pi/a$에서는 $\omega^2=2K/M_1$ 또는 $2K/M_2$이다.
+$M_1\neq M_2$이면 두 값 사이에 주파수 gap이 생긴다. $M_1=M_2$이면 두
+branch는 실제 원자 간격 $a/2$인 단원자 사슬의 분산관계를 2배 더 작은
+Brillouin zone으로 접은 결과이다. 즉 optical branch는 단위 세포 내부
+자유도에서 생기며, 서로 다른 질량은 zone-folding 교차점에 gap을 연다.
+
+\begin{figure}[!ht]
+    \centering
+    \includegraphics[width=0.72\textwidth]
+    {chapter5/figures/diatomic_chain_dispersion.pdf}
+    \caption{일차원 이원자 사슬의 acoustic 및 optical 포논 분산관계.}
+    \label{fig:diatomic-chain-dispersion}
+\end{figure}
+
+\subsection{일차원 사슬의 양자화}
+
+양자화하여도 고전적 고유진동수는 변하지 않는다. 각 정상 모드의 에너지가
+양자화되며 그 양자가 boson인 포논이다. 단원자 사슬의 연산자를
+\begin{align}
+ \hat u_n&=\frac{1}{\sqrt N}\sum_q\sqrt{\frac{\hbar}{2M\omega_q}}
+ \left(\hat a_q+\hat a_{-q}^\dagger \right) e^{iqna},\\
+ \hat p_n&=\frac{-i}{\sqrt N}\sum_q\sqrt{\frac{\hbar M\omega_q}{2}}
+ \left(\hat a_q-\hat a_{-q}^\dagger\right) e^{iqna}
+\end{align}
+로 놓으면 $[\hat u_n,\hat p_{n'}]=i\hbar\delta_{nn'}$는
+$[\hat a_q,\hat a_{q'}^\dagger]=\delta_{qq'}$와 동치이고,
+\begin{equation}
+ \boxed{\hat H=\sum_q\hbar\omega_q
+ \left(\hat a_q^\dagger\hat a_q+\frac{1}{2}\right)}
+\end{equation}
+이다. 위의 식은 여러 개의 양자 조화진동자가 존재하는 경우랑 동일하다.
+$\hat a_q^\dagger$는 에너지 $\hbar\omega_q$와 결정운동량
+$\hbar q$를 가진 준입자를 만드는 것으로 해석할 수 있으며, 이 준입자를 포논이라고 부른다. 결정운동량은 reciprocal lattice vector
+$G$를 modulo로 하여 정의된다.
+
+이원자 사슬에는 각 $q$마다 $s\in\{\mathrm{ac},\mathrm{op}\}$인 두
+고유벡터가 있다. 편극 벡터를
+$\sum_\kappa e_{\kappa s}^*(q)e_{\kappa s'}(q)=\delta_{ss'}$로 정규화하면
+\begin{equation}
+ \hat u_{n\kappa}=\frac{1}{\sqrt N}\sum_{qs}
+ \sqrt{\frac{\hbar}{2M_\kappa\omega_{qs}}}e_{\kappa s}(q)
+ \left(\hat a_{qs}+\hat a_{-q\,s}^\dagger \right) e^{iqna}
+\end{equation}
+이고
+\begin{equation}
+ \boxed{\hat H=\sum_{qs}\hbar\omega_{qs}
+ \left(\hat a_{qs}^\dagger\hat a_{qs}+\frac{1}{2}\right)}.
+\end{equation}
+
+\subsection{삼차원 결정으로의 일반화}
+
+삼차원 Bravais lattice의 $l$번째 단위세포에 $r$개의 원자가 있다고 하자.
+$\vb R_{l\kappa}^0=\vb R_l+\boldsymbol\tau_\kappa$이고 각 원자는 세 개의
+Cartesian 변위를 갖는다. 조화 운동방정식은
+\begin{equation}
+ M_\kappa\ddot u_{l\kappa\alpha}=
+ -\sum_{l'\kappa'\beta}\Phi_{\alpha\beta}(l\kappa,l'\kappa')
+ u_{l'\kappa'\beta}.
+\end{equation}
+Bloch 형태
+\begin{equation}
+ u_{l\kappa\alpha}(t)=
+ \frac{e_{\kappa\alpha}^{s}(\vb q)}{\sqrt{M_\kappa}}
+ e^{i(\vb q\cdot\vb R_l-\omega_{\vb q s}t)}
+\end{equation}
+를 대입하면 $3r\times3r$ Hermitian 고유값 문제
+\begin{align}
+ \sum_{\kappa'\beta}D_{\kappa\alpha,\kappa'\beta}(\vb q)
+ e_{\kappa'\beta}^{s}(\vb q)
+ &=\omega_{\vb q s}^2e_{\kappa\alpha}^{s}(\vb q),\\
+ D_{\kappa\alpha,\kappa'\beta}(\vb q)
+ &=\frac{1}{\sqrt{M_\kappa M_{\kappa'}}}
+ \sum_{l'}\Phi_{\alpha\beta}(0\kappa,l'\kappa')
+ e^{i\vb q\cdot(\vb R_{l'}-\vb R_0)}
+ \label{eq:dynamical-matrix-3d}
+\end{align}
+를 얻는다. $D(\vb q)$가 dynamical matrix이고, 그 고유값은
+$\omega_{\vb q s}^2$, 고유벡터는 편극 벡터이다. 안정한
+평형구조에서는 모든 $\omega^2\geq0$이어야 한다. 음의 $\omega^2$,
+즉 ``imaginary frequency''는 수치오차가 아니라면 해당 집단변위에 대한
+구조 불안정성을 뜻한다.
+
+각 $\vb q$에는 $3r$개의 branch가 있다. $\vb q\rightarrow0$에서 진동수가
+0으로 가는 세 개의 branch 중, 편극 벡터와 $\vb{q}$가 수직한 두 transverse acoustic(TA)와 편극 벡터와 $\vb{q}$가 평행한 하나의 longitudinal acoustic(LA)
+branch가 있다. 나머지 $3r-3$개는 optical branch이다. 일반적인 $\vb q$에서
+편극은 정확히 종 또는 횡일 필요가 없고, 높은 대칭 방향에서만 그러한 분류가
+엄밀할 수 있다. 한편, 병진 대칭성에 의해 아래와 같은 acoustic sum rule을 만족해야 한다.
+\begin{equation}
+ \sum_{l'\kappa'}\Phi_{\alpha\beta}(l\kappa,l'\kappa')=0
+ \label{eq:acoustic-sum-rule}
+\end{equation}
+이것이 만족되면 $\Gamma$점의 세 acoustic frequency는 정확히 0이다.
+
+고유벡터를 $\sum_{\kappa\alpha}e_{\kappa\alpha}^{s*}
+e_{\kappa\alpha}^{s'}=\delta_{ss'}$로 정규화하면 삼차원 변위 연산자는
+\begin{equation}
+ \boxed{\hat u_{l\kappa\alpha}=
+ \frac{1}{\sqrt{NM_\kappa}}\sum_{\vb q s}
+ \sqrt{\frac{\hbar}{2\omega_{\vb q s}}}
+ \left[e_{\kappa\alpha}^{s}(\vb q)\hat a_{\vb q s}
+ +e_{\kappa\alpha}^{s*}(\vb q)\hat a_{-\vb q s}^\dagger
+ \right]e^{i\vb q\cdot\vb R_l}}
+\end{equation}
+이고
+\begin{equation}
+ \boxed{\hat H_{\rm ph}=\sum_{\vb q s}\hbar\omega_{\vb q s}
+ \left(\hat a_{\vb q s}^\dagger\hat a_{\vb q s}+\frac12\right)}
+\end{equation}
+이다.
+
+\subsection{장파장 한계와 극성 결정}
+
+Acoustic branch의 장파장 한계는 연속체 탄성론의 Christoffel 방정식
+\begin{equation}
+ C_{\alpha\beta\gamma\delta}n_\beta n_\delta e_\gamma
+ =\rho v^2e_\alpha
+\end{equation}
+으로 이어진다. $\vb q=q\hat{\vb n}$일 때 세 고유값이 방향 의존적인
+음속을 정하고 $\omega_{\vb q s}\simeq v_s(\hat{\vb q})|\vb q|$이다.
+
+비극성 결정에서는 실공간 force constant가 충분히 빠르게 감소하므로
+$D(\vb q)$를 $\vb q=0$ 주위에서 통상적인 Taylor series로 전개할 수 있다.
+그러나 극성 절연체의 경우에는 상황이 다르다. 단위세포 안의 양이온과
+음이온이 서로 반대 방향으로 움직이는 장파장 optical mode는 거시적인
+분극(macroscopic polarization)을 만든다. 이 분극이 다시 전기장을 만들고,
+그 전기장이 멀리 떨어진 단위세포의 이온에도 힘을 가한다. 대응하는
+dipole--dipole 상호작용은 삼차원에서 거리의 세제곱에 반비례하여
+감소하므로 완전히 short-ranged하지 않다. 이 장거리 Coulomb 상호작용의
+Fourier transform 때문에 $\vb q\rightarrow0$에서 dynamical matrix에
+파동벡터의 방향에 의존하는 non-analytic term이 나타난다.
+
+원자 $\kappa$의 변위가 만드는 분극의 일차 변화는 Born effective charge
+tensor로 정의된다.
+\begin{equation}
+ Z_{\kappa,\gamma\alpha}^{*}
+ =\Omega\left.\frac{\partial P_\gamma}
+ {\partial u_{\kappa\alpha}}\right|_{\vb{\mathcal E}=0}
+ =\left.\frac{\partial F_{\kappa\alpha}}
+ {\partial\mathcal E_\gamma}\right|_{\{\vb u\}=0}.
+ \label{eq:born-effective-charge}
+\end{equation}
+여기서 $P_\gamma$는 단위부피당 분극, $\mathcal E_\gamma$는 균일한
+전기장, $\Omega$는 primitive-cell 부피이다. 첫 번째 등식은 원자를
+$\alpha$ 방향으로 움직였을 때 $\gamma$ 방향의 분극이 얼마나 변하는지를
+나타내고, 두 번째 등식은 Maxwell relation에 의해 같은 양이 전기장에 대한
+원자 힘의 응답임을 보여준다. Born effective charge는 원자의 정적인
+산화수와 일반적으로 같지 않다. 전자구름의 동적인 재배열을 포함하기
+때문에 강한 공유결합성과 charge transfer가 있는 물질에서는 산화수보다 훨씬 큰 anomalous value를 가질 수 있다. 전체 결정을
+강체 병진해도 분극이 변하지 않아야 하므로
+\begin{equation}
+ \sum_\kappa Z_{\kappa,\gamma\alpha}^{*}=0
+\end{equation}
+이라는 charge-neutrality sum rule도 만족해야 한다.
+
+파동벡터 $\vb q$를 가진 집단변위가 만드는 장파장 분극은
+\begin{equation}
+ P_\gamma(\vb q)
+ =\frac{1}{\Omega}\sum_{\kappa\alpha}
+ Z_{\kappa,\gamma\alpha}^{*}u_{\kappa\alpha}(\vb q)
+\end{equation}
+이다. 그 longitudinal component는 bound charge
+$\rho_{\rm b}(\vb q)=-i\vb q\cdot\vb P(\vb q)$를 만들고, 이 전하가
+거시적인 depolarization field를 발생시킨다. 전자는 원자핵보다 빠르게
+응답하므로 이 전기장은 고주파 또는 clamped-ion dielectric tensor
+$\boldsymbol\epsilon_\infty$에 의해 screening된다. 반면 ionic
+contribution까지 포함한 static dielectric tensor
+$\boldsymbol\epsilon_0$를 분모에 사용해서는 안 된다. 그 ionic response가
+바로 현재 구하려는 optical phonon이기 때문이다.
+
+이 거시적 전기장을 제거하여 얻는 short-range analytic dynamical matrix를
+$D^{\rm A}(\vb q)$라 하면, bulk 삼차원 결정에서
+\begin{equation}
+ D(\vb q\rightarrow0)
+ =D^{\rm A}(0)+D^{\rm NA}(\hat{\vb q})
+\end{equation}
+로 쓸 수 있다. Gaussian 단위계에서 non-analytic contribution은
+\begin{equation}
+ D_{\kappa\alpha,\kappa'\beta}^{\rm NA}(\vb q\rightarrow0)=
+ \frac{4\pi}{\Omega\sqrt{M_\kappa M_{\kappa'}}}
+ \frac{(\vb q\cdot\vb Z_\kappa^*)_\alpha
+ (\vb q\cdot\vb Z_{\kappa'}^*)_\beta}
+ {\vb q\cdot\boldsymbol\epsilon_\infty\cdot\vb q}.
+ \label{eq:nonanalytic-dynamical-matrix}
+\end{equation}
+여기서
+\begin{equation}
+ (\vb q\cdot\vb Z_\kappa^*)_\alpha
+ =\sum_\gamma q_\gamma Z_{\kappa,\gamma\alpha}^*
+\end{equation}
+이다. SI 단위계에서 $Z^*$를 기본전하 $e$의 단위로 표시하면 식
+\eqref{eq:nonanalytic-dynamical-matrix}의 $4\pi$는 진공 유전율
+$\epsilon_{\rm vac}$을 포함한 $e^2/\epsilon_{\rm vac}$에 해당하는
+계수로 바뀐다. 중요한 점은 분자와 분모가
+모두 $q^2$에 비례한다는 사실이다. 따라서 이 항은
+$|\vb q|\rightarrow0$에서도 사라지지 않지만, $\vb q$의 크기가 아니라
+접근 방향 $\hat{\vb q}$에 의존한다. 이것이 ``non-analytic''이라는
+명칭의 의미이다. 즉 $\Gamma$점에서 단 하나의 방향 독립적인 극한이
+존재하지 않으며, 서로 다른 결정 방향으로 $\Gamma$에 접근하면 서로 다른
+행렬과 고유진동수를 얻을 수 있다.
+
+LO--TO splitting은 이 항이 편극에 따라 다르게 작용한 결과이다. 간단한
+등방성 결정에서 $\vb q$에 수직인 transverse optical(TO) mode는
+$\vb q\cdot\vb P=0$이므로 장파장 bound charge를 만들지 않는다. 따라서
+거시적인 depolarization field가 없고 그 진동수는 주로
+$D^{\rm A}(0)$에 의해 정해진다. 반대로 longitudinal optical(LO) mode는
+이온 변위가 만드는 분극이 $\vb q$와 나란하여
+$\vb q\cdot\vb P\neq0$이다. 이때 생기는 전기장은 분극을 억제하는 방향의
+추가 복원력을 제공하므로 보통
+\begin{equation}
+ \omega_{\rm LO}>\omega_{\rm TO}
+\end{equation}
+가 된다. ``longitudinal''과 ``transverse''는 여기서 원자 하나의 변위가
+아니라 mode가 만드는 거시적 분극과 $\vb q$ 사이의 관계를 뜻한다.
+낮은 대칭성을 가진 결정에서는 고유벡터가 순수한 종 또는 횡 성분이 아닐
+수 있고, 여러 infrared-active mode가 서로 섞이므로 splitting도 방향과
+mode에 따라 달라진다.
+
+어떤 optical mode가 이 거시적 전기장과 얼마나 강하게 결합하는지는
+mode effective charge
+\begin{equation}
+ Z_{s,\gamma}^{*}(\vb q)
+ =\sum_{\kappa\alpha}
+ \frac{Z_{\kappa,\gamma\alpha}^{*}
+ e_{\kappa\alpha}^{s}(\vb q)}{\sqrt{M_\kappa}}
+\end{equation}
+로 판단할 수 있다. 이 값이 0인 mode는 infrared-inactive이며 장파장
+non-analytic correction을 받지 않는다. 반대로 큰 mode effective charge를
+가진 infrared-active mode는 강한 LO--TO splitting과 적외선 흡수
+oscillator strength를 보인다. 따라서 LO--TO splitting은 원자 질량과
+short-range force constant뿐 아니라 동적인 charge transfer 및 전자
+dielectric screening을 함께 반영하는 관측량이다.
+
+등방성이고 infrared-active optical mode가 하나뿐인 단순한 경우에는
+Lyddane--Sachs--Teller relation~\cite{Lyddane1941}
+\begin{equation}
+ \frac{\epsilon_0}{\epsilon_\infty}
+ =\frac{\omega_{\rm LO}^2}{\omega_{\rm TO}^2}
+ \label{eq:lyddane-sachs-teller}
+\end{equation}
+이 성립한다. 이는 LO--TO splitting과 lattice contribution을 포함한
+static dielectric response가 같은 물리적 기원을 갖는다는 것을 보여준다.
+여러 infrared-active mode가 있는 결정에서는 적절한 대칭 방향에 대해
+진동수 비의 곱으로 일반화된다.
+
+계산 실무에서는 short-range force constant를 Fourier interpolation한 뒤,
+원하는 $\Gamma$ 접근 방향에 대해 $\vb Z_\kappa^*$와
+$\boldsymbol\epsilon_\infty$로 식
+\eqref{eq:nonanalytic-dynamical-matrix}을 구성하여 더한다. 이 보정을
+누락하면 극성 물질의 $\Gamma$점 부근에서 LO와 TO branch가 잘못
+축퇴하고, 방향 의존적인 LO dispersion과 infrared response도 재현하지
+못한다. 한편 자유전하가 장거리 전기장을 screening하는 금속에서는
+절연체와 같은 유한한 $\vb q\rightarrow0$ LO--TO splitting이 일반적으로
+나타나지 않는다.
+
+\subsection{포논 상태 밀도와 열역학}
+
+포논 DOS를
+\begin{equation}
+ g(\omega)=\frac{1}{N_q}\sum_{\vb q s}\delta(\omega-\omega_{\vb q s}),
+ \qquad \int_0^\infty g(\omega)\dd\omega=3r
+\end{equation}
+로 정의하면 진동 자유에너지는
+\begin{align}
+ F_{\rm vib}(T)
+ &=\frac12\sum_{\vb q s}\hbar\omega_{\vb q s}
+ +k_{\rm B}T\sum_{\vb q s}\ln(1-e^{-\beta\hbar\omega_{\vb q s}})\\
+ &=k_{\rm B}T\sum_{\vb q s}
+ \ln\left[2\sinh\left(\frac{\beta\hbar\omega_{\vb q s}}2\right)\right].
+\end{align}
+
+이 식으로부터 고온의 Dulong--Petit 법칙과 저온의 Debye $T^3$ 법칙을
+모두 유도할 수 있다. 먼저 유한한 결정에 $N_{\rm c}$개의 primitive
+cell이 있다고 하자. 각 cell에 $r$개의 원자가 있으면 전체 정상 모드의
+수는 $3rN_{\rm c}$이다. 위에서 정의한 $g(\omega)$는 cell당 DOS이므로
+전체 DOS는 $G(\omega)=N_{\rm c}g(\omega)$이며
+\begin{equation}
+ \int_0^\infty G(\omega)\dd\omega=3rN_{\rm c}
+ \label{eq:phonon-dos-normalization}
+\end{equation}
+를 만족한다.
+
+\subsubsection{포논 자유에너지로부터 내부에너지와 열용량}
+
+조화 근사에서는 포논 진동수가 온도에 직접 의존하지 않는다고 가정한다.
+따라서 canonical ensemble의 관계
+\begin{equation}
+ U_{\rm vib}
+ =\frac{\partial(\beta F_{\rm vib})}{\partial\beta}
+\end{equation}
+를 각 정상 모드에 적용하면
+\begin{align}
+ U_{\rm vib}
+ &=\sum_{\vb q s}
+ \left[
+ \frac{\hbar\omega_{\vb q s}}{2}
+ +\frac{\hbar\omega_{\vb q s}}
+ {e^{\beta\hbar\omega_{\vb q s}}-1}
+ \right]\\
+ &=\sum_{\vb q s}\hbar\omega_{\vb q s}
+ \left(\overline n_{\vb q s}+\frac12\right),
+ \qquad
+ \overline n_{\vb q s}
+ =\frac{1}{e^{\beta\hbar\omega_{\vb q s}}-1}
+ \label{eq:phonon-internal-energy}
+\end{align}
+를 얻는다. 첫 번째 항은 온도에 무관한 zero-point energy이고, 두 번째
+항은 열적으로 여기된 포논의 에너지이다. DOS를 사용하면
+\begin{equation}
+ U_{\rm vib}
+ =\frac12\int_0^\infty G(\omega)\hbar\omega\dd\omega
+ +\int_0^\infty G(\omega)
+ \frac{\hbar\omega}{e^{\beta\hbar\omega}-1}\dd\omega.
+ \label{eq:phonon-energy-dos}
+\end{equation}
+부피를 고정하고 온도로 미분하면 zero-point term은 사라지고
+\begin{align}
+ C_V
+ &=\left(\frac{\partial U_{\rm vib}}{\partial T}\right)_V\\
+ &=k_{\rm B}\sum_{\vb q s}
+ \frac{x_{\vb q s}^2e^{x_{\vb q s}}}
+ {(e^{x_{\vb q s}}-1)^2}\\
+ &=k_{\rm B}\int_0^\infty G(\omega)
+ \frac{x^2e^x}{(e^x-1)^2}\dd\omega,
+ \qquad x=\frac{\hbar\omega}{k_{\rm B}T}
+ \label{eq:phonon-heat-capacity}
+\end{align}
+가 된다. 그러므로 두 극한 법칙의 차이는 동일한 Bose--Einstein factor를
+고온과 저온에서 각각 어떻게 근사하는가, 그리고 해당 온도에서 어떤
+주파수의 mode들이 점유되는가에 있다.
+
+\subsubsection{고온 극한과 Dulong--Petit 법칙}
+
+$k_{\rm B}T\gg\hbar\omega_{\vb q s}$이면
+$x_{\vb q s}\ll1$이고
+\begin{equation}
+ \overline n_{\vb q s}
+ =\frac{1}{e^{x_{\vb q s}}-1}
+ =\frac{1}{x_{\vb q s}}-\frac12+O(x_{\vb q s})
+\end{equation}
+이다. 이를 식~\eqref{eq:phonon-internal-energy}에 대입하면 한 정상 모드의
+에너지는
+\begin{equation}
+ U_{\vb q s}
+ =\hbar\omega_{\vb q s}
+ \left(\overline n_{\vb q s}+\frac12\right)
+ =k_{\rm B}T+O(T^{-1})
+\end{equation}
+가 된다. $-\frac12$ 항과 zero-point energy의 $+\frac12$ 항이 상쇄된다는
+점에 주목하자. 같은 결과를 자유에너지에서 직접 볼 수도 있다.
+$2\sinh(x/2)\simeq x$를 사용하면
+\begin{equation}
+ F_{\vb q s}\simeq
+ k_{\rm B}T\ln(\beta\hbar\omega_{\vb q s}),
+ \qquad
+ \frac{\partial(\beta F_{\vb q s})}{\partial\beta}
+ \simeq\frac{1}{\beta}=k_{\rm B}T.
+\end{equation}
+따라서 $3rN_{\rm c}$개의 모든 mode가 고전 극한에 도달하면
+\begin{align}
+ \boxed{C_V\longrightarrow3rN_{\rm c}k_{\rm B}
+ =3N_{\rm at}k_{\rm B}}
+ \label{eq:dulong-petit-law}
+\end{align}
+를 얻는다. 여기서 $N_{\rm at}=rN_{\rm c}$는 전체 원자 수이다. 몰당
+열용량으로 쓰면
+\begin{equation}
+ C_{V,\mathrm{mol}}\longrightarrow3R
+ \end{equation}
+이며, 이것이 Dulong--Petit 법칙이다. 고전적인 equipartition theorem의
+관점에서 각 정상 모드는 운동에너지와 퍼텐셜에너지의 두 quadratic
+term을 가지며, 각각 $\frac12k_{\rm B}T$를 기여하므로 mode당 총
+$k_{\rm B}T$가 된다고 해석할 수 있다.
+
+이 법칙은 ``온도가 높다''는 절대적인 조건이 아니라 물질의 최대 포논
+에너지보다 $k_{\rm B}T$가 충분히 커야 한다는 조건을 요구한다. 따라서
+결합이 강하고 원자가 가벼워 포논 진동수가 높은 diamond 같은 물질은
+상온에서도 Dulong--Petit 극한에 도달하지 않는다. 또한 실험에서 흔히
+측정하는 $C_P$는 열팽창 때문에 $C_V$와 다르며, 조화 근사 자체는 이
+차이를 기술하지 못한다.
+
+\subsubsection{저온 극한과 Debye $T^3$ 법칙}
+
+저온에서는 $\hbar\omega\gg k_{\rm B}T$인 고주파 mode의 점유수가
+지수함수적으로 작아진다. 유한한 $\Gamma$-point frequency를 가진
+optical mode는 따라서 저온 열용량에 거의 기여하지 않고,
+$\omega\rightarrow0$까지 연속적으로 존재하는 세 acoustic branch만
+남는다. 장파장 acoustic dispersion을
+\begin{equation}
+ \omega_s(\vb q)=v_s(\hat{\vb q})|\vb q|
+\end{equation}
+로 근사하자. 등방성 근사에서 하나의 polarization $s$에 대해 구면 shell
+$q$와 $q+\dd q$ 사이의 상태 수는
+\begin{equation}
+ \dd N_s
+ =\frac{V}{(2\pi)^3}4\pi q^2\dd q
+ =\frac{V\omega^2}{2\pi^2v_s^3}\dd\omega
+\end{equation}
+이다. 하나의 longitudinal branch와 두 개의 transverse branch를 합하면
+저주파 DOS는
+\begin{align}
+ G_{\rm ac}(\omega)
+ &=\frac{V\omega^2}{2\pi^2}
+ \left(\frac{1}{v_{\rm L}^3}+\frac{2}{v_{\rm T}^3}\right)\\
+ &=\frac{3V\omega^2}{2\pi^2v_{\rm D}^3},
+ \qquad
+ \frac{1}{v_{\rm D}^3}
+ =\frac13\left(\frac{1}{v_{\rm L}^3}
+ +\frac{2}{v_{\rm T}^3}\right).
+ \label{eq:debye-low-frequency-dos}
+\end{align}
+즉 삼차원에서 $G(\omega)\propto\omega^2$이다. 이 $\omega^2$는 reciprocal
+space에서 반지름 $q$인 구면의 면적이 $q^2$에 비례하고 acoustic
+dispersion이 $\omega\propto q$이기 때문에 나타난다.
+
+Debye model은 이 장파장 형태를 모든 진동수로 연장하되, 실제 결정과 같은
+총 $3N_{\rm at}$개의 mode를 갖도록 cutoff frequency $\omega_{\rm D}$를
+정한다.
+\begin{equation}
+ \int_0^{\omega_{\rm D}}G_{\rm D}(\omega)\dd\omega
+ =3N_{\rm at},\qquad
+ G_{\rm D}(\omega)=
+ \begin{cases}
+ \displaystyle\frac{9N_{\rm at}}{\omega_{\rm D}^3}\omega^2,
+ &0\leq\omega\leq\omega_{\rm D},\\[4pt]
+ 0,&\omega>\omega_{\rm D}.
+ \end{cases}
+ \label{eq:debye-dos}
+\end{equation}
+식~\eqref{eq:debye-low-frequency-dos}와 비교하면
+\begin{equation}
+ \omega_{\rm D}
+ =v_{\rm D}\left(6\pi^2\frac{N_{\rm at}}{V}\right)^{1/3},
+ \qquad
+ \Theta_{\rm D}=\frac{\hbar\omega_{\rm D}}{k_{\rm B}}
+ \label{eq:debye-temperature}
+\end{equation}
+이다. $\Theta_{\rm D}$를 Debye temperature라 한다.
+
+식~\eqref{eq:phonon-energy-dos}에 Debye DOS를 대입하고
+$x=\hbar\omega/(k_{\rm B}T)$로 치환하면 온도에 의존하는 내부에너지는
+\begin{equation}
+ U_{\rm th}(T)
+ =9N_{\rm at}k_{\rm B}T
+ \left(\frac{T}{\Theta_{\rm D}}\right)^3
+ \int_0^{\Theta_{\rm D}/T}
+ \frac{x^3}{e^x-1}\dd x.
+ \label{eq:debye-internal-energy}
+\end{equation}
+$T\ll\Theta_{\rm D}$에서는 적분의 상한을 무한대로 보내도 지수적으로 작은
+오차만 생기며,
+\begin{equation}
+ \int_0^\infty\frac{x^3}{e^x-1}\dd x
+ =\Gamma(4)\zeta(4)=\frac{\pi^4}{15}
+\end{equation}
+이므로
+\begin{equation}
+ U_{\rm th}(T)
+ \simeq\frac{3\pi^4}{5}N_{\rm at}k_{\rm B}T
+ \left(\frac{T}{\Theta_{\rm D}}\right)^3.
+\end{equation}
+마지막으로 온도에 대해 미분하면
+\begin{equation}
+ \boxed{
+ C_V\simeq\frac{12\pi^4}{5}N_{\rm at}k_{\rm B}
+ \left(\frac{T}{\Theta_{\rm D}}\right)^3}
+ \qquad(T\ll\Theta_{\rm D})
+ \label{eq:debye-t3-law}
+\end{equation}
+를 얻는다. 이것이 삼차원 절연성 결정의 Debye $T^3$ 법칙이다. 몰당으로는
+$N_{\rm at}k_{\rm B}$를 $R$로 바꾸면 된다.
+
+Debye 법칙의 지수 3은 Bose 통계만의 결과가 아니라, 삼차원 공간의
+phase-space factor $\omega^2$와 acoustic mode 한 개의 평균 에너지에서
+나오는 추가 온도 척도가 결합한 결과이다. 일반적으로 선형 acoustic
+dispersion을 가진 $d$차원 계에서는 $G(\omega)\propto\omega^{d-1}$이고
+$C_V\propto T^d$가 된다. 실제 금속에서는 전자의
+$C_V^{\rm el}\propto T$ 항이 포논의 $T^3$ 항에 더해지며, 극저온의 유한
+크기 효과, disorder, 강한 비조화성 또는 비선형 저에너지 dispersion도
+단순한 Debye 법칙에서 벗어나게 할 수 있다.
+
+\section{DFT를 이용한 dynamical matrix 계산}
+
+앞에서는 harmonic force constant와 dynamical matrix가 주어졌다고
+가정하고 포논 고유값 문제를 풀었다. 실제 first-principles 계산에서는
+이들을 Born--Oppenheimer total energy의 이차 미분으로부터 구해야 한다.
+대표적인 방법은 원자를 실제로 조금 움직여 힘의 변화를 측정하는
+finite-difference 방법과, 미소 변위에 대한 전자구조의 일차 응답을 직접
+계산하는 density-functional perturbation theory (DFPT)이다. DFPT의
+격자진동 형식은 Giannozzi, de Gironcoli, Pavone, Baroni에 의해
+체계적으로 구현되었고, Gonze와 Lee는 dynamical matrix, Born effective
+charge 및 dielectric tensor의 통합된 형식을 제시하였다. 자세한 이론과
+구현은 Baroni 등의 review에 정리되어 있다
+~\cite{Giannozzi1991,GonzeLee1997,Baroni2001DFPT}.
+
+\subsection{Finite-difference 또는 frozen-phonon 방법}
+
+평형구조에서 원자 $l\kappa$를 Cartesian 방향 $\alpha$로
+$\pm\Delta u$만큼 움직이고 모든 원자에 작용하는 Hellmann--Feynman
+force를 계산하면
+\begin{equation}
+ \Phi_{\alpha\beta}(l\kappa,l'\kappa')
+ =-\frac{\partial F_{l'\kappa'\beta}}
+ {\partial u_{l\kappa\alpha}}
+ \simeq-
+ \frac{F_{l'\kappa'\beta}(+\Delta u)
+ -F_{l'\kappa'\beta}(-\Delta u)}
+ {2\Delta u}
+ \label{eq:finite-difference-force-constant}
+\end{equation}
+로 실공간 force constant를 얻는다. 중앙차분은 leading truncation error가
+$O(\Delta u^2)$이다. 결정 대칭성을 이용하면 독립적인 변위의 수를 줄일 수
+있고, 얻어진 force constant를 Fourier transform하여
+$D_{\kappa\alpha,\kappa'\beta}(\vb q)$를 구성한다. 이 접근은 개념과 구현이
+단순하고 어떤 DFT code의 force 계산과도 결합할 수 있다는 장점이 있다
+~\cite{TogoTanaka2015}.
+
+그러나 supercell이 force constant의 공간적 범위를 충분히 포함해야 하며,
+$\Delta u$는 수치적인 force noise보다 크면서도 harmonic regime 안에
+있어야 한다. 또한 supercell과 commensurate한 $\vb q$ 정보만 직접
+포함된다. 반대로 frozen phonon에서는 특정 $\vb q$와 고유벡터 형태의
+집단변위를 commensurate supercell에 가하고 total energy의 곡률을
+fit할 수도 있다. 여기서는 finite-difference 방법의 세부 구현보다
+primitive cell에서 임의의 monochromatic perturbation을 다룰 수 있는
+DFPT에 초점을 맞춘다.
+
+\subsection{DFPT의 기본 설정}
+
+우선 collinear spin을 허용하는 절연체와 norm-conserving 형식을 가정하여
+핵심 구조를 유도한다. PAW, ultrasoft
+pseudopotential 및 금속에서는 overlap operator, augmentation charge,
+occupation derivative 등이 추가되지만 self-consistent linear response라는
+원리는 동일하다.
+
+미소 매개변수 $\lambda$에 의존하는 Kohn--Sham 방정식을
+\begin{equation}
+ \hat H_{\rm KS}(\lambda)
+ \ket{\psi_{n\vb k}(\lambda)}
+ =\varepsilon_{n\vb k}(\lambda)
+ \ket{\psi_{n\vb k}(\lambda)}
+ \label{eq:ks-lambda}
+\end{equation}
+라 하자. $\lambda=0$에서의 일차 미분을
+\begin{equation}
+ \ket{\psi_{n\vb k}^{(1)}}
+ =\left.\frac{\partial\ket{\psi_{n\vb k}}}
+ {\partial\lambda}\right|_0,\qquad
+ V^{(1)}
+ =\left.\frac{\partial V}{\partial\lambda}\right|_0
+\end{equation}
+처럼 표시하겠다.
+
+\subsubsection{Bare perturbation과 self-consistent perturbation}
+
+DFPT에서 가장 주의해야 할 구분은 \textbf{bare derivative}와
+\textbf{self-consistent-field (SCF) derivative}이다. 원자
+변위가 전자에 직접 가하는 bare perturbation은
+\begin{equation}
+ V^{(1)}(\vb r)
+ =\left.\frac{\partial V_{\vb{R}}(\vb r)}
+ {\partial\vb{R}}\right|_0
+ \label{eq:bare-perturbation}
+\end{equation}
+이다. 아직 전자밀도의 재배열은 포함하지 않는다. 반면 전자가 실제로
+느끼는 일차 Kohn--Sham perturbation은
+\begin{align}
+ V_{{\rm KS}}^{(1)}(\vb r)
+ &=V^{(1)}(\vb r)
+ +V_{{\rm HXC}}^{(1)}(\vb r),\\
+ V_{{\rm HXC}}^{(1)}(\vb r)
+ &=\sum_{\sigma'}\int
+ f_{{\rm HXC}}(\vb r,\vb r')
+ n^{(1)}(\vb r')\dd\vb r',\\
+ f_{{\rm HXC}}(\vb r,\vb r')
+ &=\frac{1}{|\vb r-\vb r'|}
+ +\left.\frac{\delta V_{{\rm XC}}(\vb r)}
+ {\delta n(\vb r')}\right|_{\{n_{\tau,0}\}}
+ \label{eq:scf-perturbation}
+\end{align}
+이다. 
+여기서 $f_{{\rm HXC}}$는 
+Hartree--exchange-correlation kernel이고,
+$V_{{\rm KS}}^{(1)}$는 induced Hartree 및 XC potential을 포함한
+screened perturbation이다. 따라서
+\begin{equation}
+ \boxed{
+ V^{(1)}\ \text{(bare)}
+ \neq
+ V_{{\rm SCF}}^{(1)}
+ =V^{(1)}
+ +\sum_{\sigma'}f_{{\rm HXC}}
+ n^{(1)}
+ \ \text{(screened)}}
+ \label{eq:bare-vs-screened}
+\end{equation}
+임을 항상 구별해야 한다. 이 둘은 SCF iteration의 첫 단계에서만 우연히
+같고, 수렴한 전자 응답에서는 일반적으로 다르다.
+
+\subsection{Sternheimer equation의 유도}
+
+식~\eqref{eq:ks-lambda}를 $\lambda$에 대해 미분하면
+\begin{equation}
+ \hat H_{\rm KS}^{(1)}\ket{\psi_{n\vb k}}
+ +\hat H_{\rm KS}\ket{\psi_{n\vb k}^{(1)}}
+ =
+ \varepsilon_{n\vb k}^{(1)}\ket{\psi_{n\vb k}}
+ +\varepsilon_{n\vb k}
+ \ket{\psi_{n\vb k}^{(1)}}
+\end{equation}
+이다. 항을 정리하면
+\begin{equation}
+ \boxed{
+ (\hat H_{\rm KS}-\varepsilon_{n\vb k})
+ \ket{\psi_{n\vb k}^{(1)}}
+ =-
+ \left(\hat V_{\rm KS}^{(1)}
+ -\varepsilon_{n\vb k}^{(1)}\right)
+ \ket{\psi_{n\vb k}}}
+ \label{eq:sternheimer-unprojected}
+\end{equation}
+를 얻는다. 이것이 static Sternheimer equation이다
+~\cite{Sternheimer1954}. 중요한 점은
+우변에 bare derivative $\hat V^{(1)}$만 들어가는 것이 아니라,
+아직 미지수인 $n^{(1)}$에 의존하는
+$\hat V_{\rm KS}^{(1)}$가 들어간다는 사실이다. 따라서 Sternheimer
+equation은 한 번 푸는 비자기일관 선형방정식이 아니라, 모든 occupied
+state의 응답과 밀도 응답을 함께 수렴시키는 coupled SCF problem이다.
+
+정규직교 조건을 미분하면
+\begin{equation}
+ \braket{\psi_{m\vb k}^{(1)}}{\psi_{n\vb k}}
+ +\braket{\psi_{m\vb k}}{\psi_{n\vb k}^{(1)}}=0
+\end{equation}
+이다. Occupied subspace 안에서의 unitary rotation은 density를 바꾸지
+않는 gauge freedom이므로 parallel-transport gauge
+\begin{equation}
+ \hat{\mathcal{P}}_{v \vb{k}}\ket{\psi_{n\vb k}^{(1)}}=0,\qquad
+ \hat{\mathcal{P}}_{v \vb{k}}=\sum_{m\in{\rm occ}}
+ \ket{\psi_{m\vb k}}\bra{\psi_{m\vb k}}
+\end{equation}
+를 선택할 수 있다. $\hat{\mathcal{P}}_{c\vb{k}}=1-\hat{\mathcal{P}}_{v \vb{k}}$를
+식~\eqref{eq:sternheimer-unprojected}에 작용시키면 eigenvalue derivative가
+사라져
+\begin{equation}
+ (\hat H_{\rm KS}-\varepsilon_{n\vb k})
+ \ket{\psi_{n\vb k}^{(1)}}
+ =-\hat{\mathcal{P}}_{c\vb{k}}\hat V_{\rm KS}^{(1)}
+ \ket{\psi_{n\vb k}}
+ \label{eq:sternheimer-projected}
+\end{equation}
+가 된다. 좌변 operator는 occupied manifold에서 singular하므로 실제
+계산에서는 해를 바꾸지 않는 positive shift $\alpha\hat{\mathcal{P}}_{v \vb{k}}$를
+더하여
+\begin{equation}
+ \boxed{
+ (\hat H_{\rm KS}-\varepsilon_{n\vb k}
+ +\alpha\hat{\mathcal{P}}_{v \vb{k}})
+ \ket{\psi_{n\vb k}^{(1)}}
+ =-\hat{\mathcal{P}}_{c\vb{k}}\hat V_{\rm KS}^{(1)}
+ \ket{\psi_{n\vb k}}}
+ \label{eq:sternheimer-regularized}
+\end{equation}
+를 iterative linear solver로 푼다.
+
+형식적으로는 식~\eqref{eq:sternheimer-projected}의 해를
+\begin{equation}
+ \ket{\psi_{n\vb k}^{(1)}}
+ =\sum_{m\in{\rm unocc}}
+ \ket{\psi_{m\vb k}}
+ \frac{\mel{\psi_{m\vb k}}
+ {\hat V_{\rm KS}^{(1)}}{\psi_{n\vb k}}}
+ {\varepsilon_{n\vb k}-\varepsilon_{m\vb k}}
+ \label{eq:sum-over-states-response}
+\end{equation}
+로 쓸 수 있다. 그러나 Sternheimer 방식은 많은 empty state를 명시적으로
+계산하고 합하는 대신 동일한 resolvent action을 선형방정식으로 구한다는
+점이 핵심적인 계산상의 장점이다.
+
+\subsection{Monochromatic 원자변위와 $\vb k+\vb q$ 응답}
+
+원자 $\kappa$의 $\alpha$ 방향 변위가 wave vector $\vb q$를 갖도록
+\begin{equation}
+ u_{l\kappa\alpha}
+ =\lambda_{\kappa\alpha}(\vb q)
+ e^{i\vb q\cdot\vb R_l}
+\end{equation}
+로 놓자. 이 perturbation의 bare derivative는
+\begin{equation}
+ \Delta_{\kappa\alpha,\vb q}V(\vb r)
+ =\sum_l e^{i\vb q\cdot\vb R_l}
+ \frac{\partial V_{\vb{R}}(\vb r)}
+ {\partial u_{l\kappa\alpha}}
+ \label{eq:monochromatic-bare-potential}
+\end{equation}
+이며 lattice-periodic function과 $e^{i\vb q\cdot\vb r}$의 곱으로 쓸 수
+있다. 따라서 $\vb k$의 Bloch state는 일차에서 $\vb k+\vb q$의 state와
+결합한다. $\psi_{n\vb k}=e^{i\vb k\cdot\vb r}u_{n\vb k}$로 쓰면
+cell-periodic Sternheimer equation은
+\begin{equation}
+ \boxed{
+ \left(
+ \hat H_{\vb k+\vb q}-\varepsilon_{n\vb k}
+ +\alpha\hat{\mathcal{P}}_{v,\vb k+\vb q}
+ \right)
+ \ket{\Delta_{\kappa\alpha,\vb q}u_{n\vb k}}
+ =
+ -\hat{\mathcal{P}}_{c,\vb k+\vb q}
+ \Delta_{\kappa\alpha,\vb q}V_{\rm KS}
+ \ket{u_{n\vb k}}}
+ \label{eq:sternheimer-phonon-q}
+\end{equation}
+가 된다. 여기서
+\begin{equation}
+ \Delta_{\kappa\alpha,\vb q}V_{\rm KS}
+ =\Delta_{\kappa\alpha,\vb q}V_{\rm ext}
+ +f_{\rm HXC}\Delta_{\kappa\alpha,\vb q}n
+ \label{eq:phonon-screened-potential}
+\end{equation}
+이다. Wave vector가 다른 perturbation들은 선형 차수에서 서로 섞이지
+않으므로 각 $\vb q$를 독립적으로 계산할 수 있다. 이것이 큰 supercell
+없이 primitive cell에서 incommensurate $\vb q$까지 다룰 수 있는 DFPT의
+중요한 장점이다.
+
+일차 electron density는 orbital 응답으로부터
+\begin{align}
+ \Delta_{\kappa\alpha,\vb q}n(\vb r)
+ &=\frac{1}{N_{\vb{k}}}\sum_{\vb k n}f_{n\vb k}
+ \left[
+ u_{n\vb k}^{*}(\vb r)
+ \Delta_{\kappa\alpha,\vb q}u_{n\vb k}(\vb r)
+ +{\rm c.c.}\,(-\vb q)
+ \right]
+ \label{eq:dfpt-density-response}
+\end{align}
+로 구성한다. 실제 SCF cycle은 다음과 같다. Bare ionic perturbation으로
+시작하여 (i) 식~\eqref{eq:sternheimer-phonon-q}을 모든 occupied
+$n\vb k$에 대해 풀고, (ii) 식~\eqref{eq:dfpt-density-response}로
+$\Delta n$을 만들고, (iii) Hartree--XC kernel을 통해
+$\Delta V_{\rm HXC}$를 갱신한 뒤, (iv) density 또는 potential response가
+수렴할 때까지 반복한다. Ground-state SCF와 달리 모든 방정식은 일차
+응답에 대해 선형이지만, ``self-consistent''라는 성격은 그대로 남는다.
+
+\subsection{Wavefunction derivative로부터 dynamical matrix 계산}
+
+Phonon force-constant matrix는 두 집단변위에 대한 total-energy의 혼합
+이차 미분이다.
+\begin{equation}
+ C_{\kappa\alpha,\kappa'\beta}(\vb q)
+ =
+ \frac{\partial^2E}
+ {\partial\lambda_{\kappa\alpha}^{*}(\vb q)
+ \partial\lambda_{\kappa'\beta}(\vb q)}.
+ \label{eq:dfpt-force-constant-definition}
+\end{equation}
+질량 가중 후
+\begin{equation}
+ D_{\kappa\alpha,\kappa'\beta}(\vb q)
+ =\frac{C_{\kappa\alpha,\kappa'\beta}(\vb q)}
+ {\sqrt{M_\kappa M_{\kappa'}}}
+ \label{eq:dfpt-dynamical-matrix}
+\end{equation}
+를 대각화하면 $\omega_{\vb q s}^2$와 polarization vector를 얻는다.
+
+왜 일차 wavefunction derivative만으로 에너지의 이차 미분을 구할 수
+있는지 살펴보자. Self-consistent ground state에서 첫 번째 원자변위에
+대한 Hellmann--Feynman derivative는 국소 퍼텐셜 표기에서
+\begin{equation}
+ \frac{\partial E}{\partial\lambda}
+ =\int n(\vb r)
+ \frac{\partial V_{\vb{R}}(\vb r)}{\partial\lambda}
+ \dd\vb r
+ +\frac{\partial E_{\rm NN}}{\partial\lambda}
+ \label{eq:dfpt-first-energy-derivative}
+\end{equation}
+이다. 여기서 $E_{\rm NN}$은 원자핵 사이의 Coulomb 상호작용 에너지이다. 
+이를 다른 perturbation $\mu$에 대해 한 번 더 미분하면
+\begin{align}
+ \frac{\partial^2E}{\partial\mu\partial\lambda}
+ &=
+ \int n^{(1,\mu)}(\vb r)
+ V_{\vb{R}}^{(1,\lambda)}(\vb r)\dd\vb r
+ +\int n(\vb r)
+ V_{\vb{R}}^{(2,\mu\lambda)}(\vb r)\dd\vb r
+ +E_{\rm NN}^{(2,\mu\lambda)}.
+ \label{eq:dfpt-second-energy-density}
+\end{align}
+위의 식을 wavefunction derivative로 바꾸면
+\begin{align}
+ \frac{\partial^2E}{\partial\mu\partial\lambda}
+ &=
+ 2\,{\rm Re}\sum_{n\vb k}
+ f_{n\vb k}
+ \mel{\psi_{n\vb k}^{(1,\mu)}}
+ {\hat V_{\vb{R}}^{(1,\lambda)}}{\psi_{n\vb k}}
+ \nonumber\\
+ &\quad+
+ \sum_{ n\vb k} f_{n\vb k}
+ \mel{\psi_{n\vb k}}
+ {\hat V_{\vb{R}}^{(2,\mu\lambda)}}{\psi_{n\vb k}}
+ +E_{\rm NN}^{(2,\mu\lambda)}.
+ \label{eq:dfpt-second-energy-wavefunction}
+\end{align}
+첫 번째 항 앞의 2는 bra와 ket의 두 variation을 합하여 real part로
+쓴 데서 나온다.
+
+식~\eqref{eq:dfpt-second-energy-wavefunction}은 bare와 screened
+derivative의 차이를 특히 명확하게 보여준다.
+
+\begin{itemize}
+ \item $\ket{\psi^{(1,\mu)}}$는
+ 식~\eqref{eq:sternheimer-regularized}에서
+ \textbf{self-consistent} $\hat V_{\rm KS}^{(1,\mu)}$를 사용하여 구한다.
+ 따라서 전자 screening과 local-field effect가 이미 응답파동함수에
+ 포함되어 있다.
+ \item 그러나 그 응답과 결합하여 에너지 곡률을 만드는 operator는
+ \textbf{bare} derivative $\hat V_{\vb{R}}^{(1,\lambda)}$이다.
+ 이 자리에 $\hat V_{\rm KS}^{(1,\lambda)}$를 다시 넣으면 induced
+ Hartree 및 XC contribution을 중복 계산하게 된다.
+ \item $V_{\vb{R}}^{(2)}$와 $E_{\rm NN}^{(2)}$는 perturbation 자체의
+ 명시적인 이차 변화이며 전자 screening 항이 아니다.
+\end{itemize}
+
+수치적으로 얻은 $C(\vb q)$는 Hermiticity와 crystal symmetry를 이용해
+symmetrize하고 acoustic sum rule을 적용할 수 있다. 규칙적인 coarse
+$\vb q$ mesh에서 계산한 matrix를 역 Fourier transform하면 short-range
+interatomic force constant를 얻으며, 이를 다시 Fourier interpolation하여
+조밀한 경로의 phonon dispersion을 만든다. 극성 결정에서는 앞 절에서
+설명한 dipole--dipole non-analytic part를 분리하여
+$\vb Z^*$와 $\boldsymbol\epsilon_\infty$로 별도 보간해야 한다
+~\cite{GonzeLee1997}.
+
+\subsection{균일한 전기장 perturbation의 Sternheimer equation}
+
+Born effective charge와 $\boldsymbol\epsilon_\infty$를 계산하려면
+원자변위뿐 아니라 homogeneous electric field에 대한 일차 응답이
+필요하다. 무한 주기계에서 균일한 전기장 $\vb{\mathcal E}$가 전자에
+가하는 bare perturbation은, 전자의 전하를 $-e$로 놓으면
+\begin{equation}
+ \hat V_{\mathcal E}^{(1,\alpha)}
+ =e\hat r_\alpha
+ \label{eq:bare-electric-field-perturbation}
+\end{equation}
+이다. 그러나 position operator $\hat{\vb r}$는 Born--von K\'arm\'an
+주기적 경계조건과 양립하지 않고 퍼텐셜 $e\vb{\mathcal E}\cdot\vb r$도
+무한계에서 bounded하지 않다. 따라서 식
+\eqref{eq:bare-electric-field-perturbation}을 plane-wave basis에 그대로
+행렬로 만들 수 없다. 주기적 절연체의 미소 전기장 응답은 occupied와
+empty band 사이의 off-diagonal position matrix element만 필요하다는
+사실을 이용하여 이 문제를 해결한다
+~\cite{GonzeGhosezGodby1995,Baroni2001DFPT}.
+
+Bloch state 사이에서 $m\neq n$이면
+\begin{equation}
+ \mel{\psi_{m\vb k}}{\hat r_\alpha}{\psi_{n\vb k}}
+ =i\braket{u_{m\vb k}}
+ {\partial_{k_\alpha}u_{n\vb k}}
+ =\frac{\mel{\psi_{m\vb k}}
+ {[\hat H_{\rm KS},\hat r_\alpha]}{\psi_{n\vb k}}}
+ {\varepsilon_{m\vb k}-\varepsilon_{n\vb k}}
+ \label{eq:position-matrix-periodic}
+\end{equation}
+로 쓸 수 있다. 첫 번째 표현은 $k$-space covariant derivative, 두 번째
+표현은 lattice-periodic commutator를 사용한다. Nonlocal
+pseudopotential에서는 $[\hat V_{\rm NL},\hat r_\alpha]$도 commutator에
+포함해야 한다. 이렇게 하면 좋은 점은 $\hat{\vb{r}}$과 달리 $\comm{\hat{H}_{\rm KS}}{\hat{\vb r}}$는 periodic operator가 되어 잘 정의되기 때문이다.
+
+전기장에 대한 cell-periodic wavefunction derivative를
+$\ket{\Delta_{\mathcal E_\alpha}u_{n\vb k}}$라 하고 fixed screened
+macroscopic field를 독립변수로 선택하면 Sternheimer equation은
+\begin{equation}
+ \boxed{
+ \left(\hat H_{\vb k}-\varepsilon_{n\vb k}
+ +\alpha\hat{\mathcal{P}}_{v,\vb k}\right)
+ \ket{\Delta_{\mathcal E_\alpha}u_{n\vb k}}
+ =
+ -\hat{\mathcal{P}}_{c,\vb k}
+ \left[
+ ie\,\partial_{k_\alpha}
+ +\Delta_{\mathcal E_\alpha}V_{\rm HXC}
+ \right]\ket{u_{n\vb k}}}
+ \label{eq:sternheimer-electric-field}
+\end{equation}
+로 나타낼 수 있다. 위 식에서 두 항의 의미는 서로 다르다.
+
+\begin{itemize}
+ \item $ie\partial_{k_\alpha}$는 homogeneous field의
+ \textbf{bare macroscopic perturbation} $e r_\alpha$를 periodic
+ representation으로 바꾼 것이다.
+ \item $\Delta_{\mathcal E_\alpha}V_{\rm HXC}$는 유도된
+ microscopic density에 의해 생기는 periodic Hartree--XC potential,
+ 즉 local-field screening이다.
+\end{itemize}
+
+따라서 전기장 문제도 원자변위 DFPT와 마찬가지로
+\begin{equation}
+ \Delta_{\mathcal E_\alpha}n
+ \longrightarrow
+ \Delta_{\mathcal E_\alpha}V_{\rm HXC}
+ \longrightarrow
+ \Delta_{\mathcal E_\alpha}u_{n\vb k}
+ \longrightarrow
+ \Delta_{\mathcal E_\alpha}n
+\end{equation}
+의 순서로 self-consistency를 이루어야 한다. Bare electric-field
+operator만 사용하고 induced microscopic potential을 생략한 응답은
+independent-particle response이지 완전한 DFPT dielectric response가
+아니다.
+
+나중에 나오겠지만, 주기적 절연체에서 일차 polarization은
+\begin{equation}
+ \Delta_\lambda P_\beta
+ =-\frac{2e}{(2\pi)^3}\,
+ {\rm Im}\sum_{n}\int_{\rm BZ} \dd^3 \vb k\, 
+ f_{n\vb k}
+ \braket{\Delta_\lambda u_{n\vb k}}
+ {\partial_{k_\beta}u_{n\vb k}}
+ \label{eq:polarization-wavefunction-response}
+\end{equation}
+로 쓸 수 있다. 여기서 계수 2는 bra/ket variation에서 나온다.
+
+한편, force의 전기장 일차 미분은 아래와 같이 쓸 수 있다.
+\begin{equation}
+    \frac{\partial F_{\kappa\beta}}{\partial \mathcal{E}_{\alpha}} = 2 \Re \sum_{n
+    \vb{k}} \mel{u_{n\vb{k}}}{\hat{V}_{\vb{R}}^{(1,\kappa\beta)}}{\Delta_{\mathcal{E}_{\alpha}} u_{n\vb{k}}}
+\end{equation}
+
+전기장 응답과 원자변위 응답을 얻으면 energy의 혼합 이차 미분으로
+\begin{align}
+ \epsilon_{\infty,\alpha\beta}
+ &=\delta_{\alpha\beta}
+ +4\pi\left.
+ \frac{\partial P_\alpha}{\partial\mathcal E_\beta}
+ \right|_{\{\boldsymbol{\lambda}\}=0},\\
+ Z_{\kappa,\alpha\beta}^{*}
+ &=\Omega\left.
+ \frac{\partial P_\alpha}{\partial \lambda_{\kappa\beta}}
+ \right|_{\vb{\mathcal E}=0}
+ =\left.
+ \frac{\partial F_{\kappa\beta}}
+ {\partial\mathcal E_\alpha}\right|_{\{\boldsymbol{\lambda}\}=0}
+ \label{eq:dfpt-dielectric-born-charge}
+\end{align}
+를 계산한다. 첫 번째는 clamped-ion electronic dielectric tensor이고,
+두 번째는 Born effective charge이다. 두 번째 등식은 energy의 mixed
+derivative 순서를 바꾸어도 같다는 Maxwell relation이다. 이렇게 얻은
+$\boldsymbol\epsilon_\infty$와 $\vb Z_\kappa^*$가 식
+\eqref{eq:nonanalytic-dynamical-matrix}의 non-analytic correction을
+완성하며, 따라서 electric-field Sternheimer problem은 극성 결정의
+LO--TO splitting을 정확히 계산하는 데 필수적이다.
+
+\subsection{DFPT 계산의 실제 흐름과 수렴성}
+
+실제 phonon DFPT 계산은 다음 순서로 진행된다.
+
+\begin{enumerate}
+ \item 충분히 수렴한 ground-state density와 Kohn--Sham orbitals를
+ 준비하고 구조의 residual force를 줄인다.
+ \item 원하는 각 $\vb q$에서 대칭적으로 독립인 원자변위 perturbation
+ $\Delta_{\kappa\alpha,\vb q}V_{\vb{R}}$를 만든다.
+ \item 식~\eqref{eq:sternheimer-phonon-q}과 density--potential update를
+ self-consistent하게 풀어 $\Delta u$, $\Delta n$,
+ $\Delta V_{\rm KS}$를 얻는다.
+ \item 식~\eqref{eq:dfpt-second-energy-density} 또는 그 variational
+ equivalent로 $C(\vb q)$를 구성하고 질량 가중하여 $D(\vb q)$를 만든다.
+ \item 극성 절연체에서는 electric-field response로
+ $\boldsymbol\epsilon_\infty$와 $\vb Z^*$를 계산하고 장거리
+ non-analytic part를 더한다.
+ \item $\vb q$ mesh의 dynamical matrix를 실공간으로 Fourier transform한
+ 뒤 임의의 경로로 interpolation하고, acoustic sum rule, Hermiticity,
+ space-group symmetry 및 $\vb q$-mesh 수렴성을 검사한다.
+\end{enumerate}
+
+DFPT는 한 $\vb q$당 primitive-cell 계산으로 dynamical matrix를 직접
+구하고 finite-difference의 displacement amplitude 오차가 없다는 장점이
+있다. 반면 구현이 복잡하며 ground-state와 response calculation 모두의
+$k$-point, basis cutoff, SCF threshold가 충분히 수렴해야 한다. 특히
+금속에서는 Fermi-surface occupation derivative와 smearing response가
+필요하고, 작은 band gap에서는 Sternheimer operator의 conditioning이
+나빠질 수 있다. 이러한 경우에도 bare perturbation, induced density,
+screened SCF perturbation의 역할을 분리하여 추적하는 것이 이론과 구현을
+검증하는 가장 중요한 원칙이다.
