@@ -1,0 +1,1507 @@
+\chapter{실습 2: DFT를 이용한 역학적 성질 계산}
+\section{실습 2-1: BaTiO\textsubscript{3}의 구조 최적화}
+BaTiO\textsubscript{3}는 Ti 이온의 작은 중심-이탈 변위가 결정의 반전대칭성을 깨고 자발 분극을 유도하는 대표적인 강유전체이다. 이 실습에서는 격자 벡터와 다른 원자의 좌표를 고정한 채 Ti 원자의 $z$ 좌표를 체계적으로 변화시키고, 각 구조에서의 총에너지와 Ti 원자에 작용하는 Hellmann--Feynman 힘을 계산한다. 얻어진 에너지 곡선의 수치 미분 $-\partial E/\partial z_{\mathrm{Ti}}$를 직접 계산한 힘과 비교함으로써, 원자힘이 Born--Oppenheimer 퍼텐셜 에너지 곡면의 음의 기울기라는 관계를 검증한다. 이어서 동일한 초기 구조로부터 이온 좌표 완화를 수행하고, 수렴한 Ti 위치와 총에너지를 앞서 얻은 에너지--힘 곡선 위에 표시하여 구조 최적화가 힘이 0이 되는 국소 에너지 최소점으로의 탐색 과정임을 확인한다.
+
+먼저 계산에 사용할 kinetic cutoff 에너지와 $k$-point mesh의 수렴성을
+확인하자. {\small\ttfamily convergence} 디렉토리에는 cutoff 에너지를
+20 Ry부터 120 Ry까지 변화시키는 {\small\ttfamily
+run\_cutoff\_conv.sh}와, 각 방향의 $k$-point 개수를 2부터 10까지
+변화시키는 {\small\ttfamily run\_kgrid\_conv.sh}가 준비되어 있다. 각
+스크립트의 첫 부분에 있는 {\small\ttfamily QE} 변수를 자신의 Quantum
+ESPRESSO 설치 경로로 바꾼 다음 아래 명령어를 실행한다.
+
+\begin{lstlisting}[style=terminaloutput]
+(DFT) <username>@<username>:~/exercises/chapter6/exercise1/convergence$ bash run_cutoff_conv.sh
+(DFT) <username>@<username>:~/exercises/chapter6/exercise1/convergence$ bash run_kgrid_conv.sh
+(DFT) <username>@<username>:~/exercises/chapter6/exercise1/convergence$ python plot_convergence.py
+\end{lstlisting}
+
+첫 번째 계산에서는 $8\times8\times8$ $k$-point mesh를 고정하고
+cutoff 에너지만 변화시키며, 두 번째 계산에서는 cutoff 에너지를 80
+Ry로 고정하고 $k$-point mesh를 변화시킨다. Total energy의 절댓값은
+원자 수와 pseudopotential에 의존하므로, 여기서는 가장 조밀한 계산의
+에너지를 기준으로 한 원자당 에너지 차이를 비교한다.
+
+\begin{figure}[!ht]
+    \centering
+    \includegraphics[width=0.9\textwidth]{chapter6/exercise1/convergence_energy.pdf}
+    \caption{BaTiO\textsubscript{3}의 kinetic cutoff 에너지와
+    $k$-point mesh에 따른 원자당 total energy 수렴 결과.}
+    \label{fig:batio3-convergence}
+\end{figure}
+
+그림~\ref{fig:batio3-convergence}에서 볼 수 있듯이 cutoff 에너지가
+80 Ry보다 커지면 에너지 변화가 크게 감소한다. 또한 $4\times4\times4$
+mesh에서 계산한 에너지는 더 조밀한 mesh의 결과와 원자당 수 meV
+이내에서 일치한다. 따라서 이후 계산에서는 계산 비용과 정확도를
+고려하여 cutoff 에너지를 80 Ry, $k$-point mesh를
+$4\times4\times4$로 설정한다. 구조에 따른 작은 에너지 차이와 힘을
+비교해야 하므로, 모든 구조에 동일한 cutoff 에너지, $k$-point mesh,
+pseudopotential, 그리고 SCF 수렴 조건을 사용해야 한다.
+
+\subsection{Ti 변위에 따른 total energy와 힘}
+
+이제 격자 상수를 4.0 \AA 로 고정하고, Ti 원자의 fractional
+coordinate $z_{\mathrm{Ti}}$만 0.5000부터 0.5500까지 0.0025 간격으로
+변화시켜 보자. Ba와 O 원자들의 좌표는 변화시키지 않는다.
+{\small\ttfamily run\_displacements.sh}는 각 Ti 좌표에 대한
+{\small\ttfamily scf} input을 만들고 {\small\ttfamily pw.x}를 실행한
+뒤, total energy와 Ti 원자에 작용하는 $z$ 방향 힘을
+{\small\ttfamily displacement.dat}에 저장한다. 스크립트의
+{\small\ttfamily QE} 경로를 수정한 뒤 다음과 같이 실행한다.
+
+\begin{lstlisting}[style=terminaloutput]
+(DFT) <username>@<username>:~/exercises/chapter6/exercise1/energy_and_force$ bash run_displacements.sh
+(DFT) <username>@<username>:~/exercises/chapter6/exercise1/energy_and_force$ python plot_energy_and_force.py
+\end{lstlisting}
+
+계산에 사용한 구조는 다음과 같다.
+
+\begin{lstlisting}[style=terminaloutput]
+CELL_PARAMETERS angstrom
+  4.00000000  0.00000000  0.00000000
+  0.00000000  4.00000000  0.00000000
+  0.00000000  0.00000000  4.00000000
+
+ATOMIC_POSITIONS crystal
+  Ba  0.00000000  0.00000000  0.00000000
+  Ti  0.50000000  0.50000000  z_Ti
+  O   0.50000000  0.50000000  0.00000000
+  O   0.50000000  0.00000000  0.50000000
+  O   0.00000000  0.50000000  0.50000000
+
+K_POINTS automatic
+  4 4 4 0 0 0
+\end{lstlisting}
+
+여기서 $z_{\mathrm{Ti}}$는 격자 벡터에 대한 fractional
+coordinate이다. 따라서 $z$ 방향 격자 상수를 $c$라고 할 때 실제
+Cartesian 좌표는 $R_{\mathrm{Ti},z}=c z_{\mathrm{Ti}}$이다.
+Quantum ESPRESSO가 출력하는 힘은 Cartesian 좌표에 대한 에너지의
+음의 미분,
+\begin{equation}
+    F_{\mathrm{Ti},z}
+    =-\frac{\partial E}{\partial R_{\mathrm{Ti},z}}
+    =-\frac{1}{c}\frac{\partial E}{\partial z_{\mathrm{Ti}}},
+    \label{eq:batio3-force-fractional}
+\end{equation}
+이다. 그러므로 fractional coordinate에 대해 total energy를 그대로
+미분한 값과 출력된 힘을 직접 비교하면 안 된다. 이 실습에서는
+$c=4.0$ \AA 를 bohr 단위로 변환한 뒤, 내부 점에서 중앙 차분
+\begin{equation}
+    F_{\mathrm{Ti},z}^{\mathrm{num}}(z_i)
+    \simeq
+    -\frac{E(z_{i+1})-E(z_{i-1})}
+    {c_{\mathrm{bohr}}(z_{i+1}-z_{i-1})}
+    \label{eq:batio3-central-difference}
+\end{equation}
+을 사용한다. 그래프의 양 끝점에서는 한쪽 차분을 사용한다. 변위
+간격을 충분히 작게 하고 각 SCF 계산을 충분히 엄밀하게 수렴시키면
+식~\eqref{eq:batio3-central-difference}으로 구한 힘과 Quantum
+ESPRESSO가 직접 계산한 Hellmann--Feynman 힘이 일치해야 한다.
+
+\begin{figure}[!ht]
+    \centering
+    \includegraphics[width=0.95\textwidth]{chapter6/exercise1/energy_and_force.pdf}
+    \caption{Ti의 fractional $z$ coordinate에 따른
+    BaTiO\textsubscript{3}의 total energy와 Ti 원자의 $z$ 방향 힘.
+    에너지는 $z_{\mathrm{Ti}}=0.5$인 구조를 기준으로 한 원자당
+    에너지 차이.}
+    \label{fig:batio3-energy-force}
+\end{figure}
+
+그림~\ref{fig:batio3-energy-force}에서 두 방법으로 얻은 힘이 거의
+일치하는 것을 확인할 수 있다. 남아 있는 작은 차이는 주로 유한한
+변위 간격을 사용한 수치 미분 오차와 SCF 수렴 오차에서 비롯된다.
+특히 에너지 차분은 서로 가까운 두 큰 total energy의 차이를
+이용하므로 SCF 수렴 조건에 민감하다. 변위 간격을 줄이면 차분의
+절단 오차는 감소하지만, 에너지 차이가 너무 작아져 SCF 오차의
+상대적인 영향은 오히려 커질 수 있다.
+
+힘의 부호가 바뀌는 인접한 두 점 사이에서 선형 보간하면
+\begin{equation}
+    z_{\mathrm{eq}}
+    =z_i-F_i\frac{z_{i+1}-z_i}{F_{i+1}-F_i}
+    \label{eq:batio3-force-root}
+\end{equation}
+로 평형점을 추정할 수 있다. 계산 결과, 중심에서 벗어난 국소
+최솟값은
+\begin{equation}
+    z_{\mathrm{eq}}\simeq 0.52309
+\end{equation}
+에서 나타난다. 이 지점에서 힘은 0이 되고 total energy는 국소
+최솟값을 가진다. 한편 $z_{\mathrm{Ti}}=0.5$에서도 대칭성 때문에
+힘이 정확히 0이지만, 이 점은 중심-이탈 방향에 대한 에너지
+최솟값이 아니다. 즉, 힘이 0이라는 조건은 stationary point의 필요
+조건일 뿐이며, 안정한 평형 구조인지 판단하려면 그 주변에서
+에너지의 곡률이 양수인지도 확인해야 한다. 반전대칭성으로 인해
+$z_{\mathrm{Ti}}<0.5$ 쪽에는 $z_{\mathrm{Ti}}\simeq
+1-0.52309=0.47691$인 등가의 최솟값이 존재한다.
+
+\subsection{Ti 좌표의 구조 최적화}
+
+마지막으로 에너지와 힘을 한 점씩 scan하여 찾은 평형점이 실제 구조
+최적화 결과와 일치하는지 확인해보자. {\small\ttfamily relax}
+디렉토리의 {\small\ttfamily BaTiO3.scf.in}은 계산 종류를
+{\small\ttfamily calculation = 'relax'}로, 이온의 이동 방법을
+{\small\ttfamily ion\_dynamics = 'bfgs'}로 설정한 input 파일이다.
+초기 Ti 좌표는 $z_{\mathrm{Ti}}=0.5100$으로 설정되어 있다. 이 값은
+$z=0.5$의 대칭적인 stationary point를 피하면서 양의 $z$ 방향
+최솟값으로 수렴하도록 선택한 것이다.
+
+이번 비교에서는 앞선 scan과 동일하게 격자 벡터, Ba와 O의 좌표,
+그리고 Ti의 $x$, $y$ 좌표를 모두 고정하고 Ti의 $z$ 좌표만
+최적화해야 한다. Quantum ESPRESSO에서는
+{\small\ttfamily ATOMIC\_POSITIONS} 뒤의 세 정수로 각 원자의
+$x$, $y$, $z$ 방향 이동을 허용할지 지정할 수 있다. 0은 해당
+방향을 고정하고, 1은 움직일 수 있게 한다. 따라서 좌표를 다음과
+같이 입력한다.
+
+\begin{lstlisting}[style=terminaloutput]
+ATOMIC_POSITIONS crystal
+  Ba  0.00000000  0.00000000  0.00000000  0  0  0
+  Ti  0.50000000  0.50000000  0.51000000  0  0  1
+  O   0.50000000  0.50000000  0.00000000  0  0  0
+  O   0.50000000  0.00000000  0.50000000  0  0  0
+  O   0.00000000  0.50000000  0.50000000  0  0  0
+\end{lstlisting}
+
+위의 이동 제약을 생략하면 모든 원자가 움직이므로, 앞서 하나의
+자유도만 변화시켜 얻은 에너지 곡선과 직접 비교할 수 없다. 또한
+격자 벡터까지 최적화하는 {\small\ttfamily vc-relax}가 아니라
+{\small\ttfamily relax} 계산을 사용해야 한다. 아래 명령어로 구조
+최적화를 실행한다.
+
+\begin{lstlisting}[style=terminaloutput]
+(DFT) <username>@<username>:~/exercises/chapter6/exercise1/relax$ mpirun -np 2 ~/qe-<version>/bin/pw.x -inp BaTiO3.scf.in > BaTiO3.scf.out
+\end{lstlisting}
+
+계산이 끝나면 output 파일의 마지막
+{\small\ttfamily ATOMIC\_POSITIONS} 블록에서 최적화된 좌표를
+확인한다. 정상적으로 수렴한 경우 Ti의 최종 fractional $z$
+coordinate는 약 0.523으로, 식~\eqref{eq:batio3-force-root}에서
+힘을 보간하여 구한 $z_{\mathrm{eq}}\simeq0.52309$와 잘 일치한다.
+두 값의 작은 차이는 scan의 유한한 좌표 간격, 보간 방법, 그리고
+구조 최적화의 force convergence threshold에서 비롯된다.
+
+이 결과는 total energy scan과 force를 이용한 구조 최적화가 동일한
+Born--Oppenheimer potential energy surface를 서로 다른 방법으로
+탐색한다는 것을 보여준다. 하나의 자유도에 대해서는 scan을 통해
+에너지 곡선 전체와 stationary point의 안정성을 직접 확인할 수
+있지만, 자유도가 많아질수록 필요한 계산 횟수가 급격히 증가한다.
+반면 힘을 이용한 최적화는 각 단계에서 에너지가 감소하는 방향을
+효율적으로 찾아가기 때문에 실제 물질의 구조 최적화에 더 적합하다.
+
+\begin{exer}
+  그림~\ref{fig:batio3-energy-force}의 왼쪽 에너지 곡선은, 전형적인 Landau Free energy의 모양을 하고 있다.
+  \begin{equation}
+    E(z_{\mathrm{Ti}}) = \frac{1}{2}\alpha (z_{\mathrm{Ti}}-0.5)^2 + \frac{1}{4}\beta (z_{\mathrm{Ti}}-0.5)^4
+  \end{equation}
+  구한 데이터를 위의 식에 fitting해서 $\alpha$와 $\beta$를 구하시오. (정답: $\alpha= -0.3471$ eV / \AA\textsuperscript{2}, $\beta= 38.76$ eV / \AA\textsuperscript{4})
+\end{exer}
+
+\section{실습 2-2: Diamond의 격자 상수 최적화}
+
+앞선 실습에서는 원자 좌표를 변화시키면서 total energy와 힘의
+관계를 살펴보았다. 이번에는 원자들의 fractional coordinate를
+고정하고 Diamond의 격자 상수, 즉 단위 격자의 부피를 변화시키면서
+total energy와 stress의 관계를 확인해보자. 원자 좌표에 대한
+에너지의 음의 미분이 힘인 것처럼, 부피에 대한 에너지의 음의
+미분은 hydrostatic pressure에 해당한다. 따라서 외부 압력이 0인
+평형 격자 상수에서는 에너지가 최소가 되는 동시에 계산된
+hydrostatic stress도 0이 되어야 한다. 마지막에는
+{\small\ttfamily vc-relax} 계산으로 격자 상수를 직접 최적화하고,
+그 결과를 격자 상수 scan에서 얻은 평형점과 비교한다.
+
+\subsection{Total energy와 stress의 수렴 테스트}
+
+구조 최적화에 앞서 kinetic cutoff 에너지와 $k$-point mesh의
+수렴성을 확인한다. 격자 최적화에서는 total energy뿐만 아니라
+stress도 구조를 갱신하는 데 직접 사용되므로 두 물리량을 모두
+수렴시켜야 한다. {\small\ttfamily convergence} 디렉토리의
+스크립트에서 {\small\ttfamily QE} 변수를 자신의 Quantum ESPRESSO
+설치 경로로 수정한 다음 아래 명령어를 실행한다.
+
+\begin{lstlisting}[style=terminaloutput]
+(DFT) <username>@<username>:~/exercises/chapter6/exercise2/convergence$ bash run_cutoff_conv.sh
+(DFT) <username>@<username>:~/exercises/chapter6/exercise2/convergence$ bash run_kgrid_conv.sh
+(DFT) <username>@<username>:~/exercises/chapter6/exercise2/convergence$ python plot_convergence.py
+\end{lstlisting}
+
+{\small\ttfamily run\_cutoff\_conv.sh}는 $12\times12\times12$
+$k$-point mesh에서 cutoff 에너지를 20 Ry부터 160 Ry까지
+변화시킨다. {\small\ttfamily run\_kgrid\_conv.sh}는 cutoff
+에너지를 100 Ry로 고정하고 $k$-point mesh를
+$2\times2\times2$부터 $16\times16\times16$까지 변화시킨다.
+두 스크립트 모두 output 파일에서 total energy와 stress를 추출하여
+각각 {\small\ttfamily cutoff\_convergence.dat}와
+{\small\ttfamily kgrid\_convergence.dat}에 저장한다.
+
+\begin{figure}[!ht]
+    \centering
+    \includegraphics[width=0.9\textwidth]{chapter6/exercise2/convergence_energy_stress.pdf}
+    \caption{Diamond의 kinetic cutoff 에너지와 $k$-point mesh에
+    따른 원자당 total energy와 hydrostatic stress의 수렴 결과.}
+    \label{fig:diamond-convergence}
+\end{figure}
+
+그림~\ref{fig:diamond-convergence}에서 cutoff 에너지가 낮을 때
+total energy와 stress가 모두 크게 변하는 것을 볼 수 있다. 특히
+total energy가 겉보기에는 거의 수렴한 영역에서도 stress에는
+무시하기 어려운 차이가 남을 수 있다. Plane-wave basis의 개수는
+격자 부피와 cutoff 에너지에 의존하므로, 유한한 basis를 사용하면
+격자 변형에 대한 에너지 미분에 Pulay stress가 나타난다. 따라서
+격자 최적화에 사용할 cutoff 에너지는 에너지 수렴만을 기준으로
+선택해서는 안 된다.~\cite{FrancisPayne1990}
+
+이 결과에서는 cutoff 에너지가 약 100 Ry 이상일 때 stress가
+거의 일정해진다. 또한 $8\times8\times8$ mesh의 total energy와
+stress는 더 조밀한 mesh의 결과에 충분히 가깝다. 따라서 이후
+계산에서는 cutoff 에너지를 100 Ry, $k$-point mesh를
+$8\times8\times8$로 설정한다. 앞선 실습과 마찬가지로 서로 다른
+격자 상수의 작은 에너지 차이를 비교하므로 모든 계산에서 동일한
+pseudopotential과 수치 조건을 사용해야 한다.
+
+\subsection{격자 상수에 따른 total energy와 stress}
+
+Diamond는 fcc Bravais lattice에 두 개의 탄소 원자가 basis로
+놓인 구조이다. 이 실습에서는 {\small\ttfamily ibrav = 2}를
+사용하고 두 탄소 원자를 $(0,0,0)$과
+$(1/4,1/4,1/4)$의 fractional coordinate에 둔다.
+Quantum ESPRESSO의 {\small\ttfamily celldm(1)}은 bohr 단위로
+표현한 conventional cubic cell의 격자 상수 $a$이다.
+
+{\small\ttfamily run\_lattice\_constants.sh}는
+{\small\ttfamily celldm(1)}을 6.500 bohr부터 7.000 bohr까지
+0.025 bohr 간격으로 변화시키면서 SCF 계산을 수행한다. 각
+격자 상수에서 얻은 total energy와 hydrostatic stress는
+{\small\ttfamily lattice\_constant.dat}에 저장된다. 스크립트의
+{\small\ttfamily QE} 경로를 수정한 다음 아래 명령어를 실행한다.
+
+\begin{lstlisting}[style=terminaloutput]
+(DFT) <username>@<username>:~/exercises/chapter6/exercise2/energy_and_stress$ bash run_lattice_constants.sh
+(DFT) <username>@<username>:~/exercises/chapter6/exercise2/energy_and_stress$ python plot_energy_and_stress.py
+\end{lstlisting}
+
+계산에 사용한 구조와 주요 parameter는 다음과 같다.
+
+\begin{lstlisting}[style=terminaloutput]
+&system
+  ibrav = 2
+  celldm(1) = a
+  nat = 2
+  ntyp = 1
+  ecutwfc = 100
+  occupations = 'fixed'
+/
+
+ATOMIC_POSITIONS crystal
+  C   0.00000000  0.00000000  0.00000000
+  C   0.25000000  0.25000000  0.25000000
+
+K_POINTS automatic
+  8 8 8 0 0 0
+\end{lstlisting}
+
+여기서 주의할 점은 {\small\ttfamily celldm(1)}로 주어진 $a$가
+conventional cubic cell의 격자 상수인 반면, 실제 계산 cell은
+두 원자를 포함하는 fcc primitive cell이라는 것이다. Conventional
+cell에는 primitive cell이 네 개 들어 있으므로 primitive-cell
+volume은
+\begin{equation}
+    V_{\mathrm{prim}}=\frac{a^3}{4}
+    \label{eq:diamond-primitive-volume}
+\end{equation}
+이다. 따라서 total energy의 부피 미분과 Quantum ESPRESSO가
+출력한 hydrostatic stress를 비교할 때에는 반드시
+식~\eqref{eq:diamond-primitive-volume}의 부피를 사용해야 한다.
+
+외부 압력을 $P_{\mathrm{ext}}=0$으로 놓으면 isotropic한 격자
+변형에 대한 pressure는
+\begin{equation}
+    P=-\frac{\partial E}{\partial V_{\mathrm{prim}}}
+    \label{eq:diamond-pressure}
+\end{equation}
+로 주어진다. 이 부호 규약에서는 cell을 압축하려는 상태, 즉
+현재 부피가 평형 부피보다 작을 때 양의 pressure가 나타난다.
+내부 데이터 점에서는
+\begin{equation}
+    P_i^{\mathrm{num}}
+    \simeq
+    -\frac{E(V_{i+1})-E(V_{i-1})}
+    {V_{i+1}-V_{i-1}}
+    \label{eq:diamond-numerical-pressure}
+\end{equation}
+와 같이 중앙 차분을 사용한다. Energy와 volume을 각각 Ry와
+bohr\textsuperscript{3} 단위로 사용했다면, 얻어진
+Ry/bohr\textsuperscript{3} 단위의 값을
+$1~\mathrm{Ry/bohr^3}\simeq147105.1~\mathrm{kbar}$를 이용하여
+변환해야 Quantum ESPRESSO output의 kbar 단위와 비교할 수 있다.
+
+\begin{figure}[!ht]
+    \centering
+    \includegraphics[width=0.95\textwidth]{chapter6/exercise2/energy_and_stress.pdf}
+    \caption{Diamond primitive-cell volume에 따른 원자당 total
+    energy와 hydrostatic stress. 빨간색 점은 Quantum ESPRESSO가
+    직접 계산한 stress이고, 파란색 표시는 total energy를 부피에
+    대해 수치 미분하여 구한 결과이다.}
+    \label{fig:diamond-energy-stress}
+\end{figure}
+
+그림~\ref{fig:diamond-energy-stress}에서 total energy를 수치
+미분하여 구한 pressure와 Quantum ESPRESSO가 직접 계산한
+hydrostatic stress가 거의 일치함을 확인할 수 있다. 차분으로 구한
+값에 남아 있는 작은 오차는 유한한 격자 상수 간격에 따른 절단
+오차, SCF 수렴 오차, 그리고 완전히 제거되지 않은 Pulay stress
+등에서 비롯된다. 격자 상수 간격을 줄이거나 에너지--부피 데이터를
+적절한 equation of state에 fitting하면 수치 미분의 오차를 줄일
+수 있다.
+
+Stress의 부호가 바뀌는 두 부피 $V_i$와 $V_{i+1}$ 사이에서 선형
+보간하면 zero-pressure equilibrium volume은
+\begin{equation}
+    V_{\mathrm{eq}}
+    =V_i-P_i\frac{V_{i+1}-V_i}{P_{i+1}-P_i}
+    \label{eq:diamond-stress-root}
+\end{equation}
+로 추정할 수 있다. 이 실습의 데이터에서는 6.750 bohr와
+6.775 bohr 사이에서 stress의 부호가 바뀌며,
+\begin{align}
+    a_{\mathrm{eq}} &\simeq 6.75082~\mathrm{bohr}
+    \simeq 3.57238~\text{\AA}, \\
+    V_{\mathrm{eq}} &\simeq 11.3976~\text{\AA}^3
+\end{align}
+을 얻는다. 이 부피는 두 원자를 포함하는 primitive cell의
+부피이다. Stress가 0이 되는 지점에서 energy 곡선도 최솟값을
+가지므로, energy minimum과 zero-stress condition이 같은 평형
+격자 상수를 준다는 것을 확인할 수 있다.
+
+\subsection{Variable-cell 구조 최적화}
+
+마지막으로 {\small\ttfamily vc-relax} 계산을 이용하여 격자
+상수를 직접 최적화해보자. {\small\ttfamily vc-relax}는 각
+단계에서 원자에 작용하는 힘뿐만 아니라 cell에 작용하는 stress도
+계산하고, 이를 이용하여 원자 좌표와 격자 벡터를 함께 갱신한다.
+{\small\ttfamily vc-relax} 디렉토리의
+{\small\ttfamily C.scf.in}에는 이온과 cell에 대해 각각 BFGS
+알고리즘을 사용하도록 다음과 같이 설정되어 있다.
+
+\begin{lstlisting}[style=terminaloutput]
+&control
+  calculation = 'vc-relax'
+  etot_conv_thr = 1.0e-5
+  forc_conv_thr = 1.0e-4
+/
+
+&ions
+  ion_dynamics = 'bfgs'
+/
+
+&cell
+  cell_dynamics = 'bfgs'
+  press_conv_thr = 0.1
+/
+\end{lstlisting}
+
+여기서 {\small\ttfamily press\_conv\_thr = 0.1}은 계산된
+pressure와 목표 pressure의 차이가 0.1 kbar보다 작아질 때까지
+cell relaxation을 수행한다는 뜻이다.
+
+초기 격자 상수는 {\small\ttfamily celldm(1) = 6.74000000}
+bohr로 설정되어 있다. 아래 명령어로 계산을 실행한다.
+
+\begin{lstlisting}[style=terminaloutput]
+(DFT) <username>@<username>:~/exercises/chapter6/exercise2/vc-relax$ mpirun -np 2 ~/qe-<version>/bin/pw.x -inp C.scf.in > C.scf.out
+\end{lstlisting}
+
+계산이 끝나면 output의 마지막 {\small\ttfamily CELL\_PARAMETERS}
+블록과 unit-cell volume을 확인한다. 정상적으로 수렴한
+{\small\ttfamily vc-relax} 계산은 conventional cubic lattice
+constant 약 3.572 \AA, 또는 primitive-cell volume 약
+11.40 \AA\textsuperscript{3}을 주어야 한다. 이는
+식~\eqref{eq:diamond-stress-root}에서 얻은
+$a_{\mathrm{eq}}\simeq3.57238$ \AA 와 잘 일치한다.
+
+두 결과의 작은 차이는 격자 상수 scan의 유한한 간격과 선형 보간,
+SCF와 pressure의 수렴 허용 오차, 그리고 finite-cutoff
+Pulay stress에서 비롯될 수 있다. 이 결과는 격자 상수를 직접
+scan하여 energy minimum 또는 stress root를 찾는 방법과,
+stress를 이용한 variable-cell relaxation이 동일한
+zero-pressure equilibrium structure를 찾는 서로 다른
+계산 절차임을 보여준다. 하나의 cubic lattice parameter만
+존재할 때에는 scan을 통해 전체 energy--volume 곡선을 볼 수
+있지만, 일반적인 결정에서는 독립적인 cell strain과 내부 원자
+좌표가 여러 개 존재하므로 {\small\ttfamily vc-relax}가 훨씬
+효율적이다.
+
+\begin{exer}
+  \textbf{Birch--Murnaghan equation of state fitting.}
+  격자 상수 scan에서 얻은 total energy와 pressure 데이터를
+  3차 Birch--Murnaghan equation of state에 fitting해보자.
+  Birch--Murnaghan equation은 Eulerian finite strain을 이용하여
+  고체의 energy--volume 및 pressure--volume 관계를 기술한다.
+  Murnaghan의 유한 압축 이론과 Birch의 전개에 대해서는
+  Refs.~\cite{Murnaghan1944,Birch1947}을 참고하라.
+
+  3차 Birch--Murnaghan energy equation은
+  \begin{align}
+    E_{\mathrm{BM}}(V)
+    =E_0+\frac{9V_0B_0}{16}
+    \Bigg\{&
+    B_0'
+    \left[
+      \left(\frac{V_0}{V}\right)^{2/3}-1
+    \right]^3 \nonumber\\
+    &+
+    \left[
+      \left(\frac{V_0}{V}\right)^{2/3}-1
+    \right]^2
+    \left[
+      6-4\left(\frac{V_0}{V}\right)^{2/3}
+    \right]
+    \Bigg\},
+    \label{eq:birch-murnaghan-energy}
+  \end{align}
+  이며, 이를 $P=-\partial E/\partial V$로 미분하면
+  \begin{align}
+    P_{\mathrm{BM}}(V)
+    =\frac{3B_0}{2}
+    \left[
+      \left(\frac{V_0}{V}\right)^{7/3}
+      -\left(\frac{V_0}{V}\right)^{5/3}
+    \right]
+    \Bigg\{1+\frac{3}{4}(B_0'-4)
+    \left[
+      \left(\frac{V_0}{V}\right)^{2/3}-1
+    \right]\Bigg\}.
+    \label{eq:birch-murnaghan-pressure}
+  \end{align}
+  여기서 $E_0$와 $V_0$는 zero-pressure equilibrium energy와
+  volume이고,
+  \begin{equation}
+    B_0
+    =V_0\left.\frac{\partial^2E}{\partial V^2}\right|_{V_0},
+    \qquad
+    B_0'
+    =\left.\frac{\partial B}{\partial P}\right|_{P=0}
+  \end{equation}
+  는 각각 equilibrium bulk modulus와 그 pressure derivative이다.
+
+  \begin{enumerate}[label=(\alph*)]
+    \item {\small\ttfamily lattice\_constant.dat}의 첫 번째 열을
+    식~\eqref{eq:diamond-primitive-volume}을 이용하여
+    primitive-cell volume $V$로 변환하라. Energy는 Ry에서 eV로,
+    pressure는 kbar에서 GPa로 변환하라. Bulk modulus의 단위
+    변환에는
+    $1~\mathrm{eV/\text{\AA}^3}=160.21766208~\mathrm{GPa}$를
+    사용할 수 있다. Total energy를 primitive cell당 값으로
+    사용했다면 반드시 primitive-cell volume을 사용해야 한다.
+
+    \item Raw total-energy data를
+    식~\eqref{eq:birch-murnaghan-energy}에 nonlinear least-squares
+    fitting하여 $E_0$, $V_0$, $B_0$, $B_0'$을 구하라. 예를 들어
+    {\small\ttfamily scipy.optimize.curve\_fit}을 사용할 수 있다.
+    얻어진 $V_0$로부터 conventional cubic lattice constant
+    $a_0=(4V_0)^{1/3}$도 계산하라.
+
+    \item Quantum ESPRESSO가 출력한 pressure data를
+    식~\eqref{eq:birch-murnaghan-pressure}에 독립적으로 fitting하여
+    $V_0$, $B_0$, $B_0'$을 구하라. Energy fitting에서 얻은
+    parameter들과 비교하고, 두 fitting이 같은 equilibrium
+    structure와 elastic response를 주는지 확인하라.
+
+    \item 원래의 data point와 두 fitted curve를 각각 $E$--$V$와
+    $P$--$V$ 그래프에 함께 표시하라. 또한 fitted
+    $P_{\mathrm{BM}}(V)$와
+    $-\partial E_{\mathrm{BM}}/\partial V$가 일치하는지
+    수치적으로 확인하고, 식~\eqref{eq:diamond-stress-root}의
+    선형 보간 결과 및 {\small\ttfamily vc-relax} 결과와 비교하라.
+  \end{enumerate}
+
+  Raw total energy를 eV/primitive cell, volume을
+  \AA\textsuperscript{3}/primitive cell로 사용한 경우의 참고값은
+  다음과 같다.
+  \begin{align}
+    E(V)\text{ fitting}: \quad
+    V_0&\simeq11.39758~\text{\AA}^3,&
+    a_0&\simeq3.57238~\text{\AA}, \nonumber\\
+    B_0&\simeq432.09~\mathrm{GPa},&
+    B_0'&\simeq3.702,\\[3pt]
+    P(V)\text{ fitting}: \quad
+    V_0&\simeq11.39763~\text{\AA}^3,&
+    a_0&\simeq3.57238~\text{\AA}, \nonumber\\
+    B_0&\simeq432.00~\mathrm{GPa},&
+    B_0'&\simeq3.701.
+  \end{align}
+  Energy와 pressure를 독립적으로 fitting했음에도 두 결과가 매우
+  잘 일치하는 것은 계산된 stress가 energy의 부피 미분과
+  thermodynamically consistent함을 보여준다.
+\end{exer}
+
+\section{실습 2-3: BCC Fe의 phonon dispersion}
+
+이 실습에서는 ferromagnetic body-centered cubic (bcc) Fe의 phonon
+dispersion을 두 가지 독립적인 방법으로 계산한다. 첫 번째는 원자를 작은 크기로
+변위시킨 supercell의 Hellmann--Feynman force로부터 interatomic force
+constant (IFC)를 구하는 finite-displacement 방법이고, 두 번째는
+density-functional perturbation theory (DFPT)로 reciprocal-space
+dynamical matrix를 직접 계산한 뒤 Fourier 변환하는 방법이다. 두 방법으로 얻은
+IFC를 모두 Phonopy로 보간하여 동일한
+$\Gamma$--H--P--N--$\Gamma$ 경로의 phonon band를 그리고 정량적으로
+비교한다. Phonopy의 이론과 일반적인 first-principles phonon 계산에 대해서는
+Ref.~\cite{TogoTanaka2015}, DFPT의 정식화와 Quantum ESPRESSO 구현에 대해서는
+Refs.~\cite{Giannozzi1991,Baroni2001DFPT,GonzeLee1997}을 참고하라. 이
+실습의 명령어 순서는 Phonopy의 공식 Quantum ESPRESSO interface
+문서\footnote{\url{https://phonopy.github.io/phonopy/qe.html}}를 따른다.
+
+\subsection{조화 근사와 두 계산 방법의 관계}
+
+평형 구조에서 원자 $\kappa$의 Cartesian 변위를
+$u_{\kappa\alpha}(0)$, lattice vector $\mathbf{R}_l$에 있는 원자
+$\kappa'$의 변위를 $u_{\kappa'\beta}(l)$이라고 하자. 조화 근사에서
+Born--Oppenheimer energy는
+\begin{equation}
+  E=E_0+\frac{1}{2}
+  \sum_{\substack{0\kappa\alpha\\l\kappa'\beta}}
+  \Phi_{\kappa\alpha,\kappa'\beta}(0,l)
+  u_{\kappa\alpha}(0)u_{\kappa'\beta}(l)
+  +\mathcal{O}(u^3)
+  \label{eq:fe-harmonic-energy}
+\end{equation}
+로 전개된다. 여기서 harmonic IFC는
+\begin{equation}
+  \Phi_{\kappa\alpha,\kappa'\beta}(0,l)
+  =
+  \frac{\partial^2E}
+  {\partial u_{\kappa\alpha}(0)\partial u_{\kappa'\beta}(l)}
+  =
+  -\frac{\partial F_{\kappa\alpha}(0)}
+  {\partial u_{\kappa'\beta}(l)}
+  \label{eq:fe-ifc-definition}
+\end{equation}
+이다. Real-space IFC의 lattice Fourier transform으로 mass-weighted
+dynamical matrix
+\begin{equation}
+  D_{\kappa\alpha,\kappa'\beta}(\mathbf{q})
+  =
+  \frac{1}{\sqrt{M_\kappa M_{\kappa'}}}
+  \sum_l
+  \Phi_{\kappa\alpha,\kappa'\beta}(0,l)
+  \exp\!\left[
+    i\mathbf{q}\cdot
+    \left(\mathbf{R}_l+
+    \boldsymbol{\tau}_{\kappa'}-\boldsymbol{\tau}_{\kappa}\right)
+  \right]
+  \label{eq:fe-dynamical-matrix}
+\end{equation}
+를 만들고,
+\begin{equation}
+  \sum_{\kappa'\beta}
+  D_{\kappa\alpha,\kappa'\beta}(\mathbf{q})
+  e_{\kappa'\beta}^{(\nu)}(\mathbf{q})
+  =
+  \omega_\nu^2(\mathbf{q})
+  e_{\kappa\alpha}^{(\nu)}(\mathbf{q})
+  \label{eq:fe-phonon-eigenproblem}
+\end{equation}
+을 풀면 phonon frequency $\omega_\nu(\mathbf{q})$와 polarization
+vector $\mathbf{e}^{(\nu)}(\mathbf{q})$를 얻는다. Bcc Fe primitive
+cell에는 원자가 하나이므로 optical branch 없이 세 개의 acoustic branch만
+존재한다.
+
+Finite-displacement 방법은 식~\eqref{eq:fe-ifc-definition}의 force
+미분을 유한 차분으로 평가한다. 충분히 작은 변위 $\Delta$에 대해서는, 예를 들어,
+\begin{equation}
+  \Phi_{\kappa\alpha,\kappa'\beta}
+  \simeq
+  -\frac{
+  F_{\kappa\alpha}(+\Delta_{\kappa'\beta})
+  -F_{\kappa\alpha}(-\Delta_{\kappa'\beta})}
+  {2\Delta}
+  \label{eq:fe-central-force-difference}
+\end{equation}
+와 같은 관계를 사용할 수 있다. 실제로 Phonopy는 space-group symmetry로 서로
+등가인 변위와 force component를 식별하여 필요한 계산 수를 줄이고, 계산된
+force dataset에 대칭 제약을 적용하여 IFC를 구성한다.
+
+DFPT는 원자를 실제로 변위시키지 않고, phonon wavevector
+$\mathbf{q}$를 갖는 infinitesimal perturbation에 대한 Kohn--Sham
+wavefunction과 charge density의 일차 응답을 Sternheimer equation으로
+구한다. 이로부터 식~\eqref{eq:fe-dynamical-matrix}를 선택한
+$\mathbf{q}$-point에서 직접 얻는다. 조화 근사, 동일한 ground-state
+functional, pseudopotential 및 완전히 수렴한 수치 조건에서는 두 방법이 같은
+IFC와 phonon frequency를 주어야 한다. 그러나 finite displacement amplitude,
+SCF와 response-function 수렴 오차, $k$-point와 $\mathbf{q}$-point
+sampling, 그리고 Fourier interpolation의 finite-size 오차 때문에 실제
+계산 결과에는 차이가 남는다.
+
+\subsection{Phonopy 설치와 계산 파일}
+
+먼저 현재 사용 중인 {\small\ttfamily DFT} conda environment에
+Phonopy를 설치한다. 공식 설치 문서는 conda-forge channel의 package를
+권장한다.\footnote{\url{https://phonopy.github.io/phonopy/install.html}}
+
+\begin{lstlisting}[style=terminaloutput]
+(base) <username>@<username>:~$ conda activate DFT
+(DFT) <username>@<username>:~$ conda install -c conda-forge phonopy
+(DFT) <username>@<username>:~$ phonopy --version
+\end{lstlisting}
+
+설치 후 {\small\ttfamily phonopy}, {\small\ttfamily phonopy-init} 명령과
+Python module이 같은 environment에서 보이는지 확인한다. 별도의 environment를
+사용하려면 {\small\ttfamily conda create -n phonopy -c conda-forge
+phonopy}로 만들 수 있지만, 그 경우 계산할 때마다 해당 environment를
+activate해야 한다.
+
+계산 파일은 다음 directory 아래의 두 subdirectory에 나뉘어 있다.
+\begin{center}
+  {\small\ttfamily exercises/chapter6/exercise3}
+\end{center}
+\begin{itemize}
+  \item {\small\ttfamily FD}: finite
+  displacement 계산. Primitive-cell input {\small\ttfamily Fe.scf.in},
+  displaced supercell에 붙일 {\small\ttfamily header.in}, Fe
+  pseudopotential, 그리고 참고 결과를 포함한다.
+  \item {\small\ttfamily PH}: DFPT 계산.
+  {\small\ttfamily Fe.scf.in}, {\small\ttfamily Fe.ph.in},
+  {\small\ttfamily Fe.q2r.in}, {\small\ttfamily make\_fc\_q2r.py}와
+  참고 결과를 포함한다.
+\end{itemize}
+각 {\small\ttfamily reference\_results} directory의 파일은 계산을
+실행하기 전에 정답을 확인하기 위한 것이 아니라, 계산이 완료된 뒤 file
+format과 band dispersion을 비교하기 위한 reference로 사용한다.
+
+\subsection{공통 ground-state 계산 조건}
+
+\textbf{주의: 아래 계산은 WSL에서 계산이 가능하게 하기 위해, 수렴이 아직 안된 수준의 parameter를 사용하였다. 실제 계산에서는 수렴 테스트를 통해 적절한 parameter를 선택해야 한다.} 두 방법의 {\small\ttfamily Fe.scf.in}은 동일하다. Phonopy의 Quantum
+ESPRESSO structure parser는 명시적인 lattice vector를 갖는
+{\small\ttfamily ibrav = 0} 표현을 사용하므로, bcc primitive cell을 다음과
+같이 입력한다.
+
+\begin{lstlisting}[style=terminaloutput]
+&system
+  ibrav = 0
+  celldm(1) = 5.42000000
+  nat = 1
+  ntyp = 1
+  ecutwfc = 80
+  occupations = 'smearing'
+  smearing = 'mp'
+  degauss = 0.01
+  nspin = 2
+  starting_magnetization(1) = 0.1
+/
+
+CELL_PARAMETERS alat
+  0.50000000  0.50000000  0.50000000
+ -0.50000000  0.50000000  0.50000000
+ -0.50000000 -0.50000000  0.50000000
+
+ATOMIC_POSITIONS crystal
+  Fe   0.00000000  0.00000000  0.00000000
+
+K_POINTS automatic
+  4 4 4 0 0 0
+\end{lstlisting}
+
+{\small\ttfamily celldm(1)=5.42} bohr는 conventional cubic lattice
+constant $a\simeq2.868$ \AA 에 해당하며, 위 세 lattice vector가 만드는
+primitive-cell volume은 $a^3/2$이다. Bcc Fe의 ground state는
+ferromagnetic metal이므로 spin-polarized calculation
+({\small\ttfamily nspin=2})과 Fermi-surface integration을 위한
+smearing을 사용한다.
+
+Phonon frequency는 energy의 이차 미분 또는 force의 일차 미분으로 결정되므로
+total energy 자체보다 basis-set incompleteness에 훨씬 민감할 수 있다. 따라서
+cutoff의 적절성은 total-energy 차이만으로 판단한 것보다 더 높은 값을 사용해야 한다.
+
+\subsection{Finite-displacement 계산}
+
+\subsubsection{Displaced supercell 생성}
+
+{\small\ttfamily FD} directory로 이동한 뒤, primitive cell을 각 lattice
+방향으로 두 번 반복한 $2\times2\times2$ supercell과 symmetry-inequivalent
+displacement를 생성한다.
+
+\begin{lstlisting}[style=terminaloutput]
+(DFT) <username>@<username>:~/exercises/chapter6/exercise3/FD$ phonopy-init --qe -d --dim="2 2 2" -c Fe.scf.in
+\end{lstlisting}
+
+{\small\ttfamily --qe}는 Quantum ESPRESSO interface,
+{\small\ttfamily -d}는 displacement 생성,
+{\small\ttfamily --dim}은 primitive lattice vector를 기준으로 한
+supercell matrix, {\small\ttfamily -c}는 unit-cell input을 뜻한다.
+명령을 실행하면 perfect structure인 {\small\ttfamily supercell.in},
+변위가 들어간 {\small\ttfamily supercell-001.in}, 그리고 구조, 대칭성과
+변위 정보를 기록한 {\small\ttfamily phonopy\_disp.yaml}이 생성된다.
+
+Space group $Im\bar{3}m$의 높은 대칭성과 하나뿐인 inequivalent Fe site
+때문에 이 예에서는 displaced structure가 하나만 필요하다.
+{\small\ttfamily phonopy\_disp.yaml}에 기록된 displacement는
+\begin{equation}
+  \Delta\mathbf{u}
+  =[0.011547,0.011547,0.011547]~\mathrm{bohr},
+  \qquad
+  |\Delta\mathbf{u}|=0.02~\mathrm{bohr}
+  \simeq0.0106~\text{\AA}
+  \label{eq:fe-displacement-vector}
+\end{equation}
+로, $[111]$ 방향이다. 다른 crystal, 낮은 symmetry,
+여러 atomic species 또는 양과 음의 변위를 모두 생성하는 설정에서는
+{\small\ttfamily supercell-002.in}, {\small\ttfamily
+supercell-003.in}, \ldots 이 추가로 생성될 수 있다.
+
+Phonopy가 만든 {\small\ttfamily supercell-001.in}에는 structure와
+atomic positions만 있으므로 SCF parameter가 들어 있는
+{\small\ttfamily header.in}을 앞에 붙인다.
+
+\begin{lstlisting}[style=terminaloutput]
+(DFT) <username>@<username>:~/exercises/chapter6/exercise3/FD$ cat header.in supercell-001.in > Fe-001.in
+\end{lstlisting}
+
+{\small\ttfamily header.in}에서 {\small\ttfamily nat=8}인 것은
+$2^3$개의 one-atom primitive cell로 supercell을 만들었기 때문이다.
+Supercell의 {\small\ttfamily 2 2 2} $k$-point mesh는 primitive cell의
+{\small\ttfamily 4 4 4} mesh와 같은 reciprocal-space sampling density를
+갖는다. Displaced structure는 절대로 relax하지 않는다. 변위에 의해 유도된
+force가 식~\eqref{eq:fe-ifc-definition}의 미분 정보를 담고 있기 때문이다.
+
+\subsubsection{Force 계산과 FORCE\_SETS 생성}
+
+Displaced supercell에 대해 single-point SCF calculation을 수행한다.
+
+\begin{lstlisting}[style=terminaloutput]
+(DFT) <username>@<username>:~/exercises/chapter6/exercise3/FD$ mpirun -np 2 ~/qe-<version>/bin/pw.x -inp Fe-001.in > Fe-001.out
+\end{lstlisting}
+
+계산이 정상 종료되었는지 {\small\ttfamily JOB DONE.}과 마지막 force block을
+확인한다. 여러 displaced supercell이 생성된 경우에는 모든 input에 대해
+{\small\ttfamily pw.x}를 실행해야 한다. 이제
+{\small\ttfamily phonopy\_disp.yaml}의 displacement와 Quantum ESPRESSO
+output의 force를 결합하여 {\small\ttfamily FORCE\_SETS}을 만든다.
+
+\begin{lstlisting}[style=terminaloutput]
+(DFT) <username>@<username>:~/exercises/chapter6/exercise3/FD$ phonopy-init -f Fe-001.out
+\end{lstlisting}
+
+여러 output이 있을 때는 변위 파일의 순서와 정확히 같은 순서로
+{\small\ttfamily phonopy-init -f Fe-001.out Fe-002.out \ldots}와 같이
+나열한다. 순서가 바뀌면 서로 다른 displacement와 force가 결합되어 잘못된 IFC가
+생성된다.
+
+\subsubsection{Finite-displacement phonon band}
+
+두 방법에서 같은 reduced-coordinate path를 사용한다.
+\begin{equation}
+  \Gamma(0,0,0)
+  \longrightarrow
+  H\left(\frac12,-\frac12,-\frac12\right)
+  \longrightarrow
+  P\left(\frac14,\frac14,\frac14\right)
+  \longrightarrow
+  N\left(0,0,\frac12\right)
+  \longrightarrow\Gamma .
+  \label{eq:fe-bcc-band-path}
+\end{equation}
+좌표는 {\small\ttfamily Fe.scf.in}에 주어진 primitive lattice의 reciprocal
+basis에 대한 fractional coordinate이다. 다음 명령은
+{\small\ttfamily FORCE\_SETS}으로 IFC를 만들고, 경로를 보간하여
+{\small\ttfamily band.pdf}, {\small\ttfamily band.yaml} 및 계산 요약
+{\small\ttfamily phonopy.yaml}을 생성한다.
+
+\begin{lstlisting}[style=terminaloutput]
+(DFT) <username>@<username>:~/exercises/chapter6/exercise3/FD$ phonopy phonopy_disp.yaml --band="0 0 0 1/2 -1/2 -1/2 1/4 1/4 1/4 0 0 1/2 0 0 0" --band-labels="G H P N G" -p -s
+\end{lstlisting}
+
+{\small\ttfamily -p}는 결과를 plot하고 {\small\ttfamily -s}는 그 plot을
+PDF로 저장한다.
+계산 결과가 이상하면 먼저 $\Gamma$에서 세 acoustic frequency가 수치 오차
+범위에서 0인지, imaginary frequency가 넓은 $\mathbf{q}$ 영역에 나타나는지,
+그리고 force calculation의 SCF가 충분히 수렴했는지 확인한다.
+
+\subsection{DFPT와 q2r.x를 이용한 계산}
+
+\subsubsection{Ground-state SCF calculation}
+
+DFPT는 converged ground-state charge density와 wavefunction을
+{\small\ttfamily ph.x}가 읽어야 한다. {\small\ttfamily PH} directory에서
+먼저 primitive-cell SCF calculation을 실행한다.
+
+\begin{lstlisting}[style=terminaloutput]
+(DFT) <username>@<username>:~/exercises/chapter6/exercise3/PH$ mpirun -np 2 ~/qe-<version>/bin/pw.x -inp Fe.scf.in > Fe.scf.out
+\end{lstlisting}
+
+{\small\ttfamily prefix='Fe'}와 {\small\ttfamily outdir='./temp'}는 다음
+DFPT input에서도 정확히 같아야 한다. {\small\ttfamily temp} directory를
+지우거나 다른 위치에서 {\small\ttfamily ph.x}를 실행하면 ground-state
+data를 찾을 수 없다.
+
+\subsubsection{$2\times2\times2$ q-point mesh의 dynamical matrix}
+
+{\small\ttfamily Fe.ph.in}의 핵심 설정은 다음과 같다.
+
+\begin{lstlisting}[style=terminaloutput]
+&inputph
+  prefix = 'Fe'
+  outdir = './temp'
+  fildyn = 'Fe.dyn'
+  tr2_ph = 1.0e-14
+  verbosity = 'high'
+  epsil = .false.
+  ldisp = .true.
+  nq1 = 2
+  nq2 = 2
+  nq3 = 2
+/
+\end{lstlisting}
+
+{\small\ttfamily ldisp=.true.}는 단일 $\mathbf{q}$가 아니라 uniform
+q-point mesh 전체에서 dynamical matrix를 계산하도록 한다.
+{\small\ttfamily nq1=nq2=nq3=2}는 finite-displacement 계산의
+$2\times2\times2$ supercell과 대응한다. Crystal symmetry를 이용하므로
+전체 8개 q point를 모두 독립적으로 계산하지 않는다. 이 예의 reference
+calculation에서는 mesh 정보가 든 {\small\ttfamily Fe.dyn0}과 세 개의
+irreducible dynamical matrix {\small\ttfamily Fe.dyn1}--{\small\ttfamily
+Fe.dyn3}이 생성된다.
+
+{\small\ttfamily epsil=.false.}는 macroscopic dielectric tensor와 Born
+effective charge를 계산하지 않는다는 뜻이다. 금속인 Fe에서는 macroscopic
+electric field에 의한 polar LO--TO splitting과 non-analytical correction을
+적용하지 않는다. 극성 절연체에서는 이 부분의 처리가 달라지며, Phonopy와
+{\small\ttfamily q2r.x}의 non-analytical correction convention을
+중복 적용하지 않도록 주의해야 한다.
+
+다음 명령으로 DFPT calculation을 실행한다.
+
+\begin{lstlisting}[style=terminaloutput]
+(DFT) <username>@<username>:~/exercises/chapter6/exercise3/PH$ mpirun -np 2 ~/qe-<version>/bin/ph.x -inp Fe.ph.in > Fe.ph.out
+\end{lstlisting}
+
+{\small\ttfamily Fe.ph.out}에서 모든 irreducible q point의 iterative
+response calculation이 수렴했는지 확인한다. {\small\ttfamily tr2\_ph}는
+induced potential의 self-consistency threshold이므로, 이 값이 느슨하면
+SCF energy가 수렴해 있더라도 phonon frequency에 상당한 오차가 생길 수 있다.
+
+\subsubsection{Reciprocal-space dynamical matrix의 Fourier 변환}
+
+{\small\ttfamily q2r.x}는 regular mesh의 dynamical matrix를 discrete
+inverse Fourier transform하여 real-space IFC를 만든다.
+{\small\ttfamily Fe.q2r.in}은 다음과 같다.
+
+\begin{lstlisting}[style=terminaloutput]
+&input
+  fildyn = 'Fe.dyn'
+  flfrc = 'Fe.fc'
+/
+\end{lstlisting}
+
+\begin{lstlisting}[style=terminaloutput]
+(DFT) <username>@<username>:~/exercises/chapter6/exercise3/PH$ ~/qe-<version>/bin/q2r.x -inp Fe.q2r.in > Fe.q2r.out
+\end{lstlisting}
+
+생성된 {\small\ttfamily Fe.fc}는 Quantum ESPRESSO의
+{\small\ttfamily q2r.x} format이다. 제공된
+{\small\ttfamily make\_fc\_q2r.py}는 Phonopy의 experimental
+{\small\ttfamily PH\_Q2R} parser를 사용하여 이 파일과 primitive-cell
+structure를 읽고, Phonopy가 직접 읽을 수 있는 force-constant dataset
+{\small\ttfamily phonopy\_params\_q2r.yaml}을 만든다.
+
+\begin{lstlisting}[style=terminaloutput]
+(DFT) <username>@<username>:~/exercises/chapter6/exercise3/PH$ python make_fc_q2r.py Fe.scf.in Fe.fc
+\end{lstlisting}
+
+이 변환 단계에서 첫 번째 argument는 반드시 DFPT 계산에 사용한
+{\small\ttfamily ibrav=0} primitive-cell input이어야 한다. 두 번째
+argument는 {\small\ttfamily q2r.x}가 생성한 real-space force-constant
+파일이다. 변환된 YAML에는 $2\times2\times2$ supercell matrix,
+primitive-cell mapping, mass, 단위와 compact force-constant tensor가 함께
+기록된다.
+
+\subsubsection{DFPT phonon band}
+
+Finite-displacement 계산과 정확히 같은 path와 label로 band를 계산한다.
+
+\begin{lstlisting}[style=terminaloutput]
+(DFT) <username>@<username>:~/exercises/chapter6/exercise3/PH$ phonopy phonopy_params_q2r.yaml --band="0 0 0 1/2 -1/2 -1/2 1/4 1/4 1/4 0 0 1/2 0 0 0" --band-labels="G H P N G" -p -s
+\end{lstlisting}
+
+이 명령도 {\small\ttfamily band.pdf}, {\small\ttfamily band.yaml},
+{\small\ttfamily phonopy.yaml}을 생성한다. 두 directory에 같은 이름의
+output이 생기므로 비교할 때 file path를 혼동하지 않도록 한다.
+
+\subsection{Finite displacement와 DFPT 결과의 비교}
+
+그림~\ref{fig:fe-phonon-fd-dfpt}는 제공된 reference calculation의 결과이다.
+두 계산 모두 $\Gamma$에서 세 acoustic mode가 0으로 수렴하고 전체 경로에서
+뚜렷한 imaginary branch가 없으므로, 주어진 계산 조건에서 ferromagnetic bcc
+구조가 동역학적으로 안정하다는 동일한 정성적 결론을 준다.
+
+\begin{figure}[!ht]
+  \centering
+  \begin{subfigure}{0.48\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{chapter6/exercise3/finite_difference_band.pdf}
+    \subcaption{Finite displacement와 {\small\ttfamily FORCE\_SETS}.}
+  \end{subfigure}
+  \hfill
+  \begin{subfigure}{0.48\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{chapter6/exercise3/dfpt_band.pdf}
+    \subcaption{DFPT, {\small\ttfamily q2r.x}와
+    {\small\ttfamily PH\_Q2R}.}
+  \end{subfigure}
+  \caption{80 Ry의 wavefunction cutoff와 동일한
+  $2\times2\times2$ real/reciprocal sampling을 사용하고,
+  $\Gamma$--H--P--N--$\Gamma$ path를 사용하여 계산한 ferromagnetic
+  bcc Fe의 phonon dispersion. Frequency의 단위는 THz이다.}
+  \label{fig:fe-phonon-fd-dfpt}
+\end{figure}
+
+보다 정량적인 비교를 위해 각 {\small\ttfamily band.yaml}에서 high-symmetry
+point의 frequency를 읽으면 표~\ref{tab:fe-phonon-comparison}을 얻는다.
+같은 $\mathbf{q}$에서 branch는 낮은 frequency부터 나열하였다.
+
+\begin{table}[!ht]
+  \centering
+  \caption{Finite-displacement (FD)와 DFPT reference 결과의
+  high-symmetry-point phonon frequency 비교. 단위는 THz이다.}
+  \label{tab:fe-phonon-comparison}
+  \begin{tabular}{c c c c}
+    \hline
+    Point & Branch & FD & DFPT \\
+    \hline
+    $\Gamma$ & 1, 2, 3 & 0.000, 0.000, 0.000
+      & 0.000, 0.000, 0.000 \\
+    H & 1, 2, 3 & 8.869, 8.869, 8.869
+      & 8.851, 8.851, 8.851 \\
+    P & 1, 2, 3 & 7.626, 7.626, 7.626
+      & 7.631, 7.631, 7.631 \\
+    N & 1, 2, 3 & 4.982, 6.941, 9.090
+      & 4.991, 6.947, 9.081 \\
+    \hline
+  \end{tabular}
+\end{table}
+
+Reference {\small\ttfamily band.yaml}은 네 구간에 각각 51개씩, 모두
+$N_q=204$개의 path point와 $N_b=3$개의 branch를 포함한다. 같은 index의
+frequency를 비교하여
+\begin{align}
+  \Delta_{\mathrm{MAE}}
+  &=\frac{1}{N_qN_b}
+    \sum_{\mathbf{q}\nu}
+    \left|\omega_{\nu}^{\mathrm{FD}}(\mathbf{q})
+    -\omega_{\nu}^{\mathrm{DFPT}}(\mathbf{q})\right|,
+    \label{eq:fe-phonon-mae}\\
+  \Delta_{\mathrm{RMS}}
+  &=\left[
+    \frac{1}{N_qN_b}
+    \sum_{\mathbf{q}\nu}
+    \left(\omega_{\nu}^{\mathrm{FD}}(\mathbf{q})
+    -\omega_{\nu}^{\mathrm{DFPT}}(\mathbf{q})\right)^2
+    \right]^{1/2}
+    \label{eq:fe-phonon-rms}
+\end{align}
+을 계산하면 각각 $0.00675$ THz와 $0.00803$ THz이다. 최대 절대 차이도 H
+point의 $0.0173$ THz에 불과하다. 이는 80 Ry에서 두 독립적인 접근법이 수치
+오차 범위 안에서 같은 harmonic IFC와 phonon dispersion을 준다는 것을
+보여주며, 조화 근사에서 두 방법이 형식적으로 등가라는 이론적 기대와 일치한다.
+다만 이러한 \emph{두 방법 사이의 일치}가 $2\times2\times2$ supercell/q
+mesh에 대한 절대 수렴까지 보장하는 것은 아니다.
+
+따라서 두 방법의 agreement를 검증할 때는 단지 두 그림의 모양만 비교해서는 안
+된다. 먼저 (i) 각 방법에서 cutoff를 독립적으로 높여 force와 response를
+수렴시키고, (ii) lattice constant, pseudopotential, magnetization,
+smearing과 $k$-point density를 동일하게 유지하며, 
+(iii) supercell 크기와 DFPT q mesh를 함께 증가시켜야 한다. 마지막으로 대표적인
+high-symmetry frequency와 식~\eqref{eq:fe-phonon-rms}의 오차를 추적하면,
+``두 방법 사이의 일치''와 ``공통으로 얻은 dispersion의 절대 수렴''을 구분할
+수 있다.
+
+\subsection{Acoustic phonon과 stress--strain 방법으로 구한 탄성계수}
+
+Phonon dispersion의 장파장 극한은 연속체 탄성론과 직접 연결된다. 따라서
+$\Gamma$ 근처 acoustic branch의 기울기에서 얻은 sound velocity로부터
+탄성계수를 계산하고, 이를 균일 변형에 대한 stress의 선형 응답에서 독립적으로
+구한 값과 비교할 수 있다. 이 계산에 필요한 파일은
+\begin{center}
+  {\small\ttfamily exercises/chapter6/exercise3/elastic}
+\end{center}
+아래에 있다.
+\begin{itemize}
+  \item {\small\ttfamily stress\_strain}: homogeneous strain을 가한
+  {\small\ttfamily pw.x} 계산과
+  {\small\ttfamily reference\_results/stress\_strain.dat}.
+  \item {\small\ttfamily acoustic\_phonon}: $4\times4\times4$ DFPT
+  q mesh, {\small\ttfamily q2r.x}, {\small\ttfamily matdyn.x}로 얻은
+  $[100]$ 및 $[110]$ 방향의 acoustic frequency.
+  \item {\small\ttfamily compare\_elastic\_constants.py}: 위 두 결과를
+  비교하는 Python script.
+\end{itemize}
+
+\subsubsection{Cubic crystal의 stress--strain 관계}
+
+Infinitesimal strain $\epsilon_{ij}$에 대한 linear elastic constitutive
+relation은
+\begin{equation}
+  \sigma_{ij}=C_{ijkl}\epsilon_{kl}
+  \label{eq:fe-hooke-tensor}
+\end{equation}
+이다. Cubic symmetry에서는 독립적인 elastic coefficient가
+$C_{11}$, $C_{12}$, $C_{44}$의 세 개뿐이며, Voigt notation으로
+\begin{equation}
+  \begin{pmatrix}
+    \sigma_{xx}\\ \sigma_{yy}\\ \sigma_{zz}\\
+    \sigma_{yz}\\ \sigma_{xz}\\ \sigma_{xy}
+  \end{pmatrix}
+  =
+  \begin{pmatrix}
+    C_{11}&C_{12}&C_{12}&0&0&0\\
+    C_{12}&C_{11}&C_{12}&0&0&0\\
+    C_{12}&C_{12}&C_{11}&0&0&0\\
+    0&0&0&C_{44}&0&0\\
+    0&0&0&0&C_{44}&0\\
+    0&0&0&0&0&C_{44}
+  \end{pmatrix}
+  \begin{pmatrix}
+    \epsilon_{xx}\\ \epsilon_{yy}\\ \epsilon_{zz}\\
+    \gamma_{yz}\\ \gamma_{xz}\\ \gamma_{xy}
+  \end{pmatrix}
+  \label{eq:fe-cubic-hooke}
+\end{equation}
+로 쓸 수 있다. 여기서 engineering shear strain은
+$\gamma_{ij}=2\epsilon_{ij}$이다.
+
+먼저 Cartesian $x$ 방향으로 uniaxial strain
+$\epsilon_{xx}=\delta$만 가하고 transverse lattice vector를 고정하면
+\begin{align}
+  \sigma_{xx}(\delta)&=\sigma_{xx}^{(0)}+C_{11}\delta,
+  \label{eq:fe-uniaxial-c11}\\
+  \sigma_{yy}(\delta)&=\sigma_{yy}^{(0)}+C_{12}\delta
+  \label{eq:fe-uniaxial-c12}
+\end{align}
+이다. 다음으로 symmetric shear deformation
+\begin{equation}
+  \mathbf{F}_{\mathrm{shear}}=
+  \begin{pmatrix}
+    1&\gamma/2&0\\
+    \gamma/2&1&0\\
+    0&0&1
+  \end{pmatrix}
+  \label{eq:fe-shear-deformation}
+\end{equation}
+을 가하면 linear order에서 $\gamma_{xy}=\gamma$이고
+\begin{equation}
+  \sigma_{xy}(\gamma)=\sigma_{xy}^{(0)}+C_{44}\gamma
+  \label{eq:fe-shear-c44}
+\end{equation}
+가 된다. 이 실습에서는
+$\delta,\gamma=-0.010,-0.005,0,0.005,0.010$의 다섯 점을 사용한다.
+각 strained cell은 atomic position을 relax하지 않고 single-point SCF
+calculation으로 stress tensor를 계산한다.
+
+Quantum ESPRESSO는 압축 응력을 양수로 출력한다. 따라서
+식~\eqref{eq:fe-uniaxial-c11}--\eqref{eq:fe-shear-c44}에서 사용하는
+인장 양수 convention으로 바꿀 때 stress의 부호를 반대로 해야 한다.
+단위 변환은
+\begin{equation}
+  1~\mathrm{Ry/bohr^3}=14710.5076~\mathrm{GPa}
+  \label{eq:fe-stress-unit-conversion}
+\end{equation}
+이다. 각 stress component를
+\begin{equation}
+  \sigma(\eta)=b+C\eta
+  \label{eq:fe-stress-linear-fit}
+\end{equation}
+로 회귀하면 slope $C$가 탄성계수이고 intercept $b$는 reference cell의
+residual stress를 흡수한다. 현재 계산에서 normal-stress intercept는 약
+$7.07$ GPa이므로 $a=5.42$ bohr가 이 수치 조건에서 정확한 zero-pressure
+lattice constant는 아님을 알 수 있다.
+
+\subsubsection{Acoustic slope와 Christoffel equation}
+
+연속체에서 propagation direction을 나타내는 unit vector를
+$\mathbf{n}$, mass density를 $\rho$라고 하면 acoustic mode는
+Christoffel equation
+\begin{equation}
+  \det\left|
+    C_{ijkl}n_jn_l-\rho v^2\delta_{ik}
+  \right|=0
+  \label{eq:fe-christoffel}
+\end{equation}
+을 만족한다. Cubic crystal의 $[100]$ 및 $[110]$ 방향에 대해서는
+표~\ref{tab:fe-christoffel-modes}의 관계를 얻는다.
+
+\begin{table}[!ht]
+  \centering
+  \caption{Cubic crystal의 high-symmetry propagation direction에서
+  acoustic mode와 elastic modulus의 관계. $C'=(C_{11}-C_{12})/2$이다.}
+  \label{tab:fe-christoffel-modes}
+  \begin{tabular}{c c c}
+    \hline
+    Direction & Mode & $\rho v^2$ \\
+    \hline
+    $[100]$ & LA & $C_{11}$ \\
+    $[100]$ & TA (twofold) & $C_{44}$ \\
+    $[110]$ & LA & $(C_{11}+C_{12}+2C_{44})/2$ \\
+    $[110]$ & TA, polarization $[1\bar{1}0]$ & $C'$ \\
+    $[110]$ & TA, polarization $[001]$ & $C_{44}$ \\
+    \hline
+  \end{tabular}
+\end{table}
+
+Bcc primitive cell에는 Fe 원자가 하나 있고 conventional cubic cell에는 두
+원자가 있으므로 density는
+\begin{equation}
+  \rho=\frac{2M_{\mathrm{Fe}}}{a^3}
+  =7860.72~\mathrm{kg\,m^{-3}}
+  \label{eq:fe-density-elastic}
+\end{equation}
+이다. 여기서는 $M_{\mathrm{Fe}}=55.845$ amu와 $a=5.42$ bohr를 사용하였다.
+
+{\small\ttfamily matdyn.x}의 q coordinate는 $2\pi/a$ 단위이고
+{\small\ttfamily reference\_results/Fe.100.freq}와
+{\small\ttfamily reference\_results/Fe.110.freq}의 frequency는
+cm$^{-1}$ 단위이다. Wavenumber를 $\bar{\nu}$라고 하면
+\begin{equation}
+  \omega=2\pi c\bar{\nu},\qquad
+  k=\frac{2\pi}{a}q,\qquad
+  v=\lim_{q\rightarrow0}\frac{\omega}{k}
+   =ac\lim_{q\rightarrow0}\frac{d\bar{\nu}}{dq}.
+  \label{eq:fe-acoustic-velocity-conversion}
+\end{equation}
+
+이 계산에서는 {\small\ttfamily Fe.matdyn.100.in}과
+{\small\ttfamily Fe.matdyn.110.in}에
+{\small\ttfamily asr='simple'}을 지정하였다. 따라서 $\Gamma$의 세
+acoustic frequency는 출력 정밀도 안에서 0이고 translational invariance가
+복원된다. Dynamical-matrix eigenvalue가 $\omega^2$라는 점을 이용하여,
+가장 가까운 다섯 개의 nonzero q point에 대해
+\begin{equation}
+  \bar{\nu}_{\lambda}^{\,2}(q)
+  =b_{\lambda}+s_{\lambda}q^2,\qquad
+  v_\lambda=ac\sqrt{s_\lambda}
+  \label{eq:fe-phonon-square-fit}
+\end{equation}
+으로 회귀한다. ASR이 적용되었으므로 이론적으로
+$b_\lambda=0$이어야 하며, fitted intercept는 선택한 q window의 비선형성과
+남아 있는 수치 오차를 진단한다. $s_\lambda$에서 장파장 sound velocity를
+얻는다. 현재 transverse branch의 fitted intercept는 사실상 0이고,
+longitudinal branch도 $0.53$ cm$^{-1}$ 이하의 작은 유효 offset만 보인다.
+
+\subsubsection{Python 비교 script와 계산 결과}
+
+다음 명령은 stress--strain과 acoustic-slope 결과를 동시에 읽고 모든 단위를
+GPa로 변환한다.
+\begin{lstlisting}[style=terminaloutput]
+(DFT) <username>@<username>:~/exercises/chapter6/exercise3/elastic$ python3 compare_elastic_constants.py
+\end{lstlisting}
+
+Machine-readable table도 저장하려면 다음과 같이 실행한다.
+\begin{lstlisting}[style=terminaloutput]
+(DFT) <username>@<username>:~/exercises/chapter6/exercise3/elastic$ python3 compare_elastic_constants.py --csv elastic_comparison.csv
+\end{lstlisting}
+
+Script는 stress data에 식~\eqref{eq:fe-stress-linear-fit}을 적용하고,
+phonon data에는 식~\eqref{eq:fe-phonon-square-fit}을 적용한다. $[100]$의
+두 transverse branch 및 $[110]$의 다른 polarization에서 얻은
+$C_{44}$와, $[110]$의 transverse 및 longitudinal branch에서 각각 역산한
+$C_{12}$를 함께 출력한다. 이 redundant estimate는 단순한 한 숫자의 비교보다
+q mesh와 장파장 보간의 수렴성을 진단하는 데 유용하다.
+
+\begin{table}[!ht]
+  \centering
+  \caption{$a=5.42$ bohr, 80 Ry cutoff와 $8\times8\times8$ electronic
+  $k$ mesh에서 stress--strain 및 acoustic slope로 계산한 bcc Fe의
+  elastic coefficient. Difference는 phonon 값의 stress--strain 값에 대한
+  상대 차이이다.}
+  \label{tab:fe-elastic-comparison}
+  \begin{tabular}{l r r r}
+    \hline
+    Coefficient & Stress--strain (GPa) & Phonon (GPa) & Difference \\
+    \hline
+    $C_{11}$ & 219.48 & 292.03 & $+33.05\%$ \\
+    $C_{12}$ from $[110]$ TA & 108.42 & 165.93 & $+53.05\%$ \\
+    $C_{12}$ from $[110]$ LA & 108.42 & 165.25 & $+52.42\%$ \\
+    $C_{44}$ from $[100]$ TA & 74.59 & 78.44 & $+5.17\%$ \\
+    $C_{44}$ from $[110]$ TA & 74.59 & 78.59 & $+5.37\%$ \\
+    $C'=(C_{11}-C_{12})/2$ & 55.53 & 63.05 & $+13.54\%$ \\
+    \hline
+  \end{tabular}
+\end{table}
+
+Stress--strain regression의 $R^2$는 $C_{11}$, $C_{12}$, $C_{44}$에 대해
+각각 0.99967, 0.99965, 0.99992로, 선택한 $\pm1\%$ 범위에서 stress가
+strain에 매우 선형적이다. Acoustic data에서 식~\eqref{eq:fe-phonon-square-fit}
+의 $R^2$도 모든 branch에서 0.999999 이상이다. 그러나 높은 regression
+quality는 계산 parameter에 대한 물리량의 수렴을 의미하지 않는다.
+
+$C_{44}$의 두 phonon estimate는 서로 $0.2\%$ 이내에서 일치하고
+stress--strain 값과도 약 $5\%$ 차이이므로 transverse response는 비교적
+일관적이다. 반면 $C_{11}$과 $C_{12}$의 차이는 각각 약 $33\%$와 $52$--$53\%$
+이다. ASR 적용으로 $\Gamma$의 병진 불변성 오차는 제거되었으므로, 남은 차이는
+(i) $4\times4\times4$ q mesh의 Fourier interpolation의 수렴 오차를 주로 반영한다. 따라서
+표~\ref{tab:fe-elastic-comparison}은
+최종적인 bcc Fe의 물성값이라기보다 두 계산 경로의 수렴성을 진단하는
+reference 결과로 해석해야 한다.
+
+\section{실습 2-4: NaCl의 phonon dispersion}
+
+이 실습에서는 rock-salt NaCl의 electronic parameter를 먼저 수렴시킨 뒤,
+density-functional perturbation theory (DFPT)와 finite-displacement
+(FD) 방법으로 phonon dispersion을 계산한다. Workflow와 file format은 앞의 bcc
+Fe 실습과 같지만, NaCl은 polar insulator이므로 Born effective charge,
+dielectric tensor와 non-analytical term correction (NAC)을 추가로 다룬다.
+계산 파일은
+\begin{center}
+  {\small\ttfamily exercises/chapter6/exercise4}
+\end{center}
+아래의 {\small\ttfamily convergence}, {\small\ttfamily FD},
+{\small\ttfamily PH} directory에 있다. 이 구성은 Phonopy 공식 Quantum
+ESPRESSO interface의 NaCl 및 q2r workflow를 따른다.\footnote{
+\url{https://phonopy.github.io/phonopy/qe.html}}
+
+\subsection{구조와 moderate 계산 조건}
+
+NaCl은 space group $Fm\bar{3}m$의 rock-salt structure이다. Conventional
+cubic lattice constant를 $a=5.6903014762$ \AA 로 두고 primitive vector를
+\begin{equation}
+  \mathbf{a}_1=\frac{a}{2}(0,1,1),\quad
+  \mathbf{a}_2=\frac{a}{2}(1,0,1),\quad
+  \mathbf{a}_3=\frac{a}{2}(1,1,0)
+  \label{eq:nacl-primitive-lattice}
+\end{equation}
+로 선택한다. Na와 Cl의 fractional coordinate는 각각 $(0,0,0)$과
+$(1/2,1/2,1/2)$이다.
+
+선택한 scalar-relativistic PBE PseudoDojo file을 각
+{\small\ttfamily pseudo} directory에 {\small\ttfamily Na.upf}와
+{\small\ttfamily Cl.upf}라는 이름으로 복사한다. PseudoDojo dataset마다
+hardness가 다를 수 있으므로 원래 파일명, valence configuration과 checksum을
+계산 기록에 남긴다. 제공된 phonon reference calculation은 WSL의 계산
+시간을 고려하여
+\begin{equation}
+  E_{\mathrm{cut}}=60~\mathrm{Ry},\quad
+  \mathbf{k}=4\times4\times4,\quad
+  \mathbf{q}=2\times2\times2
+  \label{eq:nacl-moderate-settings}
+\end{equation}
+를 사용한 moderate calculation이다. 아래의 total-energy convergence
+test는 더 엄격한 production setting으로 80 Ry와 $6^3$ mesh를 제시한다.
+따라서 reference phonon result는 workflow 확인과 FD--DFPT의 상대 비교를
+위한 것이며, 완전히 수렴한 NaCl spectrum으로 해석하지 않는다.
+
+\subsection{Cutoff와 k-grid 수렴}
+
+Cutoff convergence script는
+\begin{center}
+  {\small\ttfamily convergence/run\_cutoff\_conv.sh}
+\end{center}
+이며, electronic $k$ mesh를 $6^3$으로 고정하고
+$E_{\mathrm{cut}}=20,40,60,80,100,120$ Ry를 검사한다.
+
+\begin{lstlisting}[style=terminaloutput]
+(DFT) <username>@<username>:~/exercises/chapter6/exercise4/convergence$ bash run_cutoff_conv.sh
+\end{lstlisting}
+
+{\small\ttfamily cutoff\_convergence.dat}에는 wavefunction cutoff와 total
+energy가 기록된다. 마지막 cutoff의 energy를
+$E_{\mathrm{ref}}$로 두고
+\begin{equation}
+  \Delta E(E_{\mathrm{cut}})
+  =\frac{E(E_{\mathrm{cut}})-E_{\mathrm{ref}}}{N_{\mathrm{atom}}}
+  \label{eq:nacl-cutoff-error}
+\end{equation}
+를 비교한다. 선택한 cutoff 80 Ry에서 120 Ry reference와의 차이는 약
+0.52 meV/atom이며, 60 Ry에서는 약 189 meV/atom으로 아직 크다. 따라서
+total energy를 기준으로 하면 80 Ry를 선택하는 것이 타당하다. 다만 phonon은
+energy보다 force와 response에 더 민감하므로 정밀 계산에서는 대표 phonon
+frequency도 cutoff에 대해 별도로 수렴시켜야 한다.
+
+80 Ry에서 {\small\ttfamily run\_kgrid\_conv.sh}로
+$2^3$, $4^3$, $6^3$, $8^3$, $10^3$, $12^3$ mesh를 비교한다.
+\begin{lstlisting}[style=terminaloutput]
+(DFT) <username>@<username>:~/exercises/chapter6/exercise4/convergence$ bash run_kgrid_conv.sh
+(DFT) <username>@<username>:~/exercises/chapter6/exercise4/convergence$ python plot_convergence.py
+\end{lstlisting}
+
+Reference energy는 그림~\ref{fig:nacl-convergence}와 같다.
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.88\textwidth]{chapter6/exercise4/convergence_energy.pdf}
+  \caption{NaCl의 kinetic-energy cutoff와 electronic $k$-point mesh에
+  대한 total-energy convergence. Energy는 각 series의 가장 높은 cutoff
+  또는 가장 조밀한 mesh에 대한 atom당 차이이다.}
+  \label{fig:nacl-convergence}
+\end{figure}
+
+$4^3$ mesh의 오차는 $12^3$ reference에 대해 약 0.78 meV/atom인 반면,
+$6^3$에서는 약 0.01 meV/atom으로 감소한다. 그러므로 production
+calculation에는 80 Ry와 $6^3$ mesh를 사용한다. NaCl은 insulator이므로
+{\small\ttfamily occupations='fixed'}를 사용한다. Primitive-cell mesh가
+$N^3$이면 $2^3$
+finite-displacement supercell에서는 같은 sampling density를 위해 대략
+$(N/2)^3$ mesh를 사용한다.
+
+\subsection{DFPT, q2r.x와 NAC}
+
+{\small\ttfamily PH} directory에서 primitive-cell SCF calculation 후
+moderate $2^3$ q mesh의 response를 계산한다.
+\begin{lstlisting}[style=terminaloutput]
+(DFT) <username>@<username>:~/exercises/chapter6/exercise4/PH$ mpirun -np 2 ~/qe-<version>/bin/pw.x -in NaCl.scf.in > NaCl.scf.out
+(DFT) <username>@<username>:~/exercises/chapter6/exercise4/PH$ mpirun -np 2 ~/qe-<version>/bin/ph.x -in NaCl.ph.in > NaCl.ph.out
+\end{lstlisting}
+
+{\small\ttfamily NaCl.ph.in}은
+{\small\ttfamily ldisp=.true.}, {\small\ttfamily epsil=.true.}를 사용한다.
+따라서 $\Gamma$ response에서 high-frequency dielectric tensor
+$\boldsymbol{\epsilon}_\infty$와 Born effective-charge tensor
+$\mathbf{Z}^{*}_{\kappa}$도 얻는다. 이를 Phonopy BORN format으로 변환한다.
+\begin{lstlisting}[style=terminaloutput]
+(DFT) <username>@<username>:~/exercises/chapter6/exercise4/PH$ phonopy-qe-born NaCl.scf.in NaCl.ph.out > BORN
+\end{lstlisting}
+
+QE와 Phonopy는 NAC를 real-space IFC와 결합하는 방식이 다르다.
+{\small\ttfamily NaCl.dyn1}의 dielectric tensor와 Born charge를 그대로
+{\small\ttfamily q2r.x}에 전달한 뒤 Phonopy {\small\ttfamily BORN}을 다시
+사용하면 long-range contribution을 중복 계산한다. 따라서
+{\small\ttfamily epsil=.false.}인 별도의 $\Gamma$ calculation 결과로
+{\small\ttfamily NaCl.dyn1}을 교체한다.
+\begin{lstlisting}[style=terminaloutput]
+(DFT) <username>@<username>:~/exercises/chapter6/exercise4/PH$ cp NaCl.dyn1 NaCl.dyn1.bak
+(DFT) <username>@<username>:~/exercises/chapter6/exercise4/PH$ mpirun -np 2 ~/qe-<version>/bin/ph.x -in NaCl.ph.gamma.in > NaCl.ph.gamma.out
+(DFT) <username>@<username>:~/exercises/chapter6/exercise4/PH$ cp NaCl.dyn NaCl.dyn1
+\end{lstlisting}
+
+이후 {\small\ttfamily q2r.x}와 Fe 실습에서 사용한
+{\small\ttfamily PH\_Q2R} converter를 실행한다.
+\begin{lstlisting}[style=terminaloutput]
+(DFT) <username>@<username>:~/exercises/chapter6/exercise4/PH$ ~/qe-<version>/bin/q2r.x -in NaCl.q2r.in > NaCl.q2r.out
+(DFT) <username>@<username>:~/exercises/chapter6/exercise4/PH$ python3 make_fc_q2r.py NaCl.scf.in NaCl.fc
+\end{lstlisting}
+
+Phonopy version 4에서는 current directory에 {\small\ttfamily BORN}이
+있으면 NAC가 자동으로 활성화된다. {\small\ttfamily --nac} option은
+제거되었으므로 DFPT band는 다음과 같이 계산한다.
+\begin{lstlisting}[style=terminaloutput]
+(DFT) <username>@<username>:~/exercises/chapter6/exercise4/PH$ phonopy phonopy_params_q2r.yaml --config band.conf -p -s
+\end{lstlisting}
+
+\subsection{Finite-displacement 계산과 BORN file}
+
+Polar crystal의 finite-displacement calculation은 유한한 supercell 내부의
+force response만 측정한다. 따라서 얻어진 real-space IFC는 supercell
+boundary에서 절단되며, 무한히 긴 범위를 갖는 dipole--dipole interaction과
+$\mathbf{q}\rightarrow0$ dynamical matrix의 non-analytic term을 스스로
+재현할 수 없다. 특히 macroscopic electric field가 만드는
+direction-dependent LO--TO splitting은 finite-displacement force만으로
+결정되지 않는다. 이를 보완하기 위해 먼저 DFPT에서 계산한
+$\boldsymbol{\epsilon}_\infty$와 $\mathbf{Z}_\kappa^*$가 들어 있는
+{\small\ttfamily BORN} file을 FD directory로 복사한다.
+\begin{lstlisting}[style=terminaloutput]
+(DFT) <username>@<username>:~/exercises/chapter6/exercise4/PH$ cp BORN ../FD/
+\end{lstlisting}
+
+이제 {\small\ttfamily FD} directory에서 $2\times2\times2$ supercell과
+symmetry-inequivalent displacement를 생성한다.
+\begin{lstlisting}[style=terminaloutput]
+(DFT) <username>@<username>:~/exercises/chapter6/exercise4/FD$ phonopy-init --qe -d --dim="2 2 2" -c NaCl.scf.in
+\end{lstlisting}
+
+Primitive cell에 두 원자가 있으므로 supercell에는 16개 원자가 있다. Na와
+Cl은 symmetry-equivalent하지 않으므로 일반적으로
+{\small\ttfamily supercell-001.in}과
+{\small\ttfamily supercell-002.in}이 생성된다. 16-atom SCF setting이 든
+{\small\ttfamily header.in}을 결합하고 두 structure를 relax하지 않은 채
+force를 계산한다.
+\begin{lstlisting}[style=terminaloutput]
+(DFT) <username>@<username>:~/exercises/chapter6/exercise4/FD$ for i in 001 002; do cat header.in supercell-$i.in > NaCl-$i.in; done
+(DFT) <username>@<username>:~/exercises/chapter6/exercise4/FD$ mpirun -np 2 ~/qe-<version>/bin/pw.x -in NaCl-001.in > NaCl-001.out
+(DFT) <username>@<username>:~/exercises/chapter6/exercise4/FD$ mpirun -np 2 ~/qe-<version>/bin/pw.x -in NaCl-002.in > NaCl-002.out
+(DFT) <username>@<username>:~/exercises/chapter6/exercise4/FD$ phonopy-init -f NaCl-001.out NaCl-002.out
+\end{lstlisting}
+
+생성된 short-range {\small\ttfamily FORCE\_SETS}와 DFPT에서 가져온
+{\small\ttfamily BORN}을 결합하여 band를 계산한다.
+\begin{lstlisting}[style=terminaloutput]
+(DFT) <username>@<username>:~/exercises/chapter6/exercise4/FD$ phonopy phonopy_disp.yaml --config band.conf -p -s
+\end{lstlisting}
+
+Band path는
+\begin{equation}
+  \Gamma\rightarrow X\rightarrow W\rightarrow K\rightarrow\Gamma\rightarrow L
+  \label{eq:nacl-band-path}
+\end{equation}
+이며 reduced coordinate는 {\small\ttfamily band.conf}에 기록되어 있다.
+{\small\ttfamily BORN}이 없으면 short-range interpolation 자체는 가능하지만
+$\Gamma$의 direction-dependent LO--TO splitting은 나타나지 않는다.
+
+최종 결과는 Fe 실습과 같은 Phonopy YAML format이며 각 directory의
+{\small\ttfamily band.yaml}에 저장된다. 제공된 reference result는
+그림~\ref{fig:nacl-fd-dfpt}와 같다.
+\begin{figure}[htbp]
+  \centering
+  \begin{subfigure}[t]{0.48\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{chapter6/exercise4/dfpt_band.pdf}
+    \subcaption{DFPT}
+  \end{subfigure}
+  \hfill
+  \begin{subfigure}[t]{0.48\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{chapter6/exercise4/finite_difference_band.pdf}
+    \subcaption{Finite displacement}
+  \end{subfigure}
+  \caption{60 Ry cutoff, $4^3$ electronic $k$ mesh 및 동일한 NAC를 사용한
+  NaCl phonon dispersion.}
+  \label{fig:nacl-fd-dfpt}
+\end{figure}
+
+Reference {\small\ttfamily BORN} file로부터 cubic symmetry에 맞게
+\begin{equation}
+  \boldsymbol{\epsilon}_{\infty}=2.52568\,\mathbf{I},\qquad
+  \mathbf{Z}_{\mathrm{Na}}^*=+1.12198\,\mathbf{I},\qquad
+  \mathbf{Z}_{\mathrm{Cl}}^*=-1.12198\,\mathbf{I}
+  \label{eq:nacl-born-reference}
+\end{equation}
+를 얻는다. Born charge의 합은 0이므로 charge-neutrality sum rule을
+만족한다. $\mathbf{q}\rightarrow0$에서 longitudinal electric field와
+결합하는 LO mode만 높은 frequency로 이동하고, transverse optical mode는
+거의 변하지 않는다. 따라서 polar crystal의 두 결과를 비교할 때 한쪽에만
+{\small\ttfamily BORN}을 적용하면 $\Gamma$ 부근에서 큰 차이가 생긴다.
+
+Reference result의 정량 비교는 다음 두 file을 사용한다.
+\begin{center}
+  {\small\ttfamily FD/reference\_results/band.yaml,\qquad
+  PH/reference\_results/band.yaml}
+\end{center}
+다음 명령은 같은 q point에서 frequency 순으로 정렬한 여섯 branch의
+MAE, RMS와 maximum difference를 계산한다.
+\begin{lstlisting}[style=terminaloutput]
+(DFT) <username>@<username>:~/exercises/chapter6/exercise4$ python3 compare_bands.py FD/reference_results/band.yaml PH/reference_results/band.yaml
+\end{lstlisting}
+
+이 계산에는 255 q point와 여섯 branch, 즉 1530개 frequency가 포함되며
+\begin{equation}
+  \mathrm{MAE}=0.023730~\mathrm{THz},\qquad
+  \mathrm{RMS}=0.030442~\mathrm{THz},\qquad
+  \Delta_{\max}=0.052885~\mathrm{THz}
+  \label{eq:nacl-fd-dfpt-error}
+\end{equation}
+이다. 두 curve가 육안으로 거의 겹치면서도 차이가 정확히 0이 아닌 것은
+모순이 아니다. FD는 유한한 displacement에서 얻은 Hellmann--Feynman force를
+사용하는 반면 DFPT는 infinitesimal response를 계산한다. 또한 $2^3$
+supercell/q mesh의 Fourier truncation, SCF와 perturbation convergence,
+force noise, IFC symmetrization이 서로 다른 numerical error를 남긴다.
+현재 최대 차이 0.053 THz는 전체 optical bandwidth에 비해 작으므로 moderate
+WSL calculation의 일치도로는 양호하다.
+
+그러나 이 수치는 두 방법 자체의 formal error로 해석해서는 안 된다. 먼저
+(i) FD와 DFPT에서 같은 pseudopotential, lattice constant, cutoff와
+primitive-cell-equivalent $k$ density를 사용하고, (ii) 양쪽에 같은
+{\small\ttfamily BORN}을 적용하며, (iii) 같은 ASR와 IFC symmetry 조건을
+사용해야 한다. 실제로 NAC가 DFPT에만 적용되면 LO branch가 약 2.6 THz
+달라지는 것처럼 보일 수 있다. 위 조건을 맞춘 뒤 남은 차이는 cutoff,
+displacement amplitude와 $2^3\rightarrow3^3$ sampling을 순서대로 수렴시켜
+분해한다. $2^3$ sampling은 WSL에서 workflow를 검증하기 위한 moderate
+설정이며, ionic crystal의 long-range IFC가 절대적으로 수렴했다는 뜻은
+아니다.

@@ -1,0 +1,6 @@
+FD:   FD/band.yaml
+DFPT: PH/band.yaml
+Number of frequencies: 1530
+MAE: 0.023730 THz
+RMS: 0.030442 THz
+MAX: 0.052885 THz

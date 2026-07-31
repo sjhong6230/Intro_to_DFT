@@ -1,0 +1,39 @@
+&control
+  calculation = 'scf'
+  prefix = 'NaCl'
+  pseudo_dir = './pseudo'
+  outdir = './temp'
+  tstress = .true.
+  tprnfor = .true.
+/
+
+&system
+  ibrav = 0
+  nat = 2
+  ntyp = 2
+  ecutwfc = 60
+  occupations = 'fixed'
+/
+
+&electrons
+  electron_maxstep = 200
+  mixing_beta = 0.3
+  conv_thr = 1.0d-8
+/
+
+CELL_PARAMETERS angstrom
+  0.0000000000  2.8451507381  2.8451507381
+  2.8451507381  0.0000000000  2.8451507381
+  2.8451507381  2.8451507381  0.0000000000
+
+ATOMIC_SPECIES
+  Na  22.98976928  Na.upf
+  Cl  35.45000000  Cl.upf
+
+ATOMIC_POSITIONS crystal
+  Na  0.0000000000  0.0000000000  0.0000000000
+  Cl  0.5000000000  0.5000000000  0.5000000000
+
+K_POINTS automatic
+  4 4 4 0 0 0
+

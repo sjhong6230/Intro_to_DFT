@@ -1,0 +1,4114 @@
+calculator: qe
+length_unit: au
+nqpoint: 255    
+npath: 5      
+segment_nqpoint:
+- 51
+- 51
+- 51
+- 51
+- 51
+labels:
+- [ 'G', 'X' ]
+- [ 'X', 'W' ]
+- [ 'W', 'K' ]
+- [ 'K', 'G' ]
+- [ 'G', 'L' ]
+reciprocal_lattice:
+- [  -0.09299634,   0.09299634,   0.09299634 ] # a*
+- [   0.09299634,  -0.09299634,   0.09299634 ] # b*
+- [   0.09299634,   0.09299634,  -0.09299634 ] # c*
+natom: 2      
+lattice:
+- [     0.000000000000000,     5.376555713633788,     5.376555713633788 ] # a
+- [     5.376555713633788,     0.000000000000000,     5.376555713633788 ] # b
+- [     5.376555713633788,     5.376555713633788,     0.000000000000000 ] # c
+points:
+- symbol: Na # 1
+  coordinates: [  0.000000000000000,  0.000000000000000,  0.000000000000000 ]
+  mass: 22.989769
+- symbol: Cl # 2
+  coordinates: [  0.500000000000000,  0.500000000000000,  0.500000000000000 ]
+  mass: 35.453000
+
+phonon:
+- q-position: [    0.0000000,    0.0000000,    0.0000000 ]
+  distance:    0.0000000
+  band:
+  - # 1
+    frequency:   -0.0000002309
+  - # 2
+    frequency:   -0.0000001644
+  - # 3
+    frequency:   -0.0000001580
+  - # 4
+    frequency:    5.1040368944
+  - # 5
+    frequency:    5.1040368944
+  - # 6
+    frequency:    7.7694048542
+
+- q-position: [    0.0100000,    0.0100000,    0.0000000 ]
+  distance:    0.0018599
+  band:
+  - # 1
+    frequency:    0.1180110078
+  - # 2
+    frequency:    0.1180110078
+  - # 3
+    frequency:    0.1874521844
+  - # 4
+    frequency:    5.1050226573
+  - # 5
+    frequency:    5.1050226573
+  - # 6
+    frequency:    7.7675032645
+
+- q-position: [    0.0200000,    0.0200000,    0.0000000 ]
+  distance:    0.0037199
+  band:
+  - # 1
+    frequency:    0.2357321170
+  - # 2
+    frequency:    0.2357321170
+  - # 3
+    frequency:    0.3746269813
+  - # 4
+    frequency:    5.1079737546
+  - # 5
+    frequency:    5.1079737546
+  - # 6
+    frequency:    7.7618009007
+
+- q-position: [    0.0300000,    0.0300000,    0.0000000 ]
+  distance:    0.0055798
+  band:
+  - # 1
+    frequency:    0.3528766361
+  - # 2
+    frequency:    0.3528766361
+  - # 3
+    frequency:    0.5612479007
+  - # 4
+    frequency:    5.1128715609
+  - # 5
+    frequency:    5.1128715609
+  - # 6
+    frequency:    7.7523050205
+
+- q-position: [    0.0400000,    0.0400000,    0.0000000 ]
+  distance:    0.0074397
+  band:
+  - # 1
+    frequency:    0.4691642328
+  - # 2
+    frequency:    0.4691642328
+  - # 3
+    frequency:    0.7470402328
+  - # 4
+    frequency:    5.1196848739
+  - # 5
+    frequency:    5.1196848739
+  - # 6
+    frequency:    7.7390278597
+
+- q-position: [    0.0500000,    0.0500000,    0.0000000 ]
+  distance:    0.0092996
+  band:
+  - # 1
+    frequency:    0.5843239763
+  - # 2
+    frequency:    0.5843239763
+  - # 3
+    frequency:    0.9317319057
+  - # 4
+    frequency:    5.1283696975
+  - # 5
+    frequency:    5.1283696975
+  - # 6
+    frequency:    7.7219868435
+
+- q-position: [    0.0600000,    0.0600000,    0.0000000 ]
+  distance:    0.0111596
+  band:
+  - # 1
+    frequency:    0.6980972136
+  - # 2
+    frequency:    0.6980972136
+  - # 3
+    frequency:    1.1150543001
+  - # 4
+    frequency:    5.1388689853
+  - # 5
+    frequency:    5.1388689853
+  - # 6
+    frequency:    7.7012048865
+
+- q-position: [    0.0700000,    0.0700000,    0.0000000 ]
+  distance:    0.0130195
+  band:
+  - # 1
+    frequency:    0.8102402234
+  - # 2
+    frequency:    0.8102402234
+  - # 3
+    frequency:    1.2967430109
+  - # 4
+    frequency:    5.1511123871
+  - # 5
+    frequency:    5.1511123871
+  - # 6
+    frequency:    7.6767107839
+
+- q-position: [    0.0800000,    0.0800000,    0.0000000 ]
+  distance:    0.0148794
+  band:
+  - # 1
+    frequency:    0.9205265904
+  - # 2
+    frequency:    0.9205265904
+  - # 3
+    frequency:    1.4765385395
+  - # 4
+    frequency:    5.1650160513
+  - # 5
+    frequency:    5.1650160513
+  - # 6
+    frequency:    7.6485397006
+
+- q-position: [    0.0900000,    0.0900000,    0.0000000 ]
+  distance:    0.0167393
+  band:
+  - # 1
+    frequency:    1.0287492457
+  - # 2
+    frequency:    1.0287492457
+  - # 3
+    frequency:    1.6541869021
+  - # 4
+    frequency:    5.1804825399
+  - # 5
+    frequency:    5.1804825399
+  - # 6
+    frequency:    7.6167337634
+
+- q-position: [    0.1000000,    0.1000000,    0.0000000 ]
+  distance:    0.0185993
+  band:
+  - # 1
+    frequency:    1.1347221219
+  - # 2
+    frequency:    1.1347221219
+  - # 3
+    frequency:    1.8294401399
+  - # 4
+    frequency:    5.1974009141
+  - # 5
+    frequency:    5.1974009141
+  - # 6
+    frequency:    7.5813427645
+
+- q-position: [    0.1100000,    0.1100000,    0.0000000 ]
+  distance:    0.0204592
+  band:
+  - # 1
+    frequency:    1.2382813795
+  - # 2
+    frequency:    1.2382813795
+  - # 3
+    frequency:    2.0020567132
+  - # 4
+    frequency:    5.2156470463
+  - # 5
+    frequency:    5.2156470463
+  - # 6
+    frequency:    7.5424249869
+
+- q-position: [    0.1200000,    0.1200000,    0.0000000 ]
+  distance:    0.0223191
+  band:
+  - # 1
+    frequency:    1.3392861683
+  - # 2
+    frequency:    1.3392861683
+  - # 3
+    frequency:    2.1718017635
+  - # 4
+    frequency:    5.2350842082
+  - # 5
+    frequency:    5.2350842082
+  - # 6
+    frequency:    7.5000481624
+
+- q-position: [    0.1300000,    0.1300000,    0.0000000 ]
+  distance:    0.0241790
+  band:
+  - # 1
+    frequency:    1.4376189033
+  - # 2
+    frequency:    1.4376189033
+  - # 3
+    frequency:    2.3384472215
+  - # 4
+    frequency:    5.2555639705
+  - # 5
+    frequency:    5.2555639705
+  - # 6
+    frequency:    7.4542905786
+
+- q-position: [    0.1400000,    0.1400000,    0.0000000 ]
+  distance:    0.0260390
+  band:
+  - # 1
+    frequency:    1.5331850489
+  - # 2
+    frequency:    1.5331850489
+  - # 3
+    frequency:    2.5017717405
+  - # 4
+    frequency:    5.2769274377
+  - # 5
+    frequency:    5.2769274377
+  - # 6
+    frequency:    7.4052423518
+
+- q-position: [    0.1500000,    0.1500000,    0.0000000 ]
+  distance:    0.0278989
+  band:
+  - # 1
+    frequency:    1.6259124214
+  - # 2
+    frequency:    1.6259124214
+  - # 3
+    frequency:    2.6615604273
+  - # 4
+    frequency:    5.2990068221
+  - # 5
+    frequency:    5.2990068221
+  - # 6
+    frequency:    7.3530068891
+
+- q-position: [    0.1600000,    0.1600000,    0.0000000 ]
+  distance:    0.0297588
+  band:
+  - # 1
+    frequency:    1.7157500405
+  - # 2
+    frequency:    1.7157500405
+  - # 3
+    frequency:    2.8176043395
+  - # 4
+    frequency:    5.3216273434
+  - # 5
+    frequency:    5.3216273434
+  - # 6
+    frequency:    7.2977025682
+
+- q-position: [    0.1700000,    0.1700000,    0.0000000 ]
+  distance:    0.0316188
+  band:
+  - # 1
+    frequency:    1.8026665770
+  - # 2
+    frequency:    1.8026665770
+  - # 3
+    frequency:    2.9696997110
+  - # 4
+    frequency:    5.3446094183
+  - # 5
+    frequency:    5.3446094183
+  - # 6
+    frequency:    7.2394646691
+
+- q-position: [    0.1800000,    0.1800000,    0.0000000 ]
+  distance:    0.0334787
+  band:
+  - # 1
+    frequency:    1.8866484576
+  - # 2
+    frequency:    1.8866484576
+  - # 3
+    frequency:    3.1176468572
+  - # 4
+    frequency:    5.3677710923
+  - # 5
+    frequency:    5.3677710923
+  - # 6
+    frequency:    7.1784476042
+
+- q-position: [    0.1900000,    0.1900000,    0.0000000 ]
+  distance:    0.0353386
+  band:
+  - # 1
+    frequency:    1.9676977048
+  - # 2
+    frequency:    1.9676977048
+  - # 3
+    frequency:    3.2612487009
+  - # 4
+    frequency:    5.3909306454
+  - # 5
+    frequency:    5.3909306454
+  - # 6
+    frequency:    7.1148275007
+
+- q-position: [    0.2000000,    0.2000000,    0.0000000 ]
+  distance:    0.0371985
+  band:
+  - # 1
+    frequency:    2.0458295925
+  - # 2
+    frequency:    2.0458295925
+  - # 3
+    frequency:    3.4003088445
+  - # 4
+    frequency:    5.4139092966
+  - # 5
+    frequency:    5.4139092966
+  - # 6
+    frequency:    7.0488052079
+
+- q-position: [    0.2100000,    0.2100000,    0.0000000 ]
+  distance:    0.0390585
+  band:
+  - # 1
+    frequency:    2.1210702056
+  - # 2
+    frequency:    2.1210702056
+  - # 3
+    frequency:    3.5346290946
+  - # 4
+    frequency:    5.4365339266
+  - # 5
+    frequency:    5.4365339266
+  - # 6
+    frequency:    6.9806098187
+
+- q-position: [    0.2200000,    0.2200000,    0.0000000 ]
+  distance:    0.0409184
+  band:
+  - # 1
+    frequency:    2.1934539882
+  - # 2
+    frequency:    2.1934539882
+  - # 3
+    frequency:    3.6640063232
+  - # 4
+    frequency:    5.4586397335
+  - # 5
+    frequency:    5.4586397335
+  - # 6
+    frequency:    6.9105028127
+
+- q-position: [    0.2300000,    0.2300000,    0.0000000 ]
+  distance:    0.0427783
+  band:
+  - # 1
+    frequency:    2.2630213585
+  - # 2
+    frequency:    2.2630213585
+  - # 3
+    frequency:    3.7882285263
+  - # 4
+    frequency:    5.4800727451
+  - # 5
+    frequency:    5.4800727451
+  - # 6
+    frequency:    6.8387829566
+
+- q-position: [    0.2400000,    0.2400000,    0.0000000 ]
+  distance:    0.0446382
+  band:
+  - # 1
+    frequency:    2.3298164621
+  - # 2
+    frequency:    2.3298164621
+  - # 3
+    frequency:    3.9070699164
+  - # 4
+    frequency:    5.5006921127
+  - # 5
+    frequency:    5.5006921127
+  - # 6
+    frequency:    6.7657921126
+
+- q-position: [    0.2500000,    0.2500000,    0.0000000 ]
+  distance:    0.0464982
+  band:
+  - # 1
+    frequency:    2.3938851173
+  - # 2
+    frequency:    2.3938851173
+  - # 3
+    frequency:    4.0202848763
+  - # 4
+    frequency:    5.5203721282
+  - # 5
+    frequency:    5.5203721282
+  - # 6
+    frequency:    6.6919221151
+
+- q-position: [    0.2600000,    0.2600000,    0.0000000 ]
+  distance:    0.0483581
+  band:
+  - # 1
+    frequency:    2.4552729994
+  - # 2
+    frequency:    2.4552729994
+  - # 3
+    frequency:    4.1276006218
+  - # 4
+    frequency:    5.5390039127
+  - # 5
+    frequency:    5.5390039127
+  - # 6
+    frequency:    6.6176228536
+
+- q-position: [    0.2700000,    0.2700000,    0.0000000 ]
+  distance:    0.0502180
+  band:
+  - # 1
+    frequency:    2.5140240897
+  - # 2
+    frequency:    2.5140240897
+  - # 3
+    frequency:    4.2287085117
+  - # 4
+    frequency:    5.5564967407
+  - # 5
+    frequency:    5.5564967407
+  - # 6
+    frequency:    6.5434115982
+
+- q-position: [    0.2800000,    0.2800000,    0.0000000 ]
+  distance:    0.0520780
+  band:
+  - # 1
+    frequency:    2.5701794061
+  - # 2
+    frequency:    2.5701794061
+  - # 3
+    frequency:    4.3232541809
+  - # 4
+    frequency:    5.5727789777
+  - # 5
+    frequency:    5.5727789777
+  - # 6
+    frequency:    6.4698833684
+
+- q-position: [    0.2900000,    0.2900000,    0.0000000 ]
+  distance:    0.0539379
+  band:
+  - # 1
+    frequency:    2.6237760183
+  - # 2
+    frequency:    2.6237760183
+  - # 3
+    frequency:    4.4108271785
+  - # 4
+    frequency:    5.5877986174
+  - # 5
+    frequency:    5.5877986174
+  - # 6
+    frequency:    6.3977216264
+
+- q-position: [    0.3000000,    0.3000000,    0.0000000 ]
+  distance:    0.0557978
+  band:
+  - # 1
+    frequency:    2.6748463376
+  - # 2
+    frequency:    2.6748463376
+  - # 3
+    frequency:    4.4909517682
+  - # 4
+    frequency:    5.6015234210
+  - # 5
+    frequency:    5.6015234210
+  - # 6
+    frequency:    6.3277075966
+
+- q-position: [    0.3100000,    0.3100000,    0.0000000 ]
+  distance:    0.0576577
+  band:
+  - # 1
+    frequency:    2.7234176677
+  - # 2
+    frequency:    2.7234176677
+  - # 3
+    frequency:    4.5630822483
+  - # 4
+    frequency:    5.6139406645
+  - # 5
+    frequency:    5.6139406645
+  - # 6
+    frequency:    6.2607248031
+
+- q-position: [    0.3200000,    0.3200000,    0.0000000 ]
+  distance:    0.0595177
+  band:
+  - # 1
+    frequency:    2.7695119911
+  - # 2
+    frequency:    2.7695119911
+  - # 3
+    frequency:    4.6266087480
+  - # 4
+    frequency:    5.6250565141
+  - # 5
+    frequency:    5.6250565141
+  - # 6
+    frequency:    6.1977528056
+
+- q-position: [    0.3300000,    0.3300000,    0.0000000 ]
+  distance:    0.0613776
+  band:
+  - # 1
+    frequency:    2.8131459643
+  - # 2
+    frequency:    2.8131459643
+  - # 3
+    frequency:    4.6808826927
+  - # 4
+    frequency:    5.6348950506
+  - # 5
+    frequency:    5.6348950506
+  - # 6
+    frequency:    6.1398408714
+
+- q-position: [    0.3400000,    0.3400000,    0.0000000 ]
+  distance:    0.0632375
+  band:
+  - # 1
+    frequency:    2.8543310922
+  - # 2
+    frequency:    2.8543310922
+  - # 3
+    frequency:    4.7252734434
+  - # 4
+    frequency:    5.6434969737
+  - # 5
+    frequency:    5.6434969737
+  - # 6
+    frequency:    6.0880499953
+
+- q-position: [    0.3500000,    0.3500000,    0.0000000 ]
+  distance:    0.0650974
+  band:
+  - # 1
+    frequency:    2.8930740497
+  - # 2
+    frequency:    2.8930740497
+  - # 3
+    frequency:    4.7592653371
+  - # 4
+    frequency:    5.6509180180
+  - # 5
+    frequency:    5.6509180180
+  - # 6
+    frequency:    6.0433539496
+
+- q-position: [    0.3600000,    0.3600000,    0.0000000 ]
+  distance:    0.0669574
+  band:
+  - # 1
+    frequency:    2.9293771195
+  - # 2
+    frequency:    2.9293771195
+  - # 3
+    frequency:    4.7825922986
+  - # 4
+    frequency:    5.6572271178
+  - # 5
+    frequency:    5.6572271178
+  - # 6
+    frequency:    6.0065020977
+
+- q-position: [    0.3700000,    0.3700000,    0.0000000 ]
+  distance:    0.0688173
+  band:
+  - # 1
+    frequency:    2.9632387165
+  - # 2
+    frequency:    2.9632387165
+  - # 3
+    frequency:    4.7953837755
+  - # 4
+    frequency:    5.6625043605
+  - # 5
+    frequency:    5.6625043605
+  - # 6
+    frequency:    5.9778701202
+
+- q-position: [    0.3800000,    0.3800000,    0.0000000 ]
+  distance:    0.0706772
+  band:
+  - # 1
+    frequency:    2.9946539707
+  - # 2
+    frequency:    2.9946539707
+  - # 3
+    frequency:    4.7982715519
+  - # 4
+    frequency:    5.6668387695
+  - # 5
+    frequency:    5.6668387695
+  - # 6
+    frequency:    5.9573490032
+
+- q-position: [    0.3900000,    0.3900000,    0.0000000 ]
+  distance:    0.0725371
+  band:
+  - # 1
+    frequency:    3.0236153424
+  - # 2
+    frequency:    3.0236153424
+  - # 3
+    frequency:    4.7924050287
+  - # 4
+    frequency:    5.6703259620
+  - # 5
+    frequency:    5.6703259620
+  - # 6
+    frequency:    5.9443246215
+
+- q-position: [    0.4000000,    0.4000000,    0.0000000 ]
+  distance:    0.0743971
+  band:
+  - # 1
+    frequency:    3.0501132490
+  - # 2
+    frequency:    3.0501132490
+  - # 3
+    frequency:    4.7793568046
+  - # 4
+    frequency:    5.6730657240
+  - # 5
+    frequency:    5.6730657240
+  - # 6
+    frequency:    5.9377660270
+
+- q-position: [    0.4100000,    0.4100000,    0.0000000 ]
+  distance:    0.0762570
+  band:
+  - # 1
+    frequency:    3.0741366818
+  - # 2
+    frequency:    3.0741366818
+  - # 3
+    frequency:    4.7609514351
+  - # 4
+    frequency:    5.6751595525
+  - # 5
+    frequency:    5.6751595525
+  - # 6
+    frequency:    5.9363895511
+
+- q-position: [    0.4200000,    0.4200000,    0.0000000 ]
+  distance:    0.0781169
+  band:
+  - # 1
+    frequency:    3.0956737985
+  - # 2
+    frequency:    3.0956737985
+  - # 3
+    frequency:    4.7390788790
+  - # 4
+    frequency:    5.6767082083
+  - # 5
+    frequency:    5.6767082083
+  - # 6
+    frequency:    5.9388372488
+
+- q-position: [    0.4300000,    0.4300000,    0.0000000 ]
+  distance:    0.0799769
+  band:
+  - # 1
+    frequency:    3.1147124770
+  - # 2
+    frequency:    3.1147124770
+  - # 3
+    frequency:    4.7155436903
+  - # 4
+    frequency:    5.6778093283
+  - # 5
+    frequency:    5.6778093283
+  - # 6
+    frequency:    5.9438187362
+
+- q-position: [    0.4400000,    0.4400000,    0.0000000 ]
+  distance:    0.0818368
+  band:
+  - # 1
+    frequency:    3.1312408218
+  - # 2
+    frequency:    3.1312408218
+  - # 3
+    frequency:    4.6919698876
+  - # 4
+    frequency:    5.6785551417
+  - # 5
+    frequency:    5.6785551417
+  - # 6
+    frequency:    5.9501966762
+
+- q-position: [    0.4500000,    0.4500000,    0.0000000 ]
+  distance:    0.0836967
+  band:
+  - # 1
+    frequency:    3.1452476150
+  - # 2
+    frequency:    3.1452476150
+  - # 3
+    frequency:    4.6697555375
+  - # 4
+    frequency:    5.6790303356
+  - # 5
+    frequency:    5.6790303356
+  - # 6
+    frequency:    5.9570221526
+
+- q-position: [    0.4600000,    0.4600000,    0.0000000 ]
+  distance:    0.0855566
+  band:
+  - # 1
+    frequency:    3.1567227087
+  - # 2
+    frequency:    3.1567227087
+  - # 3
+    frequency:    4.6500604647
+  - # 4
+    frequency:    5.6793101099
+  - # 5
+    frequency:    5.6793101099
+  - # 6
+    frequency:    5.9635368758
+
+- q-position: [    0.4700000,    0.4700000,    0.0000000 ]
+  distance:    0.0874166
+  band:
+  - # 1
+    frequency:    3.1656573556
+  - # 2
+    frequency:    3.1656573556
+  - # 3
+    frequency:    4.6338112116
+  - # 4
+    frequency:    5.6794584617
+  - # 5
+    frequency:    5.6794584617
+  - # 6
+    frequency:    5.9691585271
+
+- q-position: [    0.4800000,    0.4800000,    0.0000000 ]
+  distance:    0.0892765
+  band:
+  - # 1
+    frequency:    3.1720444773
+  - # 2
+    frequency:    3.1720444773
+  - # 3
+    frequency:    4.6217123306
+  - # 4
+    frequency:    5.6795267317
+  - # 5
+    frequency:    5.6795267317
+  - # 6
+    frequency:    5.9734606288
+
+- q-position: [    0.4900000,    0.4900000,    0.0000000 ]
+  distance:    0.0911364
+  band:
+  - # 1
+    frequency:    3.1758788717
+  - # 2
+    frequency:    3.1758788717
+  - # 3
+    frequency:    4.6142579460
+  - # 4
+    frequency:    5.6795524424
+  - # 5
+    frequency:    5.6795524424
+  - # 6
+    frequency:    5.9761534826
+
+- q-position: [    0.5000000,    0.5000000,    0.0000000 ]
+  distance:    0.0929963
+  band:
+  - # 1
+    frequency:    3.1771573591
+  - # 2
+    frequency:    3.1771573591
+  - # 3
+    frequency:    4.6117408145
+  - # 4
+    frequency:    5.6795584509
+  - # 5
+    frequency:    5.6795584509
+  - # 6
+    frequency:    5.9770693855
+
+- q-position: [    0.5000000,    0.5000000,    0.0000000 ]
+  distance:    0.0929963
+  band:
+  - # 1
+    frequency:    3.1771573591
+  - # 2
+    frequency:    3.1771573591
+  - # 3
+    frequency:    4.6117408145
+  - # 4
+    frequency:    5.6795584509
+  - # 5
+    frequency:    5.6795584509
+  - # 6
+    frequency:    5.9770693855
+
+- q-position: [    0.5000000,    0.4950000,    0.0150000 ]
+  distance:    0.0957862
+  band:
+  - # 1
+    frequency:    3.1765002539
+  - # 2
+    frequency:    3.1801619327
+  - # 3
+    frequency:    4.6124187023
+  - # 4
+    frequency:    5.6790198360
+  - # 5
+    frequency:    5.6811184743
+  - # 6
+    frequency:    5.9765726256
+
+- q-position: [    0.5000000,    0.4900000,    0.0300000 ]
+  distance:    0.0985761
+  band:
+  - # 1
+    frequency:    3.1745497946
+  - # 2
+    frequency:    3.1890944251
+  - # 3
+    frequency:    4.6142258822
+  - # 4
+    frequency:    5.6773708373
+  - # 5
+    frequency:    5.6856753515
+  - # 6
+    frequency:    5.9753959295
+
+- q-position: [    0.5000000,    0.4850000,    0.0450000 ]
+  distance:    0.1013660
+  band:
+  - # 1
+    frequency:    3.1713682331
+  - # 2
+    frequency:    3.2037111053
+  - # 3
+    frequency:    4.6165198284
+  - # 4
+    frequency:    5.6745000431
+  - # 5
+    frequency:    5.6927863523
+  - # 6
+    frequency:    5.9745366976
+
+- q-position: [    0.5000000,    0.4800000,    0.0600000 ]
+  distance:    0.1041559
+  band:
+  - # 1
+    frequency:    3.1670582372
+  - # 2
+    frequency:    3.2236053064
+  - # 3
+    frequency:    4.6183500549
+  - # 4
+    frequency:    5.6701818462
+  - # 5
+    frequency:    5.7014975907
+  - # 6
+    frequency:    5.9758197834
+
+- q-position: [    0.5000000,    0.4750000,    0.0750000 ]
+  distance:    0.1069458
+  band:
+  - # 1
+    frequency:    3.1617612221
+  - # 2
+    frequency:    3.2482058230
+  - # 3
+    frequency:    4.6186280755
+  - # 4
+    frequency:    5.6640186882
+  - # 5
+    frequency:    5.7101747869
+  - # 6
+    frequency:    5.9819934710
+
+- q-position: [    0.5000000,    0.4700000,    0.0900000 ]
+  distance:    0.1097357
+  band:
+  - # 1
+    frequency:    3.1556549384
+  - # 2
+    frequency:    3.2767730114
+  - # 3
+    frequency:    4.6163368520
+  - # 4
+    frequency:    5.6553757441
+  - # 5
+    frequency:    5.7167091536
+  - # 6
+    frequency:    5.9964311325
+
+- q-position: [    0.5000000,    0.4650000,    0.1050000 ]
+  distance:    0.1125256
+  band:
+  - # 1
+    frequency:    3.1489502575
+  - # 2
+    frequency:    3.3083914992
+  - # 3
+    frequency:    4.6107433478
+  - # 4
+    frequency:    5.6433589737
+  - # 5
+    frequency:    5.7194107964
+  - # 6
+    frequency:    6.0221091235
+
+- q-position: [    0.5000000,    0.4600000,    0.1200000 ]
+  distance:    0.1153155
+  band:
+  - # 1
+    frequency:    3.1418870972
+  - # 2
+    frequency:    3.3419591274
+  - # 3
+    frequency:    4.6015727429
+  - # 4
+    frequency:    5.6269411457
+  - # 5
+    frequency:    5.7180138201
+  - # 6
+    frequency:    6.0603702966
+
+- q-position: [    0.5000000,    0.4550000,    0.1350000 ]
+  distance:    0.1181054
+  band:
+  - # 1
+    frequency:    3.1347294544
+  - # 2
+    frequency:    3.3761737812
+  - # 3
+    frequency:    4.5891137372
+  - # 4
+    frequency:    5.6053019669
+  - # 5
+    frequency:    5.7135856082
+  - # 6
+    frequency:    6.1106401520
+
+- q-position: [    0.5000000,    0.4500000,    0.1500000 ]
+  distance:    0.1208952
+  band:
+  - # 1
+    frequency:    3.1277595554
+  - # 2
+    frequency:    3.4095240835
+  - # 3
+    frequency:    4.5742453739
+  - # 4
+    frequency:    5.5782018681
+  - # 5
+    frequency:    5.7074713249
+  - # 6
+    frequency:    6.1711458689
+
+- q-position: [    0.5000000,    0.4450000,    0.1650000 ]
+  distance:    0.1236851
+  band:
+  - # 1
+    frequency:    3.1212712009
+  - # 2
+    frequency:    3.4402976077
+  - # 3
+    frequency:    4.5583910868
+  - # 4
+    frequency:    5.5460628959
+  - # 5
+    frequency:    5.7005227905
+  - # 6
+    frequency:    6.2396940989
+
+- q-position: [    0.5000000,    0.4400000,    0.1800000 ]
+  distance:    0.1264750
+  band:
+  - # 1
+    frequency:    3.1155624833
+  - # 2
+    frequency:    3.4666309893
+  - # 3
+    frequency:    4.5434039179
+  - # 4
+    frequency:    5.5097411694
+  - # 5
+    frequency:    5.6930349924
+  - # 6
+    frequency:    6.3140698166
+
+- q-position: [    0.5000000,    0.4350000,    0.1950000 ]
+  distance:    0.1292649
+  band:
+  - # 1
+    frequency:    3.1109281701
+  - # 2
+    frequency:    3.4866346502
+  - # 3
+    frequency:    4.5313735306
+  - # 4
+    frequency:    5.4702599364
+  - # 5
+    frequency:    5.6849803573
+  - # 6
+    frequency:    6.3921724147
+
+- q-position: [    0.5000000,    0.4300000,    0.2100000 ]
+  distance:    0.1320548
+  band:
+  - # 1
+    frequency:    3.1076521907
+  - # 2
+    frequency:    3.4986159322
+  - # 3
+    frequency:    4.5243434560
+  - # 4
+    frequency:    5.4286609476
+  - # 5
+    frequency:    5.6762073257
+  - # 6
+    frequency:    6.4720514089
+
+- q-position: [    0.5000000,    0.4250000,    0.2250000 ]
+  distance:    0.1348447
+  band:
+  - # 1
+    frequency:    3.1060007868
+  - # 2
+    frequency:    3.5013796314
+  - # 3
+    frequency:    4.5239619234
+  - # 4
+    frequency:    5.3859582466
+  - # 5
+    frequency:    5.6665428741
+  - # 6
+    frequency:    6.5519145822
+
+- q-position: [    0.5000000,    0.4200000,    0.2400000 ]
+  distance:    0.1376346
+  band:
+  - # 1
+    frequency:    3.1062169835
+  - # 2
+    frequency:    3.4945111169
+  - # 3
+    frequency:    4.5311576512
+  - # 4
+    frequency:    5.3431387496
+  - # 5
+    frequency:    5.6558353144
+  - # 6
+    frequency:    6.6301302677
+
+- q-position: [    0.5000000,    0.4150000,    0.2550000 ]
+  distance:    0.1404245
+  band:
+  - # 1
+    frequency:    3.1085170213
+  - # 2
+    frequency:    3.4785058627
+  - # 3
+    frequency:    4.5459712444
+  - # 4
+    frequency:    5.3011759992
+  - # 5
+    frequency:    5.6439707353
+  - # 6
+    frequency:    6.7052286852
+
+- q-position: [    0.5000000,    0.4100000,    0.2700000 ]
+  distance:    0.1432144
+  band:
+  - # 1
+    frequency:    3.1130892068
+  - # 2
+    frequency:    3.4546686649
+  - # 3
+    frequency:    4.5676134980
+  - # 4
+    frequency:    5.2610447109
+  - # 5
+    frequency:    5.6308796724
+  - # 6
+    frequency:    6.7759031587
+
+- q-position: [    0.5000000,    0.4050000,    0.2850000 ]
+  distance:    0.1460043
+  band:
+  - # 1
+    frequency:    3.1200951704
+  - # 2
+    frequency:    3.4248342458
+  - # 3
+    frequency:    4.5946946456
+  - # 4
+    frequency:    5.2237342832
+  - # 5
+    frequency:    5.6165406567
+  - # 6
+    frequency:    6.8410112149
+
+- q-position: [    0.5000000,    0.4000000,    0.3000000 ]
+  distance:    0.1487941
+  band:
+  - # 1
+    frequency:    3.1296726287
+  - # 2
+    frequency:    3.3910408336
+  - # 3
+    frequency:    4.6254906637
+  - # 4
+    frequency:    5.1902635986
+  - # 5
+    frequency:    5.6009829708
+  - # 6
+    frequency:    6.8995753645
+
+- q-position: [    0.5000000,    0.3950000,    0.3150000 ]
+  distance:    0.1515840
+  band:
+  - # 1
+    frequency:    3.1419370827
+  - # 2
+    frequency:    3.3552664253
+  - # 3
+    frequency:    4.6581387720
+  - # 4
+    frequency:    5.1616996843
+  - # 5
+    frequency:    5.5842892725
+  - # 6
+    frequency:    6.9507832442
+
+- q-position: [    0.5000000,    0.3900000,    0.3300000 ]
+  distance:    0.1543739
+  band:
+  - # 1
+    frequency:    3.1569757948
+  - # 2
+    frequency:    3.3192712168
+  - # 3
+    frequency:    4.6907321158
+  - # 4
+    frequency:    5.1391769660
+  - # 5
+    frequency:    5.5665980954
+  - # 6
+    frequency:    6.9939867290
+
+- q-position: [    0.5000000,    0.3850000,    0.3450000 ]
+  distance:    0.1571638
+  band:
+  - # 1
+    frequency:    3.1748097633
+  - # 2
+    frequency:    3.2845570087
+  - # 3
+    frequency:    4.7213539936
+  - # 4
+    frequency:    5.1238949291
+  - # 5
+    frequency:    5.5481059477
+  - # 6
+    frequency:    7.0286996209
+
+- q-position: [    0.5000000,    0.3800000,    0.3600000 ]
+  distance:    0.1599537
+  band:
+  - # 1
+    frequency:    3.1951428074
+  - # 2
+    frequency:    3.2525959221
+  - # 3
+    frequency:    4.7481437685
+  - # 4
+    frequency:    5.1170358712
+  - # 5
+    frequency:    5.5290685311
+  - # 6
+    frequency:    7.0545935855
+
+- q-position: [    0.5000000,    0.3750000,    0.3750000 ]
+  distance:    0.1627436
+  band:
+  - # 1
+    frequency:    3.2116560404
+  - # 2
+    frequency:    3.2305460618
+  - # 3
+    frequency:    4.7695013815
+  - # 4
+    frequency:    5.1195249997
+  - # 5
+    frequency:    5.5098004264
+  - # 6
+    frequency:    7.0714921449
+
+- q-position: [    0.5000000,    0.3700000,    0.3900000 ]
+  distance:    0.1655335
+  band:
+  - # 1
+    frequency:    3.1935497086
+  - # 2
+    frequency:    3.2497367685
+  - # 3
+    frequency:    4.7844245906
+  - # 4
+    frequency:    5.1316581493
+  - # 5
+    frequency:    5.4906724871
+  - # 6
+    frequency:    7.0793626959
+
+- q-position: [    0.5000000,    0.3650000,    0.4050000 ]
+  distance:    0.1683234
+  band:
+  - # 1
+    frequency:    3.1721683055
+  - # 2
+    frequency:    3.2790788404
+  - # 3
+    frequency:    4.7927268920
+  - # 4
+    frequency:    5.1528598696
+  - # 5
+    frequency:    5.4721063460
+  - # 6
+    frequency:    7.0783067094
+
+- q-position: [    0.5000000,    0.3600000,    0.4200000 ]
+  distance:    0.1711133
+  band:
+  - # 1
+    frequency:    3.1544308403
+  - # 2
+    frequency:    3.3116730760
+  - # 3
+    frequency:    4.7948633555
+  - # 4
+    frequency:    5.1818482680
+  - # 5
+    frequency:    5.4545664029
+  - # 6
+    frequency:    7.0685484227
+
+- q-position: [    0.5000000,    0.3550000,    0.4350000 ]
+  distance:    0.1739032
+  band:
+  - # 1
+    frequency:    3.1408728000
+  - # 2
+    frequency:    3.3468080281
+  - # 3
+    frequency:    4.7914908186
+  - # 4
+    frequency:    5.2170763003
+  - # 5
+    frequency:    5.4385529202
+  - # 6
+    frequency:    7.0504224693
+
+- q-position: [    0.5000000,    0.3500000,    0.4500000 ]
+  distance:    0.1766930
+  band:
+  - # 1
+    frequency:    3.1316859797
+  - # 2
+    frequency:    3.3839595182
+  - # 3
+    frequency:    4.7831273462
+  - # 4
+    frequency:    5.2570665333
+  - # 5
+    frequency:    5.4246113367
+  - # 6
+    frequency:    7.0243609614
+
+- q-position: [    0.5000000,    0.3450000,    0.4650000 ]
+  distance:    0.1794829
+  band:
+  - # 1
+    frequency:    3.1269919077
+  - # 2
+    frequency:    3.4225557019
+  - # 3
+    frequency:    4.7700578457
+  - # 4
+    frequency:    5.3004178261
+  - # 5
+    frequency:    5.4134281503
+  - # 6
+    frequency:    6.9908805632
+
+- q-position: [    0.5000000,    0.3400000,    0.4800000 ]
+  distance:    0.1822728
+  band:
+  - # 1
+    frequency:    3.1268876017
+  - # 2
+    frequency:    3.4619688226
+  - # 3
+    frequency:    4.7523955341
+  - # 4
+    frequency:    5.3450493718
+  - # 5
+    frequency:    5.4065338398
+  - # 6
+    frequency:    6.9505700557
+
+- q-position: [    0.5000000,    0.3350000,    0.4950000 ]
+  distance:    0.1850627
+  band:
+  - # 1
+    frequency:    3.1314523317
+  - # 2
+    frequency:    3.5015447663
+  - # 3
+    frequency:    4.7301797007
+  - # 4
+    frequency:    5.3803280323
+  - # 5
+    frequency:    5.4140830602
+  - # 6
+    frequency:    6.9040788159
+
+- q-position: [    0.5000000,    0.3300000,    0.5100000 ]
+  distance:    0.1878526
+  band:
+  - # 1
+    frequency:    3.1407420894
+  - # 2
+    frequency:    3.5406430130
+  - # 3
+    frequency:    4.7034499354
+  - # 4
+    frequency:    5.3876889415
+  - # 5
+    frequency:    5.4541602868
+  - # 6
+    frequency:    6.8521065228
+
+- q-position: [    0.5000000,    0.3250000,    0.5250000 ]
+  distance:    0.1906425
+  band:
+  - # 1
+    frequency:    3.1547804608
+  - # 2
+    frequency:    3.5786768223
+  - # 3
+    frequency:    4.6722849478
+  - # 4
+    frequency:    5.3900731556
+  - # 5
+    frequency:    5.5032992949
+  - # 6
+    frequency:    6.7953942730
+
+- q-position: [    0.5000000,    0.3200000,    0.5400000 ]
+  distance:    0.1934324
+  band:
+  - # 1
+    frequency:    3.1735501634
+  - # 2
+    frequency:    3.6151471637
+  - # 3
+    frequency:    4.6368148297
+  - # 4
+    frequency:    5.3946978515
+  - # 5
+    frequency:    5.5536941778
+  - # 6
+    frequency:    6.7347171689
+
+- q-position: [    0.5000000,    0.3150000,    0.5550000 ]
+  distance:    0.1962223
+  band:
+  - # 1
+    frequency:    3.1969873502
+  - # 2
+    frequency:    3.6496656593
+  - # 3
+    frequency:    4.5972195556
+  - # 4
+    frequency:    5.4024204009
+  - # 5
+    frequency:    5.6038309302
+  - # 6
+    frequency:    6.6708783388
+
+- q-position: [    0.5000000,    0.3100000,    0.5700000 ]
+  distance:    0.1990122
+  band:
+  - # 1
+    frequency:    3.2249793559
+  - # 2
+    frequency:    3.6819635060
+  - # 3
+    frequency:    4.5537232793
+  - # 4
+    frequency:    5.4133414564
+  - # 5
+    frequency:    5.6528881449
+  - # 6
+    frequency:    6.6047042955
+
+- q-position: [    0.5000000,    0.3050000,    0.5850000 ]
+  distance:    0.2018021
+  band:
+  - # 1
+    frequency:    3.2573656043
+  - # 2
+    frequency:    3.7118854061
+  - # 3
+    frequency:    4.5065892492
+  - # 4
+    frequency:    5.4273367443
+  - # 5
+    frequency:    5.7002145383
+  - # 6
+    frequency:    6.5370415819
+
+- q-position: [    0.5000000,    0.3000000,    0.6000000 ]
+  distance:    0.2045919
+  band:
+  - # 1
+    frequency:    3.2939407792
+  - # 2
+    frequency:    3.7393698912
+  - # 3
+    frequency:    4.4561166405
+  - # 4
+    frequency:    5.4441595133
+  - # 5
+    frequency:    5.7452403477
+  - # 6
+    frequency:    6.4687548520
+
+- q-position: [    0.5000000,    0.2950000,    0.6150000 ]
+  distance:    0.2073818
+  band:
+  - # 1
+    frequency:    3.3344589823
+  - # 2
+    frequency:    3.7644196996
+  - # 3
+    frequency:    4.4026389863
+  - # 4
+    frequency:    5.4634780076
+  - # 5
+    frequency:    5.7874564287
+  - # 6
+    frequency:    6.4007270171
+
+- q-position: [    0.5000000,    0.2900000,    0.6300000 ]
+  distance:    0.2101717
+  band:
+  - # 1
+    frequency:    3.3786372629
+  - # 2
+    frequency:    3.7870675703
+  - # 3
+    frequency:    4.3465238133
+  - # 4
+    frequency:    5.4848963752
+  - # 5
+    frequency:    5.8264084983
+  - # 6
+    frequency:    6.3338630795
+
+- q-position: [    0.5000000,    0.2850000,    0.6450000 ]
+  distance:    0.2129616
+  band:
+  - # 1
+    frequency:    3.4261563401
+  - # 2
+    frequency:    3.8073435879
+  - # 3
+    frequency:    4.2881740207
+  - # 4
+    frequency:    5.5079631592
+  - # 5
+    frequency:    5.8616951861
+  - # 6
+    frequency:    6.2691011301
+
+- q-position: [    0.5000000,    0.2800000,    0.6600000 ]
+  distance:    0.2157515
+  band:
+  - # 1
+    frequency:    3.4766548742
+  - # 2
+    frequency:    3.8252500233
+  - # 3
+    frequency:    4.2280334600
+  - # 4
+    frequency:    5.5321595219
+  - # 5
+    frequency:    5.8929669356
+  - # 6
+    frequency:    6.2074372737
+
+- q-position: [    0.5000000,    0.2750000,    0.6750000 ]
+  distance:    0.2185414
+  band:
+  - # 1
+    frequency:    3.5297094045
+  - # 2
+    frequency:    3.8407489184
+  - # 3
+    frequency:    4.1666033440
+  - # 4
+    frequency:    5.5568525318
+  - # 5
+    frequency:    5.9199250523
+  - # 6
+    frequency:    6.1499765026
+
+- q-position: [    0.5000000,    0.2700000,    0.6900000 ]
+  distance:    0.2213313
+  band:
+  - # 1
+    frequency:    3.5847785611
+  - # 2
+    frequency:    3.8537679451
+  - # 3
+    frequency:    4.1044877373
+  - # 4
+    frequency:    5.5811932049
+  - # 5
+    frequency:    5.9423210472
+  - # 6
+    frequency:    6.0980278314
+
+- q-position: [    0.5000000,    0.2650000,    0.7050000 ]
+  distance:    0.2241212
+  band:
+  - # 1
+    frequency:    3.6410405991
+  - # 2
+    frequency:    3.8642375993
+  - # 3
+    frequency:    4.0425262588
+  - # 4
+    frequency:    5.6039416544
+  - # 5
+    frequency:    5.9599575257
+  - # 6
+    frequency:    6.0532602806
+
+- q-position: [    0.5000000,    0.2600000,    0.7200000 ]
+  distance:    0.2269111
+  band:
+  - # 1
+    frequency:    3.6968304389
+  - # 2
+    frequency:    3.8722262584
+  - # 3
+    frequency:    3.9822391716
+  - # 4
+    frequency:    5.6232484605
+  - # 5
+    frequency:    5.9726974239
+  - # 6
+    frequency:    6.0178862122
+
+- q-position: [    0.5000000,    0.2550000,    0.7350000 ]
+  distance:    0.2297010
+  band:
+  - # 1
+    frequency:    3.7471192133
+  - # 2
+    frequency:    3.8786817633
+  - # 3
+    frequency:    3.9276289314
+  - # 4
+    frequency:    5.6366008913
+  - # 5
+    frequency:    5.9805434439
+  - # 6
+    frequency:    5.9946059987
+
+- q-position: [    0.5000000,    0.2500000,    0.7500000 ]
+  distance:    0.2324908
+  band:
+  - # 1
+    frequency:    3.7723368269
+  - # 2
+    frequency:    3.8909055704
+  - # 3
+    frequency:    3.8909059546
+  - # 4
+    frequency:    5.6414374136
+  - # 5
+    frequency:    5.9848020060
+  - # 6
+    frequency:    5.9848020514
+
+- q-position: [    0.5000000,    0.2500000,    0.7500000 ]
+  distance:    0.2324908
+  band:
+  - # 1
+    frequency:    3.7723368269
+  - # 2
+    frequency:    3.8909055704
+  - # 3
+    frequency:    3.8909059546
+  - # 4
+    frequency:    5.6414374136
+  - # 5
+    frequency:    5.9848020060
+  - # 6
+    frequency:    5.9848020514
+
+- q-position: [    0.4975000,    0.2525000,    0.7500000 ]
+  distance:    0.2331484
+  band:
+  - # 1
+    frequency:    3.7711761845
+  - # 2
+    frequency:    3.8809069119
+  - # 3
+    frequency:    3.9019230517
+  - # 4
+    frequency:    5.6412940551
+  - # 5
+    frequency:    5.9826375088
+  - # 6
+    frequency:    5.9870775799
+
+- q-position: [    0.4950000,    0.2550000,    0.7500000 ]
+  distance:    0.2338060
+  band:
+  - # 1
+    frequency:    3.7673669814
+  - # 2
+    frequency:    3.8734368133
+  - # 3
+    frequency:    3.9127833248
+  - # 4
+    frequency:    5.6408589120
+  - # 5
+    frequency:    5.9807556362
+  - # 6
+    frequency:    5.9892977387
+
+- q-position: [    0.4925000,    0.2575000,    0.7500000 ]
+  distance:    0.2344636
+  band:
+  - # 1
+    frequency:    3.7606534689
+  - # 2
+    frequency:    3.8687657972
+  - # 3
+    frequency:    3.9234835676
+  - # 4
+    frequency:    5.6401260736
+  - # 5
+    frequency:    5.9791620916
+  - # 6
+    frequency:    5.9914630156
+
+- q-position: [    0.4900000,    0.2600000,    0.7500000 ]
+  distance:    0.2351212
+  band:
+  - # 1
+    frequency:    3.7512011999
+  - # 2
+    frequency:    3.8667433065
+  - # 3
+    frequency:    3.9340205664
+  - # 4
+    frequency:    5.6390920469
+  - # 5
+    frequency:    5.9778602864
+  - # 6
+    frequency:    5.9935739003
+
+- q-position: [    0.4875000,    0.2625000,    0.7500000 ]
+  distance:    0.2357788
+  band:
+  - # 1
+    frequency:    3.7395000499
+  - # 2
+    frequency:    3.8668946582
+  - # 3
+    frequency:    3.9443911037
+  - # 4
+    frequency:    5.6377559163
+  - # 5
+    frequency:    5.9768511997
+  - # 6
+    frequency:    5.9956308838
+
+- q-position: [    0.4850000,    0.2650000,    0.7500000 ]
+  distance:    0.2364363
+  band:
+  - # 1
+    frequency:    3.7261246708
+  - # 2
+    frequency:    3.8686605678
+  - # 3
+    frequency:    3.9545919608
+  - # 4
+    frequency:    5.6361194328
+  - # 5
+    frequency:    5.9761333088
+  - # 6
+    frequency:    5.9976344570
+
+- q-position: [    0.4825000,    0.2675000,    0.7500000 ]
+  distance:    0.2370939
+  band:
+  - # 1
+    frequency:    3.7115695939
+  - # 2
+    frequency:    3.8715620231
+  - # 3
+    frequency:    3.9646199216
+  - # 4
+    frequency:    5.6341870261
+  - # 5
+    frequency:    5.9757025927
+  - # 6
+    frequency:    5.9995851098
+
+- q-position: [    0.4800000,    0.2700000,    0.7500000 ]
+  distance:    0.2377515
+  band:
+  - # 1
+    frequency:    3.6962049853
+  - # 2
+    frequency:    3.8752445071
+  - # 3
+    frequency:    3.9744717753
+  - # 4
+    frequency:    5.6319657421
+  - # 5
+    frequency:    5.9755526084
+  - # 6
+    frequency:    6.0014833302
+
+- q-position: [    0.4775000,    0.2725000,    0.7500000 ]
+  distance:    0.2384091
+  band:
+  - # 1
+    frequency:    3.6802935458
+  - # 2
+    frequency:    3.8794610774
+  - # 3
+    frequency:    3.9841443205
+  - # 4
+    frequency:    5.6294651115
+  - # 5
+    frequency:    5.9756746345
+  - # 6
+    frequency:    6.0033296031
+
+- q-position: [    0.4750000,    0.2750000,    0.7500000 ]
+  distance:    0.2390667
+  band:
+  - # 1
+    frequency:    3.6640204511
+  - # 2
+    frequency:    3.8840424047
+  - # 3
+    frequency:    3.9936343679
+  - # 4
+    frequency:    5.6266969589
+  - # 5
+    frequency:    5.9760578709
+  - # 6
+    frequency:    6.0051244095
+
+- q-position: [    0.4725000,    0.2775000,    0.7500000 ]
+  distance:    0.2397243
+  band:
+  - # 1
+    frequency:    3.6475185699
+  - # 2
+    frequency:    3.8888715345
+  - # 3
+    frequency:    4.0029387440
+  - # 4
+    frequency:    5.6236751660
+  - # 5
+    frequency:    5.9766896839
+  - # 6
+    frequency:    6.0068682257
+
+- q-position: [    0.4700000,    0.2800000,    0.7500000 ]
+  distance:    0.2403818
+  band:
+  - # 1
+    frequency:    3.6308861601
+  - # 2
+    frequency:    3.8938661712
+  - # 3
+    frequency:    4.0120542944
+  - # 4
+    frequency:    5.6204154026
+  - # 5
+    frequency:    5.9775558791
+  - # 6
+    frequency:    6.0085615226
+
+- q-position: [    0.4675000,    0.2825000,    0.7500000 ]
+  distance:    0.2410394
+  band:
+  - # 1
+    frequency:    3.6141985272
+  - # 2
+    frequency:    3.8989669993
+  - # 3
+    frequency:    4.0209778877
+  - # 4
+    frequency:    5.6169348413
+  - # 5
+    frequency:    5.9786409909
+  - # 6
+    frequency:    6.0102047645
+
+- q-position: [    0.4650000,    0.2850000,    0.7500000 ]
+  distance:    0.2416970
+  band:
+  - # 1
+    frequency:    3.5975155682
+  - # 2
+    frequency:    3.9041301200
+  - # 3
+    frequency:    4.0297064184
+  - # 4
+    frequency:    5.6132518675
+  - # 5
+    frequency:    5.9799285726
+  - # 6
+    frequency:    6.0117984089
+
+- q-position: [    0.4625000,    0.2875000,    0.7500000 ]
+  distance:    0.2423546
+  band:
+  - # 1
+    frequency:    3.5808866614
+  - # 2
+    frequency:    3.9093221414
+  - # 3
+    frequency:    4.0382368106
+  - # 4
+    frequency:    5.6093857981
+  - # 5
+    frequency:    5.9814014775
+  - # 6
+    frequency:    6.0133429057
+
+- q-position: [    0.4600000,    0.2900000,    0.7500000 ]
+  distance:    0.2430122
+  band:
+  - # 1
+    frequency:    3.5643538695
+  - # 2
+    frequency:    3.9145169548
+  - # 3
+    frequency:    4.0465660220
+  - # 4
+    frequency:    5.6053566168
+  - # 5
+    frequency:    5.9830421201
+  - # 6
+    frequency:    6.0148386961
+
+- q-position: [    0.4575000,    0.2925000,    0.7500000 ]
+  distance:    0.2436698
+  band:
+  - # 1
+    frequency:    3.5479540679
+  - # 2
+    frequency:    3.9196935872
+  - # 3
+    frequency:    4.0546910464
+  - # 4
+    frequency:    5.6011847333
+  - # 5
+    frequency:    5.9848327128
+  - # 6
+    frequency:    6.0162862128
+
+- q-position: [    0.4550000,    0.2950000,    0.7500000 ]
+  distance:    0.2443274
+  band:
+  - # 1
+    frequency:    3.5317203788
+  - # 2
+    frequency:    3.9248347452
+  - # 3
+    frequency:    4.0626089184
+  - # 4
+    frequency:    5.5968907690
+  - # 5
+    frequency:    5.9867554734
+  - # 6
+    frequency:    6.0176858788
+
+- q-position: [    0.4525000,    0.2975000,    0.7500000 ]
+  distance:    0.2449849
+  band:
+  - # 1
+    frequency:    3.5156831526
+  - # 2
+    frequency:    3.9299258137
+  - # 3
+    frequency:    4.0703167158
+  - # 4
+    frequency:    5.5924953722
+  - # 5
+    frequency:    5.9887928021
+  - # 6
+    frequency:    6.0190381074
+
+- q-position: [    0.4500000,    0.3000000,    0.7500000 ]
+  distance:    0.2456425
+  band:
+  - # 1
+    frequency:    3.4998706457
+  - # 2
+    frequency:    3.9349541555
+  - # 3
+    frequency:    4.0778115638
+  - # 4
+    frequency:    5.5880190618
+  - # 5
+    frequency:    5.9909274277
+  - # 6
+    frequency:    6.0203433012
+
+- q-position: [    0.4475000,    0.3025000,    0.7500000 ]
+  distance:    0.2463001
+  band:
+  - # 1
+    frequency:    3.4843094943
+  - # 2
+    frequency:    3.9399086159
+  - # 3
+    frequency:    4.0850906383
+  - # 4
+    frequency:    5.5834820979
+  - # 5
+    frequency:    5.9931425265
+  - # 6
+    frequency:    6.0216018523
+
+- q-position: [    0.4450000,    0.3050000,    0.7500000 ]
+  distance:    0.2469577
+  band:
+  - # 1
+    frequency:    3.4690250476
+  - # 2
+    frequency:    3.9447791670
+  - # 3
+    frequency:    4.0921511690
+  - # 4
+    frequency:    5.5789043775
+  - # 5
+    frequency:    5.9954218130
+  - # 6
+    frequency:    6.0228141415
+
+- q-position: [    0.4425000,    0.3075000,    0.7500000 ]
+  distance:    0.2476153
+  band:
+  - # 1
+    frequency:    3.4540416010
+  - # 2
+    frequency:    3.9495566511
+  - # 3
+    frequency:    4.0989904433
+  - # 4
+    frequency:    5.5743053518
+  - # 5
+    frequency:    5.9977496092
+  - # 6
+    frequency:    6.0239805381
+
+- q-position: [    0.4400000,    0.3100000,    0.7500000 ]
+  distance:    0.2482729
+  band:
+  - # 1
+    frequency:    3.4393825599
+  - # 2
+    frequency:    3.9542325927
+  - # 3
+    frequency:    4.1056058093
+  - # 4
+    frequency:    5.5697039626
+  - # 5
+    frequency:    6.0001108926
+  - # 6
+    frequency:    6.0251013996
+
+- q-position: [    0.4375000,    0.3125000,    0.7500000 ]
+  distance:    0.2489304
+  band:
+  - # 1
+    frequency:    3.4250705527
+  - # 2
+    frequency:    3.9587990618
+  - # 3
+    frequency:    4.1119946792
+  - # 4
+    frequency:    5.5651185936
+  - # 5
+    frequency:    6.0024913285
+  - # 6
+    frequency:    6.0261770713
+
+- q-position: [    0.4350000,    0.3150000,    0.7500000 ]
+  distance:    0.2495880
+  band:
+  - # 1
+    frequency:    3.4111275057
+  - # 2
+    frequency:    3.9632485735
+  - # 3
+    frequency:    4.1181545325
+  - # 4
+    frequency:    5.5605670348
+  - # 5
+    frequency:    6.0048772870
+  - # 6
+    frequency:    6.0272078865
+
+- q-position: [    0.4325000,    0.3175000,    0.7500000 ]
+  distance:    0.2502456
+  band:
+  - # 1
+    frequency:    3.3975746917
+  - # 2
+    frequency:    3.9675740144
+  - # 3
+    frequency:    4.1240829192
+  - # 4
+    frequency:    5.5560664574
+  - # 5
+    frequency:    6.0072558506
+  - # 6
+    frequency:    6.0281941656
+
+- q-position: [    0.4300000,    0.3200000,    0.7500000 ]
+  distance:    0.2509032
+  band:
+  - # 1
+    frequency:    3.3844327568
+  - # 2
+    frequency:    3.9717685898
+  - # 3
+    frequency:    4.1297774632
+  - # 4
+    frequency:    5.5516333952
+  - # 5
+    frequency:    6.0096148119
+  - # 6
+    frequency:    6.0291362165
+
+- q-position: [    0.4275000,    0.3225000,    0.7500000 ]
+  distance:    0.2515608
+  band:
+  - # 1
+    frequency:    3.3717217320
+  - # 2
+    frequency:    3.9758257863
+  - # 3
+    frequency:    4.1352358647
+  - # 4
+    frequency:    5.5472837328
+  - # 5
+    frequency:    6.0119426649
+  - # 6
+    frequency:    6.0300343344
+
+- q-position: [    0.4250000,    0.3250000,    0.7500000 ]
+  distance:    0.2522184
+  band:
+  - # 1
+    frequency:    3.3594610324
+  - # 2
+    frequency:    3.9797393455
+  - # 3
+    frequency:    4.1404559039
+  - # 4
+    frequency:    5.5430326973
+  - # 5
+    frequency:    6.0142285920
+  - # 6
+    frequency:    6.0308888014
+
+- q-position: [    0.4225000,    0.3275000,    0.7500000 ]
+  distance:    0.2528759
+  band:
+  - # 1
+    frequency:    3.3476694478
+  - # 2
+    frequency:    3.9835032475
+  - # 3
+    frequency:    4.1454354435
+  - # 4
+    frequency:    5.5388948530
+  - # 5
+    frequency:    6.0164624471
+  - # 6
+    frequency:    6.0316998864
+
+- q-position: [    0.4200000,    0.3300000,    0.7500000 ]
+  distance:    0.2535335
+  band:
+  - # 1
+    frequency:    3.3363651253
+  - # 2
+    frequency:    3.9871117014
+  - # 3
+    frequency:    4.1501724313
+  - # 4
+    frequency:    5.5348840975
+  - # 5
+    frequency:    6.0186347365
+  - # 6
+    frequency:    6.0324678455
+
+- q-position: [    0.4175000,    0.3325000,    0.7500000 ]
+  distance:    0.2541911
+  band:
+  - # 1
+    frequency:    3.3255655474
+  - # 2
+    frequency:    3.9905591409
+  - # 3
+    frequency:    4.1546649034
+  - # 4
+    frequency:    5.5310136588
+  - # 5
+    frequency:    6.0207365988
+  - # 6
+    frequency:    6.0331929212
+
+- q-position: [    0.4150000,    0.3350000,    0.7500000 ]
+  distance:    0.2548487
+  band:
+  - # 1
+    frequency:    3.3152875053
+  - # 2
+    frequency:    3.9938402242
+  - # 3
+    frequency:    4.1589109864
+  - # 4
+    frequency:    5.5272960927
+  - # 5
+    frequency:    6.0227597837
+  - # 6
+    frequency:    6.0338753432
+
+- q-position: [    0.4125000,    0.3375000,    0.7500000 ]
+  distance:    0.2555063
+  band:
+  - # 1
+    frequency:    3.3055470694
+  - # 2
+    frequency:    3.9969498384
+  - # 3
+    frequency:    4.1629089000
+  - # 4
+    frequency:    5.5237432799
+  - # 5
+    frequency:    6.0246966315
+  - # 6
+    frequency:    6.0345153276
+
+- q-position: [    0.4100000,    0.3400000,    0.7500000 ]
+  distance:    0.2561639
+  band:
+  - # 1
+    frequency:    3.2963595581
+  - # 2
+    frequency:    3.9998831045
+  - # 3
+    frequency:    4.1666569594
+  - # 4
+    frequency:    5.5203664228
+  - # 5
+    frequency:    6.0265400527
+  - # 6
+    frequency:    6.0351130775
+
+- q-position: [    0.4075000,    0.3425000,    0.7500000 ]
+  distance:    0.2568214
+  band:
+  - # 1
+    frequency:    3.2877395044
+  - # 2
+    frequency:    4.0026353864
+  - # 3
+    frequency:    4.1701535775
+  - # 4
+    frequency:    5.5171760415
+  - # 5
+    frequency:    6.0282835081
+  - # 6
+    frequency:    6.0356687824
+
+- q-position: [    0.4050000,    0.3450000,    0.7500000 ]
+  distance:    0.2574790
+  band:
+  - # 1
+    frequency:    3.2797006227
+  - # 2
+    frequency:    4.0052023001
+  - # 3
+    frequency:    4.1733972672
+  - # 4
+    frequency:    5.5141819691
+  - # 5
+    frequency:    6.0299209905
+  - # 6
+    frequency:    6.0361826189
+
+- q-position: [    0.4025000,    0.3475000,    0.7500000 ]
+  distance:    0.2581366
+  band:
+  - # 1
+    frequency:    3.2722557748
+  - # 2
+    frequency:    4.0075797246
+  - # 3
+    frequency:    4.1763866430
+  - # 4
+    frequency:    5.5113933468
+  - # 5
+    frequency:    6.0314470068
+  - # 6
+    frequency:    6.0366547502
+
+- q-position: [    0.4000000,    0.3500000,    0.7500000 ]
+  distance:    0.2587942
+  band:
+  - # 1
+    frequency:    3.2654169368
+  - # 2
+    frequency:    4.0097638126
+  - # 3
+    frequency:    4.1791204236
+  - # 4
+    frequency:    5.5088186179
+  - # 5
+    frequency:    6.0328565624
+  - # 6
+    frequency:    6.0370853261
+
+- q-position: [    0.3975000,    0.3525000,    0.7500000 ]
+  distance:    0.2594518
+  band:
+  - # 1
+    frequency:    3.2591951668
+  - # 2
+    frequency:    4.0117510028
+  - # 3
+    frequency:    4.1815974327
+  - # 4
+    frequency:    5.5064655218
+  - # 5
+    frequency:    6.0341451456
+  - # 6
+    frequency:    6.0374744835
+
+- q-position: [    0.3950000,    0.3550000,    0.7500000 ]
+  distance:    0.2601094
+  band:
+  - # 1
+    frequency:    3.2536005736
+  - # 2
+    frequency:    4.0135380309
+  - # 3
+    frequency:    4.1838166014
+  - # 4
+    frequency:    5.5043410869
+  - # 5
+    frequency:    6.0353087147
+  - # 6
+    frequency:    6.0378223460
+
+- q-position: [    0.3925000,    0.3575000,    0.7500000 ]
+  distance:    0.2607669
+  band:
+  - # 1
+    frequency:    3.2486422876
+  - # 2
+    frequency:    4.0151219412
+  - # 3
+    frequency:    4.1857769691
+  - # 4
+    frequency:    5.5024516247
+  - # 5
+    frequency:    6.0363436852
+  - # 6
+    frequency:    6.0381290241
+
+- q-position: [    0.3900000,    0.3600000,    0.7500000 ]
+  distance:    0.2614245
+  band:
+  - # 1
+    frequency:    3.2443284339
+  - # 2
+    frequency:    4.0165000972
+  - # 3
+    frequency:    4.1874776854
+  - # 4
+    frequency:    5.5008027227
+  - # 5
+    frequency:    6.0372469196
+  - # 6
+    frequency:    6.0383946152
+
+- q-position: [    0.3875000,    0.3625000,    0.7500000 ]
+  distance:    0.2620821
+  band:
+  - # 1
+    frequency:    3.2406661067
+  - # 2
+    frequency:    4.0176701920
+  - # 3
+    frequency:    4.1889180107
+  - # 4
+    frequency:    5.4993992380
+  - # 5
+    frequency:    6.0380157173
+  - # 6
+    frequency:    6.0386192036
+
+- q-position: [    0.3850000,    0.3650000,    0.7500000 ]
+  distance:    0.2627397
+  band:
+  - # 1
+    frequency:    3.2376613479
+  - # 2
+    frequency:    4.0186302567
+  - # 3
+    frequency:    4.1900973174
+  - # 4
+    frequency:    5.4982452920
+  - # 5
+    frequency:    6.0386478069
+  - # 6
+    frequency:    6.0388028606
+
+- q-position: [    0.3825000,    0.3675000,    0.7500000 ]
+  distance:    0.2633973
+  band:
+  - # 1
+    frequency:    3.2353191280
+  - # 2
+    frequency:    4.0193786694
+  - # 3
+    frequency:    4.1910150910
+  - # 4
+    frequency:    5.4973442643
+  - # 5
+    frequency:    6.0389456446
+  - # 6
+    frequency:    6.0391413394
+
+- q-position: [    0.3800000,    0.3700000,    0.7500000 ]
+  distance:    0.2640549
+  band:
+  - # 1
+    frequency:    3.2336433294
+  - # 2
+    frequency:    4.0199141610
+  - # 3
+    frequency:    4.1916709305
+  - # 4
+    frequency:    5.4966987886
+  - # 5
+    frequency:    6.0390476007
+  - # 6
+    frequency:    6.0394948821
+
+- q-position: [    0.3775000,    0.3725000,    0.7500000 ]
+  distance:    0.2647124
+  band:
+  - # 1
+    frequency:    3.2326367347
+  - # 2
+    frequency:    4.0202358211
+  - # 3
+    frequency:    4.1920645490
+  - # 4
+    frequency:    5.4963107488
+  - # 5
+    frequency:    6.0391087615
+  - # 6
+    frequency:    6.0397074150
+
+- q-position: [    0.3750000,    0.3750000,    0.7500000 ]
+  distance:    0.2653700
+  band:
+  - # 1
+    frequency:    3.2323010171
+  - # 2
+    frequency:    4.0203431022
+  - # 3
+    frequency:    4.1921957743
+  - # 4
+    frequency:    5.4961812765
+  - # 5
+    frequency:    6.0391291463
+  - # 6
+    frequency:    6.0397783271
+
+- q-position: [    0.3750000,    0.3750000,    0.7500000 ]
+  distance:    0.2653700
+  band:
+  - # 1
+    frequency:    3.2323010171
+  - # 2
+    frequency:    4.0203431022
+  - # 3
+    frequency:    4.1921957743
+  - # 4
+    frequency:    5.4961812765
+  - # 5
+    frequency:    6.0391291463
+  - # 6
+    frequency:    6.0397783271
+
+- q-position: [    0.3675000,    0.3675000,    0.7350000 ]
+  distance:    0.2673428
+  band:
+  - # 1
+    frequency:    3.2389863795
+  - # 2
+    frequency:    4.0893817338
+  - # 3
+    frequency:    4.1449263443
+  - # 4
+    frequency:    5.4729465731
+  - # 5
+    frequency:    6.0420454192
+  - # 6
+    frequency:    6.0766302185
+
+- q-position: [    0.3600000,    0.3600000,    0.7200000 ]
+  distance:    0.2693155
+  band:
+  - # 1
+    frequency:    3.2458819344
+  - # 2
+    frequency:    4.0958536398
+  - # 3
+    frequency:    4.1558507272
+  - # 4
+    frequency:    5.4483323952
+  - # 5
+    frequency:    6.0441126109
+  - # 6
+    frequency:    6.1144665918
+
+- q-position: [    0.3525000,    0.3525000,    0.7050000 ]
+  distance:    0.2712883
+  band:
+  - # 1
+    frequency:    3.2529033316
+  - # 2
+    frequency:    4.0450926353
+  - # 3
+    frequency:    4.2190418877
+  - # 4
+    frequency:    5.4223764250
+  - # 5
+    frequency:    6.0451988019
+  - # 6
+    frequency:    6.1532700421
+
+- q-position: [    0.3450000,    0.3450000,    0.6900000 ]
+  distance:    0.2732610
+  band:
+  - # 1
+    frequency:    3.2599458113
+  - # 2
+    frequency:    3.9927539518
+  - # 3
+    frequency:    4.2782692157
+  - # 4
+    frequency:    5.3951316080
+  - # 5
+    frequency:    6.0451756091
+  - # 6
+    frequency:    6.1930466216
+
+- q-position: [    0.3375000,    0.3375000,    0.6750000 ]
+  distance:    0.2752338
+  band:
+  - # 1
+    frequency:    3.2668813974
+  - # 2
+    frequency:    3.9389427511
+  - # 3
+    frequency:    4.3328742701
+  - # 4
+    frequency:    5.3666688254
+  - # 5
+    frequency:    6.0439196746
+  - # 6
+    frequency:    6.2338206833
+
+- q-position: [    0.3300000,    0.3300000,    0.6600000 ]
+  distance:    0.2772065
+  band:
+  - # 1
+    frequency:    3.2735559353
+  - # 2
+    frequency:    3.8837576706
+  - # 3
+    frequency:    4.3822330200
+  - # 4
+    frequency:    5.3370797917
+  - # 5
+    frequency:    6.0413141548
+  - # 6
+    frequency:    6.2756277757
+
+- q-position: [    0.3225000,    0.3225000,    0.6450000 ]
+  distance:    0.2791793
+  band:
+  - # 1
+    frequency:    3.2797860250
+  - # 2
+    frequency:    3.8272898015
+  - # 3
+    frequency:    4.4257639013
+  - # 4
+    frequency:    5.3064801330
+  - # 5
+    frequency:    6.0372501978
+  - # 6
+    frequency:    6.3185059878
+
+- q-position: [    0.3150000,    0.3150000,    0.6300000 ]
+  distance:    0.2811520
+  band:
+  - # 1
+    frequency:    3.2853559360
+  - # 2
+    frequency:    3.7696217118
+  - # 3
+    frequency:    4.4629364764
+  - # 4
+    frequency:    5.2750125655
+  - # 5
+    frequency:    6.0316283954
+  - # 6
+    frequency:    6.3624864333
+
+- q-position: [    0.3075000,    0.3075000,    0.6150000 ]
+  distance:    0.2831248
+  band:
+  - # 1
+    frequency:    3.2900146493
+  - # 2
+    frequency:    3.7108265195
+  - # 3
+    frequency:    4.4932798301
+  - # 4
+    frequency:    5.2428500345
+  - # 5
+    frequency:    6.0243601968
+  - # 6
+    frequency:    6.4075838131
+
+- q-position: [    0.3000000,    0.3000000,    0.6000000 ]
+  distance:    0.2850975
+  band:
+  - # 1
+    frequency:    3.2934732456
+  - # 2
+    frequency:    3.6509670195
+  - # 3
+    frequency:    4.5163897021
+  - # 4
+    frequency:    5.2101985958
+  - # 5
+    frequency:    6.0153692685
+  - # 6
+    frequency:    6.4537881095
+
+- q-position: [    0.2925000,    0.2925000,    0.5850000 ]
+  distance:    0.2870703
+  band:
+  - # 1
+    frequency:    3.2954029623
+  - # 2
+    frequency:    3.5900948708
+  - # 3
+    frequency:    4.5319334135
+  - # 4
+    frequency:    5.1772997164
+  - # 5
+    frequency:    6.0045927876
+  - # 6
+    frequency:    6.5010583985
+
+- q-position: [    0.2850000,    0.2850000,    0.5700000 ]
+  distance:    0.2890430
+  band:
+  - # 1
+    frequency:    3.2954343603
+  - # 2
+    frequency:    3.5282498522
+  - # 3
+    frequency:    4.5396519093
+  - # 4
+    frequency:    5.1444315536
+  - # 5
+    frequency:    5.9919826501
+  - # 6
+    frequency:    6.5493194905
+
+- q-position: [    0.2775000,    0.2775000,    0.5550000 ]
+  distance:    0.2910158
+  band:
+  - # 1
+    frequency:    3.2931581697
+  - # 2
+    frequency:    3.4654591990
+  - # 3
+    frequency:    4.5393586522
+  - # 4
+    frequency:    5.1119086366
+  - # 5
+    frequency:    5.9775065795
+  - # 6
+    frequency:    6.5984616906
+
+- q-position: [    0.2700000,    0.2700000,    0.5400000 ]
+  distance:    0.2929885
+  band:
+  - # 1
+    frequency:    3.2881284881
+  - # 2
+    frequency:    3.4017370329
+  - # 3
+    frequency:    4.5309355672
+  - # 4
+    frequency:    5.0800792723
+  - # 5
+    frequency:    5.9611491164
+  - # 6
+    frequency:    6.6483434962
+
+- q-position: [    0.2625000,    0.2625000,    0.5250000 ]
+  distance:    0.2949613
+  band:
+  - # 1
+    frequency:    3.2798690411
+  - # 2
+    frequency:    3.3370839046
+  - # 3
+    frequency:    4.5143266331
+  - # 4
+    frequency:    5.0493199568
+  - # 5
+    frequency:    5.9429124683
+  - # 6
+    frequency:    6.6987966522
+
+- q-position: [    0.2550000,    0.2550000,    0.5100000 ]
+  distance:    0.2969340
+  band:
+  - # 1
+    frequency:    3.2678831114
+  - # 2
+    frequency:    3.2714864678
+  - # 3
+    frequency:    4.4895299542
+  - # 4
+    frequency:    5.0200261773
+  - # 5
+    frequency:    5.9228172011
+  - # 6
+    frequency:    6.7496327376
+
+- q-position: [    0.2475000,    0.2475000,    0.4950000 ]
+  distance:    0.2989068
+  band:
+  - # 1
+    frequency:    3.2049173094
+  - # 2
+    frequency:    3.2516674374
+  - # 3
+    frequency:    4.4565892042
+  - # 4
+    frequency:    4.9925992940
+  - # 5
+    frequency:    5.9009027466
+  - # 6
+    frequency:    6.8006504009
+
+- q-position: [    0.2400000,    0.2400000,    0.4800000 ]
+  distance:    0.3008795
+  band:
+  - # 1
+    frequency:    3.1373349622
+  - # 2
+    frequency:    3.2307298228
+  - # 3
+    frequency:    4.4155852278
+  - # 4
+    frequency:    4.9674297475
+  - # 5
+    frequency:    5.8772277035
+  - # 6
+    frequency:    6.8516424637
+
+- q-position: [    0.2325000,    0.2325000,    0.4650000 ]
+  distance:    0.3028523
+  band:
+  - # 1
+    frequency:    3.0686841268
+  - # 2
+    frequency:    3.2046094345
+  - # 3
+    frequency:    4.3666283842
+  - # 4
+    frequency:    4.9448776048
+  - # 5
+    frequency:    5.8518699073
+  - # 6
+    frequency:    6.9024023077
+
+- q-position: [    0.2250000,    0.2250000,    0.4500000 ]
+  distance:    0.3048250
+  band:
+  - # 1
+    frequency:    2.9988961351
+  - # 2
+    frequency:    3.1728979325
+  - # 3
+    frequency:    4.3098519870
+  - # 4
+    frequency:    4.9252522887
+  - # 5
+    frequency:    5.8249262435
+  - # 6
+    frequency:    6.9527291957
+
+- q-position: [    0.2175000,    0.2175000,    0.4350000 ]
+  distance:    0.3067978
+  band:
+  - # 1
+    frequency:    2.9278896799
+  - # 2
+    frequency:    3.1352589445
+  - # 3
+    frequency:    4.2454069817
+  - # 4
+    frequency:    4.9087939662
+  - # 5
+    frequency:    5.7965121817
+  - # 6
+    frequency:    7.0024323839
+
+- q-position: [    0.2100000,    0.2100000,    0.4200000 ]
+  distance:    0.3087705
+  band:
+  - # 1
+    frequency:    2.8555718400
+  - # 2
+    frequency:    3.0914432498
+  - # 3
+    frequency:    4.1734578424
+  - # 4
+    frequency:    4.8956592214
+  - # 5
+    frequency:    5.7667610093
+  - # 6
+    frequency:    7.0513340422
+
+- q-position: [    0.2025000,    0.2025000,    0.4050000 ]
+  distance:    0.3107433
+  band:
+  - # 1
+    frequency:    2.7818394196
+  - # 2
+    frequency:    3.0412975483
+  - # 3
+    frequency:    4.0941795642
+  - # 4
+    frequency:    4.8859131279
+  - # 5
+    frequency:    5.7358227496
+  - # 6
+    frequency:    7.0992711059
+
+- q-position: [    0.1950000,    0.1950000,    0.3900000 ]
+  distance:    0.3127160
+  band:
+  - # 1
+    frequency:    2.7065806168
+  - # 2
+    frequency:    2.9847657849
+  - # 3
+    frequency:    4.0077555795
+  - # 4
+    frequency:    4.8795287418
+  - # 5
+    frequency:    5.7038627553
+  - # 6
+    frequency:    7.1460962294
+
+- q-position: [    0.1875000,    0.1875000,    0.3750000 ]
+  distance:    0.3146888
+  band:
+  - # 1
+    frequency:    2.6296770243
+  - # 2
+    frequency:    2.9218833596
+  - # 3
+    frequency:    3.9143764048
+  - # 4
+    frequency:    4.8763936764
+  - # 5
+    frequency:    5.6710599786
+  - # 6
+    frequency:    7.1916780312
+
+- q-position: [    0.1800000,    0.1800000,    0.3600000 ]
+  distance:    0.3166615
+  band:
+  - # 1
+    frequency:    2.5510059525
+  - # 2
+    frequency:    2.8527657469
+  - # 3
+    frequency:    3.8142388419
+  - # 4
+    frequency:    4.8763222314
+  - # 5
+    frequency:    5.6376049305
+  - # 6
+    frequency:    7.2359008069
+
+- q-position: [    0.1725000,    0.1725000,    0.3450000 ]
+  distance:    0.3186343
+  band:
+  - # 1
+    frequency:    2.4704430499
+  - # 2
+    frequency:    2.7775937329
+  - # 3
+    frequency:    3.7075455755
+  - # 4
+    frequency:    4.8790708599
+  - # 5
+    frequency:    5.6036973572
+  - # 6
+    frequency:    7.2786638642
+
+- q-position: [    0.1650000,    0.1650000,    0.3300000 ]
+  distance:    0.3206070
+  band:
+  - # 1
+    frequency:    2.3878651795
+  - # 2
+    frequency:    2.6965975562
+  - # 3
+    frequency:    3.5945050378
+  - # 4
+    frequency:    4.8843546857
+  - # 5
+    frequency:    5.5695436745
+  - # 6
+    frequency:    7.3198806074
+
+- q-position: [    0.1575000,    0.1575000,    0.3150000 ]
+  distance:    0.3225798
+  band:
+  - # 1
+    frequency:    2.3031534909
+  - # 2
+    frequency:    2.6100418365
+  - # 3
+    frequency:    3.4753314418
+  - # 4
+    frequency:    4.8918631825
+  - # 5
+    frequency:    5.5353542198
+  - # 6
+    frequency:    7.3594774701
+
+- q-position: [    0.1500000,    0.1500000,    0.3000000 ]
+  distance:    0.3245525
+  band:
+  - # 1
+    frequency:    2.2161966129
+  - # 2
+    frequency:    2.5182125245
+  - # 3
+    frequency:    3.3502449040
+  - # 4
+    frequency:    4.9012737811
+  - # 5
+    frequency:    5.5013403950
+  - # 6
+    frequency:    7.3973927699
+
+- q-position: [    0.1425000,    0.1425000,    0.2850000 ]
+  distance:    0.3265253
+  band:
+  - # 1
+    frequency:    2.1268938762
+  - # 2
+    frequency:    2.4214064575
+  - # 3
+    frequency:    3.2194716044
+  - # 4
+    frequency:    4.9122628180
+  - # 5
+    frequency:    5.4677117846
+  - # 6
+    frequency:    7.4335755403
+
+- q-position: [    0.1350000,    0.1350000,    0.2700000 ]
+  distance:    0.3284980
+  band:
+  - # 1
+    frequency:    2.0351584662
+  - # 2
+    frequency:    2.3199235836
+  - # 3
+    frequency:    3.0832439421
+  - # 4
+    frequency:    4.9245137631
+  - # 5
+    frequency:    5.4346733445
+  - # 6
+    frequency:    7.4679843763
+
+- q-position: [    0.1275000,    0.1275000,    0.2550000 ]
+  distance:    0.3304708
+  band:
+  - # 1
+    frequency:    1.9409204019
+  - # 2
+    frequency:    2.2140615922
+  - # 3
+    frequency:    2.9418006635
+  - # 4
+    frequency:    4.9377229900
+  - # 5
+    frequency:    5.4024227562
+  - # 6
+    frequency:    7.5005863187
+
+- q-position: [    0.1200000,    0.1200000,    0.2400000 ]
+  distance:    0.3324435
+  band:
+  - # 1
+    frequency:    1.8441292385
+  - # 2
+    frequency:    2.1041125246
+  - # 3
+    frequency:    2.7953869439
+  - # 4
+    frequency:    4.9516035157
+  - # 5
+    frequency:    5.3711480410
+  - # 6
+    frequency:    7.5313557943
+
+- q-position: [    0.1125000,    0.1125000,    0.2250000 ]
+  distance:    0.3344163
+  band:
+  - # 1
+    frequency:    1.7447564008
+  - # 2
+    frequency:    1.9903609059
+  - # 3
+    frequency:    2.6442544154
+  - # 4
+    frequency:    4.9658871718
+  - # 5
+    frequency:    5.3410255142
+  - # 6
+    frequency:    7.5602736200
+
+- q-position: [    0.1050000,    0.1050000,    0.2100000 ]
+  distance:    0.3363890
+  band:
+  - # 1
+    frequency:    1.6427970696
+  - # 2
+    frequency:    1.8730829727
+  - # 3
+    frequency:    2.4886611348
+  - # 4
+    frequency:    4.9803256332
+  - # 5
+    frequency:    5.3122181475
+  - # 6
+    frequency:    7.5873260754
+
+- q-position: [    0.0975000,    0.0975000,    0.1950000 ]
+  distance:    0.3383618
+  band:
+  - # 1
+    frequency:    1.5382715637
+  - # 2
+    frequency:    1.7525466448
+  - # 3
+    frequency:    2.3288714916
+  - # 4
+    frequency:    4.9946906619
+  - # 5
+    frequency:    5.2848743822
+  - # 6
+    frequency:    7.6125040468
+
+- q-position: [    0.0900000,    0.0900000,    0.1800000 ]
+  distance:    0.3403345
+  band:
+  - # 1
+    frequency:    1.4312261838
+  - # 2
+    frequency:    1.6290119655
+  - # 3
+    frequency:    2.1651560566
+  - # 4
+    frequency:    5.0087738425
+  - # 5
+    frequency:    5.2591274127
+  - # 6
+    frequency:    7.6358022402
+
+- q-position: [    0.0825000,    0.0825000,    0.1650000 ]
+  distance:    0.3423073
+  band:
+  - # 1
+    frequency:    1.3217335084
+  - # 2
+    frequency:    1.5027318092
+  - # 3
+    frequency:    1.9977913736
+  - # 4
+    frequency:    5.0223860160
+  - # 5
+    frequency:    5.2350949357
+  - # 6
+    frequency:    7.6572184630
+
+- q-position: [    0.0750000,    0.0750000,    0.1500000 ]
+  distance:    0.3442800
+  band:
+  - # 1
+    frequency:    1.2098921563
+  - # 2
+    frequency:    1.3739527141
+  - # 3
+    frequency:    1.8270596988
+  - # 4
+    frequency:    5.0353565568
+  - # 5
+    frequency:    5.2128793332
+  - # 6
+    frequency:    7.6767529715
+
+- q-position: [    0.0675000,    0.0675000,    0.1350000 ]
+  distance:    0.3462528
+  band:
+  - # 1
+    frequency:    1.0958260502
+  - # 2
+    frequency:    1.2429157465
+  - # 3
+    frequency:    1.6532486907
+  - # 4
+    frequency:    5.0475325923
+  - # 5
+    frequency:    5.1925682405
+  - # 6
+    frequency:    7.6944078814
+
+- q-position: [    0.0600000,    0.0600000,    0.1200000 ]
+  distance:    0.3482255
+  band:
+  - # 1
+    frequency:    0.9796832290
+  - # 2
+    frequency:    1.1098573374
+  - # 3
+    frequency:    1.4766510555
+  - # 4
+    frequency:    5.0587782292
+  - # 5
+    frequency:    5.1742354292
+  - # 6
+    frequency:    7.7101866393
+
+- q-position: [    0.0525000,    0.0525000,    0.1050000 ]
+  distance:    0.3501983
+  band:
+  - # 1
+    frequency:    0.8616342714
+  - # 2
+    frequency:    0.9750100570
+  - # 3
+    frequency:    1.2975641529
+  - # 4
+    frequency:    5.0689738244
+  - # 5
+    frequency:    5.1579419296
+  - # 6
+    frequency:    7.7240935515
+
+- q-position: [    0.0450000,    0.0450000,    0.0900000 ]
+  distance:    0.3521710
+  band:
+  - # 1
+    frequency:    0.7418703927
+  - # 2
+    frequency:    0.8386033103
+  - # 3
+    frequency:    1.1162895659
+  - # 4
+    frequency:    5.0780153255
+  - # 5
+    frequency:    5.1437373073
+  - # 6
+    frequency:    7.7361333688
+
+- q-position: [    0.0375000,    0.0375000,    0.0750000 ]
+  distance:    0.3541438
+  band:
+  - # 1
+    frequency:    0.6206012798
+  - # 2
+    frequency:    0.7008639491
+  - # 3
+    frequency:    0.9331326394
+  - # 4
+    frequency:    5.0858136897
+  - # 5
+    frequency:    5.1316610115
+  - # 6
+    frequency:    7.7463109248
+
+- q-position: [    0.0300000,    0.0300000,    0.0600000 ]
+  distance:    0.3561165
+  band:
+  - # 1
+    frequency:    0.4980527248
+  - # 2
+    frequency:    0.5620168024
+  - # 3
+    frequency:    0.7484019917
+  - # 4
+    frequency:    5.0922943864
+  - # 5
+    frequency:    5.1217437146
+  - # 6
+    frequency:    7.7546308259
+
+- q-position: [    0.0225000,    0.0225000,    0.0450000 ]
+  distance:    0.3580893
+  band:
+  - # 1
+    frequency:    0.3744641082
+  - # 2
+    frequency:    0.4222851327
+  - # 3
+    frequency:    0.5624090034
+  - # 4
+    frequency:    5.0973969834
+  - # 5
+    frequency:    5.1140085715
+  - # 6
+    frequency:    7.7610971909
+
+- q-position: [    0.0150000,    0.0150000,    0.0300000 ]
+  distance:    0.3600620
+  band:
+  - # 1
+    frequency:    0.2500857779
+  - # 2
+    frequency:    0.2818910286
+  - # 3
+    frequency:    0.3754672871
+  - # 4
+    frequency:    5.1010748146
+  - # 5
+    frequency:    5.1084723361
+  - # 6
+    frequency:    7.7657134408
+
+- q-position: [    0.0075000,    0.0075000,    0.0150000 ]
+  distance:    0.3620348
+  band:
+  - # 1
+    frequency:    0.1251763555
+  - # 2
+    frequency:    0.1410557443
+  - # 3
+    frequency:    0.1878921424
+  - # 4
+    frequency:    5.1032947256
+  - # 5
+    frequency:    5.1051462831
+  - # 6
+    frequency:    7.7684821346
+
+- q-position: [    0.0000000,    0.0000000,    0.0000000 ]
+  distance:    0.3640075
+  band:
+  - # 1
+    frequency:   -0.0000001760
+  - # 2
+    frequency:   -0.0000001297
+  - # 3
+    frequency:   -0.0000000909
+  - # 4
+    frequency:    5.1040368944
+  - # 5
+    frequency:    5.1040368944
+  - # 6
+    frequency:    7.7694048542
+
+- q-position: [    0.0000000,    0.0000000,    0.0000000 ]
+  distance:    0.3640075
+  band:
+  - # 1
+    frequency:   -0.0000001526
+  - # 2
+    frequency:   -0.0000000769
+  - # 3
+    frequency:   -0.0000000408
+  - # 4
+    frequency:    5.1040368944
+  - # 5
+    frequency:    5.1040368944
+  - # 6
+    frequency:    7.7694048542
+
+- q-position: [    0.0100000,    0.0100000,    0.0100000 ]
+  distance:    0.3656183
+  band:
+  - # 1
+    frequency:    0.1110255944
+  - # 2
+    frequency:    0.1110255944
+  - # 3
+    frequency:    0.1503444248
+  - # 4
+    frequency:    5.1039535257
+  - # 5
+    frequency:    5.1039535257
+  - # 6
+    frequency:    7.7690601709
+
+- q-position: [    0.0200000,    0.0200000,    0.0200000 ]
+  distance:    0.3672290
+  band:
+  - # 1
+    frequency:    0.2219048007
+  - # 2
+    frequency:    0.2219048007
+  - # 3
+    frequency:    0.3005662733
+  - # 4
+    frequency:    5.1037053224
+  - # 5
+    frequency:    5.1037053224
+  - # 6
+    frequency:    7.7680264171
+
+- q-position: [    0.0300000,    0.0300000,    0.0300000 ]
+  distance:    0.3688398
+  band:
+  - # 1
+    frequency:    0.3324913727
+  - # 2
+    frequency:    0.3324913727
+  - # 3
+    frequency:    0.4505430996
+  - # 4
+    frequency:    5.1032979807
+  - # 5
+    frequency:    5.1032979807
+  - # 6
+    frequency:    7.7663044809
+
+- q-position: [    0.0400000,    0.0400000,    0.0400000 ]
+  distance:    0.3704505
+  band:
+  - # 1
+    frequency:    0.4426393497
+  - # 2
+    frequency:    0.4426393497
+  - # 3
+    frequency:    0.6001527177
+  - # 4
+    frequency:    5.1027409561
+  - # 5
+    frequency:    5.1027409561
+  - # 6
+    frequency:    7.7638958423
+
+- q-position: [    0.0500000,    0.0500000,    0.0500000 ]
+  distance:    0.3720613
+  band:
+  - # 1
+    frequency:    0.5522032051
+  - # 2
+    frequency:    0.5522032051
+  - # 3
+    frequency:    0.7492733283
+  - # 4
+    frequency:    5.1020474054
+  - # 5
+    frequency:    5.1020474054
+  - # 6
+    frequency:    7.7608025736
+
+- q-position: [    0.0600000,    0.0600000,    0.0600000 ]
+  distance:    0.3736720
+  band:
+  - # 1
+    frequency:    0.6610380028
+  - # 2
+    frequency:    0.6610380028
+  - # 3
+    frequency:    0.8977836424
+  - # 4
+    frequency:    5.1012341031
+  - # 5
+    frequency:    5.1012341031
+  - # 6
+    frequency:    7.7570273404
+
+- q-position: [    0.0700000,    0.0700000,    0.0700000 ]
+  distance:    0.3752827
+  band:
+  - # 1
+    frequency:    0.7689995628
+  - # 2
+    frequency:    0.7689995628
+  - # 3
+    frequency:    1.0455629995
+  - # 4
+    frequency:    5.1003213320
+  - # 5
+    frequency:    5.1003213320
+  - # 6
+    frequency:    7.7525734035
+
+- q-position: [    0.0800000,    0.0800000,    0.0800000 ]
+  distance:    0.3768935
+  band:
+  - # 1
+    frequency:    0.8759446404
+  - # 2
+    frequency:    0.8759446404
+  - # 3
+    frequency:    1.1924914806
+  - # 4
+    frequency:    5.0993327457
+  - # 5
+    frequency:    5.0993327457
+  - # 6
+    frequency:    7.7474446239
+
+- q-position: [    0.0900000,    0.0900000,    0.0900000 ]
+  distance:    0.3785042
+  band:
+  - # 1
+    frequency:    0.9817311219
+  - # 2
+    frequency:    0.9817311219
+  - # 3
+    frequency:    1.3384500128
+  - # 4
+    frequency:    5.0982951985
+  - # 5
+    frequency:    5.0982951985
+  - # 6
+    frequency:    7.7416454696
+
+- q-position: [    0.1000000,    0.1000000,    0.1000000 ]
+  distance:    0.3801150
+  band:
+  - # 1
+    frequency:    1.0862182400
+  - # 2
+    frequency:    1.0862182400
+  - # 3
+    frequency:    1.4833204654
+  - # 4
+    frequency:    5.0972385433
+  - # 5
+    frequency:    5.0972385433
+  - # 6
+    frequency:    7.7351810277
+
+- q-position: [    0.1100000,    0.1100000,    0.1100000 ]
+  distance:    0.3817257
+  band:
+  - # 1
+    frequency:    1.1892668144
+  - # 2
+    frequency:    1.1892668144
+  - # 3
+    frequency:    1.6269857352
+  - # 4
+    frequency:    5.0961953899
+  - # 5
+    frequency:    5.0961953899
+  - # 6
+    frequency:    7.7280570220
+
+- q-position: [    0.1200000,    0.1200000,    0.1200000 ]
+  distance:    0.3833365
+  band:
+  - # 1
+    frequency:    1.2907395201
+  - # 2
+    frequency:    1.2907395201
+  - # 3
+    frequency:    1.7693298196
+  - # 4
+    frequency:    5.0952008233
+  - # 5
+    frequency:    5.0952008233
+  - # 6
+    frequency:    7.7202798370
+
+- q-position: [    0.1300000,    0.1300000,    0.1300000 ]
+  distance:    0.3849472
+  band:
+  - # 1
+    frequency:    1.3905011911
+  - # 2
+    frequency:    1.3905011911
+  - # 3
+    frequency:    1.9102378750
+  - # 4
+    frequency:    5.0942920756
+  - # 5
+    frequency:    5.0942920756
+  - # 6
+    frequency:    7.7118565526
+
+- q-position: [    0.1400000,    0.1400000,    0.1400000 ]
+  distance:    0.3865579
+  band:
+  - # 1
+    frequency:    1.4884191608
+  - # 2
+    frequency:    1.4884191608
+  - # 3
+    frequency:    2.0495962596
+  - # 4
+    frequency:    5.0935081476
+  - # 5
+    frequency:    5.0935081476
+  - # 6
+    frequency:    7.7027949884
+
+- q-position: [    0.1500000,    0.1500000,    0.1500000 ]
+  distance:    0.3881687
+  band:
+  - # 1
+    frequency:    1.5843636483
+  - # 2
+    frequency:    1.5843636483
+  - # 3
+    frequency:    2.1872925570
+  - # 4
+    frequency:    5.0928893756
+  - # 5
+    frequency:    5.0928893756
+  - # 6
+    frequency:    7.6931037625
+
+- q-position: [    0.1600000,    0.1600000,    0.1600000 ]
+  distance:    0.3897794
+  band:
+  - # 1
+    frequency:    1.6782081921
+  - # 2
+    frequency:    1.6782081921
+  - # 3
+    frequency:    2.3232155791
+  - # 4
+    frequency:    5.0924769398
+  - # 5
+    frequency:    5.0924769398
+  - # 6
+    frequency:    7.6827923661
+
+- q-position: [    0.1700000,    0.1700000,    0.1700000 ]
+  distance:    0.3913902
+  band:
+  - # 1
+    frequency:    1.7698301373
+  - # 2
+    frequency:    1.7698301373
+  - # 3
+    frequency:    2.4572553449
+  - # 4
+    frequency:    5.0923123092
+  - # 5
+    frequency:    5.0923123092
+  - # 6
+    frequency:    7.6718712575
+
+- q-position: [    0.1800000,    0.1800000,    0.1800000 ]
+  distance:    0.3930009
+  band:
+  - # 1
+    frequency:    1.8591111795
+  - # 2
+    frequency:    1.8591111795
+  - # 3
+    frequency:    2.5893030330
+  - # 4
+    frequency:    5.0924366216
+  - # 5
+    frequency:    5.0924366216
+  - # 6
+    frequency:    7.6603519775
+
+- q-position: [    0.1900000,    0.1900000,    0.1900000 ]
+  distance:    0.3946117
+  band:
+  - # 1
+    frequency:    1.9459379661
+  - # 2
+    frequency:    1.9459379661
+  - # 3
+    frequency:    2.7192509033
+  - # 4
+    frequency:    5.0928899967
+  - # 5
+    frequency:    5.0928899967
+  - # 6
+    frequency:    7.6482472919
+
+- q-position: [    0.2000000,    0.2000000,    0.2000000 ]
+  distance:    0.3962224
+  band:
+  - # 1
+    frequency:    2.0302027560
+  - # 2
+    frequency:    2.0302027560
+  - # 3
+    frequency:    2.8469921858
+  - # 4
+    frequency:    5.0937107854
+  - # 5
+    frequency:    5.0937107854
+  - # 6
+    frequency:    7.6355713621
+
+- q-position: [    0.2100000,    0.2100000,    0.2100000 ]
+  distance:    0.3978332
+  band:
+  - # 1
+    frequency:    2.1118041324
+  - # 2
+    frequency:    2.1118041324
+  - # 3
+    frequency:    2.9724209317
+  - # 4
+    frequency:    5.0949347569
+  - # 5
+    frequency:    5.0949347569
+  - # 6
+    frequency:    7.6223399501
+
+- q-position: [    0.2200000,    0.2200000,    0.2200000 ]
+  distance:    0.3994439
+  band:
+  - # 1
+    frequency:    2.1906477625
+  - # 2
+    frequency:    2.1906477625
+  - # 3
+    frequency:    3.0954318231
+  - # 4
+    frequency:    5.0965942343
+  - # 5
+    frequency:    5.0965942343
+  - # 6
+    frequency:    7.6085706618
+
+- q-position: [    0.2300000,    0.2300000,    0.2300000 ]
+  distance:    0.4010546
+  band:
+  - # 1
+    frequency:    2.2666471925
+  - # 2
+    frequency:    2.2666471925
+  - # 3
+    frequency:    3.2159199371
+  - # 4
+    frequency:    5.0987171902
+  - # 5
+    frequency:    5.0987171902
+  - # 6
+    frequency:    7.5942832316
+
+- q-position: [    0.2400000,    0.2400000,    0.2400000 ]
+  distance:    0.4026654
+  band:
+  - # 1
+    frequency:    2.3397246592
+  - # 2
+    frequency:    2.3397246592
+  - # 3
+    frequency:    3.3337804596
+  - # 4
+    frequency:    5.1013263202
+  - # 5
+    frequency:    5.1013263202
+  - # 6
+    frequency:    7.5794998554
+
+- q-position: [    0.2500000,    0.2500000,    0.2500000 ]
+  distance:    0.4042761
+  band:
+  - # 1
+    frequency:    2.4098118977
+  - # 2
+    frequency:    2.4098118977
+  - # 3
+    frequency:    3.4489083454
+  - # 4
+    frequency:    5.1044381185
+  - # 5
+    frequency:    5.1044381185
+  - # 6
+    frequency:    7.5642455744
+
+- q-position: [    0.2600000,    0.2600000,    0.2600000 ]
+  distance:    0.4058869
+  band:
+  - # 1
+    frequency:    2.4768509154
+  - # 2
+    frequency:    2.4768509154
+  - # 3
+    frequency:    3.5611979195
+  - # 4
+    frequency:    5.1080619837
+  - # 5
+    frequency:    5.1080619837
+  - # 6
+    frequency:    7.5485487149
+
+- q-position: [    0.2700000,    0.2700000,    0.2700000 ]
+  distance:    0.4074976
+  band:
+  - # 1
+    frequency:    2.5407947010
+  - # 2
+    frequency:    2.5407947010
+  - # 3
+    frequency:    3.6705424172
+  - # 4
+    frequency:    5.1121993889
+  - # 5
+    frequency:    5.1121993889
+  - # 6
+    frequency:    7.5324413882
+
+- q-position: [    0.2800000,    0.2800000,    0.2800000 ]
+  distance:    0.4091084
+  band:
+  - # 1
+    frequency:    2.6016078298
+  - # 2
+    frequency:    2.6016078298
+  - # 3
+    frequency:    3.7768334597
+  - # 4
+    frequency:    5.1168431539
+  - # 5
+    frequency:    5.1168431539
+  - # 6
+    frequency:    7.5159600518
+
+- q-position: [    0.2900000,    0.2900000,    0.2900000 ]
+  distance:    0.4107191
+  band:
+  - # 1
+    frequency:    2.6592669290
+  - # 2
+    frequency:    2.6592669290
+  - # 3
+    frequency:    3.8799604659
+  - # 4
+    frequency:    5.1219768593
+  - # 5
+    frequency:    5.1219768593
+  - # 6
+    frequency:    7.4991461339
+
+- q-position: [    0.3000000,    0.3000000,    0.3000000 ]
+  distance:    0.4123298
+  band:
+  - # 1
+    frequency:    2.7137609620
+  - # 2
+    frequency:    2.7137609620
+  - # 3
+    frequency:    3.9798100017
+  - # 4
+    frequency:    5.1275744410
+  - # 5
+    frequency:    5.1275744410
+  - # 6
+    frequency:    7.4820467187
+
+- q-position: [    0.3100000,    0.3100000,    0.3100000 ]
+  distance:    0.4139406
+  band:
+  - # 1
+    frequency:    2.7650912990
+  - # 2
+    frequency:    2.7650912990
+  - # 3
+    frequency:    4.0762650722
+  - # 4
+    frequency:    5.1336000015
+  - # 5
+    frequency:    5.1336000015
+  - # 6
+    frequency:    7.4647152867
+
+- q-position: [    0.3200000,    0.3200000,    0.3200000 ]
+  distance:    0.4155513
+  band:
+  - # 1
+    frequency:    2.8132715440
+  - # 2
+    frequency:    2.8132715440
+  - # 3
+    frequency:    4.1692043693
+  - # 4
+    frequency:    5.1400078670
+  - # 5
+    frequency:    5.1400078670
+  - # 6
+    frequency:    7.4472124996
+
+- q-position: [    0.3300000,    0.3300000,    0.3300000 ]
+  distance:    0.4171621
+  band:
+  - # 1
+    frequency:    2.8583270985
+  - # 2
+    frequency:    2.8583270985
+  - # 3
+    frequency:    4.2585014919
+  - # 4
+    frequency:    5.1467429106
+  - # 5
+    frequency:    5.1467429106
+  - # 6
+    frequency:    7.4296070108
+
+- q-position: [    0.3400000,    0.3400000,    0.3400000 ]
+  distance:    0.4187728
+  band:
+  - # 1
+    frequency:    2.9002944560
+  - # 2
+    frequency:    2.9002944560
+  - # 3
+    frequency:    4.3440241665
+  - # 4
+    frequency:    5.1537411505
+  - # 5
+    frequency:    5.1537411505
+  - # 6
+    frequency:    7.4119762742
+
+- q-position: [    0.3500000,    0.3500000,    0.3500000 ]
+  distance:    0.4203836
+  band:
+  - # 1
+    frequency:    2.9392202298
+  - # 2
+    frequency:    2.9392202298
+  - # 3
+    frequency:    4.4256335090
+  - # 4
+    frequency:    5.1609306165
+  - # 5
+    frequency:    5.1609306165
+  - # 6
+    frequency:    7.3944073119
+
+- q-position: [    0.3600000,    0.3600000,    0.3600000 ]
+  distance:    0.4219943
+  band:
+  - # 1
+    frequency:    2.9751599362
+  - # 2
+    frequency:    2.9751599362
+  - # 3
+    frequency:    4.5031833811
+  - # 4
+    frequency:    5.1682324693
+  - # 5
+    frequency:    5.1682324693
+  - # 6
+    frequency:    7.3769973852
+
+- q-position: [    0.3700000,    0.3700000,    0.3700000 ]
+  distance:    0.4236051
+  band:
+  - # 1
+    frequency:    3.0081765619
+  - # 2
+    frequency:    3.0081765619
+  - # 3
+    frequency:    4.5765199139
+  - # 4
+    frequency:    5.1755623386
+  - # 5
+    frequency:    5.1755623386
+  - # 6
+    frequency:    7.3598544983
+
+- q-position: [    0.3800000,    0.3800000,    0.3800000 ]
+  distance:    0.4252158
+  band:
+  - # 1
+    frequency:    3.0383389593
+  - # 2
+    frequency:    3.0383389593
+  - # 3
+    frequency:    4.6454812899
+  - # 4
+    frequency:    5.1828318403
+  - # 5
+    frequency:    5.1828318403
+  - # 6
+    frequency:    7.3430976416
+
+- q-position: [    0.3900000,    0.3900000,    0.3900000 ]
+  distance:    0.4268265
+  band:
+  - # 1
+    frequency:    3.0657201180
+  - # 2
+    frequency:    3.0657201180
+  - # 3
+    frequency:    4.7098978925
+  - # 4
+    frequency:    5.1899502226
+  - # 5
+    frequency:    5.1899502226
+  - # 6
+    frequency:    7.3268566676
+
+- q-position: [    0.4000000,    0.4000000,    0.4000000 ]
+  distance:    0.4284373
+  band:
+  - # 1
+    frequency:    3.0903953671
+  - # 2
+    frequency:    3.0903953671
+  - # 3
+    frequency:    4.7695929509
+  - # 4
+    frequency:    5.1968260886
+  - # 5
+    frequency:    5.1968260886
+  - # 6
+    frequency:    7.3112716692
+
+- q-position: [    0.4100000,    0.4100000,    0.4100000 ]
+  distance:    0.4300480
+  band:
+  - # 1
+    frequency:    3.1124405608
+  - # 2
+    frequency:    3.1124405608
+  - # 3
+    frequency:    4.8243838130
+  - # 4
+    frequency:    5.2033691412
+  - # 5
+    frequency:    5.2033691412
+  - # 6
+    frequency:    7.2964917290
+
+- q-position: [    0.4200000,    0.4200000,    0.4200000 ]
+  distance:    0.4316588
+  band:
+  - # 1
+    frequency:    3.1319302990
+  - # 2
+    frequency:    3.1319302990
+  - # 3
+    frequency:    4.8740839778
+  - # 4
+    frequency:    5.2094918989
+  - # 5
+    frequency:    5.2094918989
+  - # 6
+    frequency:    7.2826729086
+
+- q-position: [    0.4300000,    0.4300000,    0.4300000 ]
+  distance:    0.4332695
+  band:
+  - # 1
+    frequency:    3.1489362274
+  - # 2
+    frequency:    3.1489362274
+  - # 3
+    frequency:    4.9185059882
+  - # 4
+    frequency:    5.2151113399
+  - # 5
+    frequency:    5.2151113399
+  - # 6
+    frequency:    7.2699753740
+
+- q-position: [    0.4400000,    0.4400000,    0.4400000 ]
+  distance:    0.4348803
+  band:
+  - # 1
+    frequency:    3.1635254554
+  - # 2
+    frequency:    3.1635254554
+  - # 3
+    frequency:    4.9574652366
+  - # 4
+    frequency:    5.2201504330
+  - # 5
+    frequency:    5.2201504330
+  - # 6
+    frequency:    7.2585596087
+
+- q-position: [    0.4500000,    0.4500000,    0.4500000 ]
+  distance:    0.4364910
+  band:
+  - # 1
+    frequency:    3.1757591212
+  - # 2
+    frequency:    3.1757591212
+  - # 3
+    frequency:    4.9907846440
+  - # 4
+    frequency:    5.2245395286
+  - # 5
+    frequency:    5.2245395286
+  - # 6
+    frequency:    7.2485817506
+
+- q-position: [    0.4600000,    0.4600000,    0.4600000 ]
+  distance:    0.4381017
+  band:
+  - # 1
+    frequency:    3.1856911270
+  - # 2
+    frequency:    3.1856911270
+  - # 3
+    frequency:    5.0183000644
+  - # 4
+    frequency:    5.2282175865
+  - # 5
+    frequency:    5.2282175865
+  - # 6
+    frequency:    7.2401882013
+
+- q-position: [    0.4700000,    0.4700000,    0.4700000 ]
+  distance:    0.4397125
+  band:
+  - # 1
+    frequency:    3.1933670564
+  - # 2
+    frequency:    3.1933670564
+  - # 3
+    frequency:    5.0398661279
+  - # 4
+    frequency:    5.2311332250
+  - # 5
+    frequency:    5.2311332250
+  - # 6
+    frequency:    7.2335097956
+
+- q-position: [    0.4800000,    0.4800000,    0.4800000 ]
+  distance:    0.4413232
+  band:
+  - # 1
+    frequency:    3.1988232865
+  - # 2
+    frequency:    3.1988232865
+  - # 3
+    frequency:    5.0553621087
+  - # 4
+    frequency:    5.2332455847
+  - # 5
+    frequency:    5.2332455847
+  - # 6
+    frequency:    7.2286559435
+
+- q-position: [    0.4900000,    0.4900000,    0.4900000 ]
+  distance:    0.4429340
+  band:
+  - # 1
+    frequency:    3.2020862945
+  - # 2
+    frequency:    3.2020862945
+  - # 3
+    frequency:    5.0646973075
+  - # 4
+    frequency:    5.2345250005
+  - # 5
+    frequency:    5.2345250005
+  - # 6
+    frequency:    7.2257092560
+
+- q-position: [    0.5000000,    0.5000000,    0.5000000 ]
+  distance:    0.4445447
+  band:
+  - # 1
+    frequency:    3.2031721644
+  - # 2
+    frequency:    3.2031721644
+  - # 3
+    frequency:    5.0678154038
+  - # 4
+    frequency:    5.2349534814
+  - # 5
+    frequency:    5.2349534814
+  - # 6
+    frequency:    7.2247211979
+
