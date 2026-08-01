@@ -1,0 +1,356 @@
+\chapter{DFT+\texorpdfstring{$U$}{U} 방법}
+\label{chap:dftu}
+
+\section{왜 DFT+\texorpdfstring{$U$}{U}가 필요한가?}
+
+앞 장들에서 다룬 Kohn--Sham 밀도 범함수 이론 (DFT)는 상호작용하는
+전자계를, 동일한 바닥상태 전자 밀도를 갖는 유효한 비상호작용 전자계로 바꾸어
+기술한다. 정확한 교환--상관 범함수을 안다면 이 변환은 원리적으로
+정확하다. 그러나 local density approximation (LDA)이나 generalized gradient
+approximation (GGA)과 같은 semilocal functional은 전자가 특정 원자 또는 orbital에
+강하게 국소화되는 경우에 심각한 오차를 보일 수 있다. DFT+$U$는 이러한 경우
+선택된 국소 오비탈 subspace에 Hubbard 형태의 국소 Coulomb 상호작용을
+명시적으로 보정하는 방법이다.
+
+DFT+$U$의 동기를 이해하기 위한 가장 단순한 예는 등간격으로 배열된 무한한
+일차원 수소 원자 사슬이다. 이 예는 실제 수소 사슬의 모든 정량적 성질을
+재현하려는 모형이 아니다. 대신 ``부분적으로 채워진 band는 금속이다''라는
+비상호작용 band 이론의 결론과, ``큰 원자 간격에서는 각 원자에 전자 하나가
+국소화되어야 한다''라는 원자적 직관 사이의 모순을 가장 투명하게 드러낸다.
+
+\subsection{일차원 수소 사슬과 반충전 띠}
+
+격자 상수가 $a$인 균일한 수소 사슬을 생각하자. 각 원자에서 하나의 $1s$
+orbital만 남기고, 가장 가까운 이웃 사이의 hopping만 고려하면 비상호작용
+tight-binding Hamiltonian은
+\begin{equation}
+  \hat H_0
+  =
+  -t(a)\sum_{i,\sigma}
+  \left(
+    \hat c_{i\sigma}^{\dagger}\hat c_{i+1,\sigma}
+    +\hat c_{i+1,\sigma}^{\dagger}\hat c_{i\sigma}
+  \right)
+  +\epsilon_{1s}\sum_{i,\sigma}\hat n_{i\sigma}
+  \label{eq:h-chain-tight-binding}
+\end{equation}
+으로 쓸 수 있다. 여기서 $\hat c_{i\sigma}^{\dagger}$는 $i$번째 수소 원자의
+$1s$ orbital에 spin $\sigma$인 전자를 만들고,
+$\hat n_{i\sigma}=\hat c_{i\sigma}^{\dagger}\hat c_{i\sigma}$이다. 이 장에서
+사용하는 제2양자화 표기법은 부록~\ref{app:second-quantization}에
+요약하였다. Bloch 변환을
+하면 하나의 band
+\begin{equation}
+  \varepsilon(k)=\epsilon_{1s}-2t(a)\cos(ka),
+  \qquad -\frac{\pi}{a}<k\leq\frac{\pi}{a}
+  \label{eq:h-chain-dispersion}
+\end{equation}
+을 얻으며, 그 bandwidth는 $W=4|t|$이다.
+
+수소 원자 하나는 전자 하나를 제공하지만 각 $k$ state에는 spin이 서로 다른
+전자 두 개가 들어갈 수 있다. 따라서 이 band는 정확히 반만 채워진다. 비자성
+상태에서 Fermi wave vector는
+\begin{equation}
+  k_{\mathrm F}=\frac{\pi}{2a}
+  \label{eq:h-chain-fermi-wave-vector}
+\end{equation}
+이고 Fermi energy는 band 내부에 놓인다. 그러므로 식
+\eqref{eq:h-chain-tight-binding}과 같은 단일입자 band 그림에서는 $t(a)$가
+0이 아닌 한, 격자 상수 $a$를 아무리 크게 하더라도 균일한 사슬은 항상
+금속이다. $a$가 증가하면 orbital overlap과 $t(a)$가 감소하여 band가 매우
+좁아질 뿐, half-filled band의 Fermi level에 gap이 저절로 생기지는 않는다.
+$a\rightarrow\infty$에서 $t\rightarrow0$인 정확한 원자 한계는 모든 $k$
+state가 축퇴하는 특이한 극한이므로, 이를 보통의 dispersive metal이라고
+부르는 것도 적절하지 않다. 중요한 사실은 독립전자 그림이 이 극한으로
+다가가는 동안 절연 gap을 만들 물리적 에너지 척도를 갖고 있지 않다는 것이다.
+
+이 결론에는 조건이 있다. 원자 위치가 dimerization되어 병진 대칭이 깨지면
+단위세포가 두 배가 되고 Brillouin 영역 경계에서 Peierls gap이 생길 수 있다.
+또한 spin-polarized 평균장 계산이 antiferromagnetic order를 허용하면
+Slater 형태의 gap이 열릴 수 있다. 여기서 다루려는 문제는 이러한 구조적 또는
+자기적 대칭 깨짐을 가정하지 않은 \emph{균일한 half-filled band}가 전자 사이의
+국소 Coulomb 반발만으로 절연체가 될 수 있는가이다.
+
+\subsection{Coulomb 반발과 Mott 국소화}
+
+같은 원자의 좁은 $1s$ orbital에 두 전자가 동시에 존재하면 유한한 Coulomb
+에너지가 필요하다. 이 에너지 척도를
+\begin{equation}
+  U
+  =
+  \int d\vb r\,d\vb r'\,
+  |\phi_{1s}(\vb r)|^2
+  \frac{e^2}{4\pi\epsilon_0|\vb r-\vb r'|}
+  |\phi_{1s}(\vb r')|^2
+  \label{eq:h-chain-bare-u}
+\end{equation}
+로 나타낼 수 있다. 실제 고체에서 사용되는 유효 $U$는 다른 band와 전자들이
+screening을 제공하므로 식 \eqref{eq:h-chain-bare-u}의 bare integral보다
+작으며, 선택한 국소 오비탈과 screening 범위에도 의존한다.
+
+격자 상수가 커지면 hopping $t(a)$와 bandwidth $W$는 빠르게 감소하는 반면,
+한 원자 안에서의 Coulomb 적분 $U$는 원자값에 가까운 유한한 값으로
+남는다. 따라서 상관의 세기를 정하는 무차원 비
+\begin{equation}
+  \frac{U}{W}
+  \label{eq:u-over-w}
+\end{equation}
+는 $a$와 함께 증가한다. $U/W\ll1$에서는 전자가 여러 원자에 퍼져 운동
+에너지를 낮추는 itinerant state가 유리하다. 반대로 $U/W\gg1$에서는 전자
+하나가 이미 있는 원자로 다른 전자가 이동하여 doublon--holon pair, 즉
+이중 점유된 원자와 빈 원자를 만드는 데 약 $U$의 에너지가 필요하다. 전자는
+여전히 virtual hopping을 할 수 있지만, 저에너지 charge motion은 억제되고
+평균적으로 각 원자에 전자 하나가 국소화된다.
+
+입자 수가 $N$일 때의 바닥상태 에너지를 $E_0(N)$이라 쓰면 charge gap은
+\begin{equation}
+  \Delta_{\mathrm c}
+  =
+  E_0(N+1)+E_0(N-1)-2E_0(N)
+  \label{eq:mott-charge-gap}
+\end{equation}
+으로 정의할 수 있다. 금속의 thermodynamic limit에서는
+$\Delta_{\mathrm c}=0$이지만, 상호작용에 의해 국소화된 상태에서는
+$\Delta_{\mathrm c}>0$이다. 부분적으로 채워진 band를 가짐에도 Coulomb
+상호작용 때문에 절연체가 되는 상태를 \emph{Mott insulator}라 하며, 금속과
+Mott 절연체 사이의 변화를 Mott metal--insulator transition이라 한다
+\cite{Mott1949,Hubbard1963}.
+
+강한 결합 한계에서 Mott gap은 대략 $U-W$의 크기를 갖지만, 이 식은 정량적인
+보편식이 아니다. 차원, 격자, filling, orbital degeneracy와 비국소 상호작용에
+따라 임계 거동이 달라진다. 특히 이상적인 half-filled 일차원 Hubbard 모형은
+$U>0$인 모든 경우에 바닥상태 charge gap을 가지므로, 유한한
+$U_{\mathrm c}$에서 일어나는 전이라는 그림을 그대로 적용할 수 없다
+\cite{LiebWu1968}. 약한 $U$에서 gap이 매우 작을 수는 있지만
+$U_{\mathrm c}=0$이다. 반면 더 높은 차원의 frustrated 또는
+paramagnetic system에서는 흔히 $U/W$를 변화시킬 때 유한한 임계 영역을 갖는
+Mott transition을 논한다. 수소 사슬은 이 일반적인 물리를 보여 주는 가장
+간단한, 동시에 일차원 특유의 극한인 예이다.
+
+\section{Hubbard 모형}
+
+Hubbard 모형은 itinerant band picture와 atomic Coulomb physics를 하나의
+최소 모형 안에 결합한다 \cite{Hubbard1963}. 이 책은 다체 이론를
+본격적으로 다루지 않으므로 정확한 해법이나 Green's function formalism은
+전개하지 않는다. 그러나 DFT+$U$의 물리적 의미를 이해하려면 Hamiltonian의
+각 항, 중요한 극한, 그리고 Mott 절연 상태의 저에너지 자유도는 알아야 한다.
+
+\subsection{단일 띠 해밀토니안}
+
+가장 일반적인 single-band Hubbard Hamiltonian은
+\begin{equation}
+  \hat H
+  =
+  -\sum_{ij,\sigma}t_{ij}
+    \hat c_{i\sigma}^{\dagger}\hat c_{j\sigma}
+  +U\sum_i \hat n_{i\uparrow}\hat n_{i\downarrow}
+  +\sum_{i,\sigma}(\epsilon_i-\mu)\hat n_{i\sigma}
+  \label{eq:single-band-hubbard}
+\end{equation}
+이다. 각 항의 의미는 다음과 같다.
+\begin{enum}
+  \item $t_{ij}$는 $j$ site에서 $i$ site로의 도약 진폭이다. 이 항은
+  전자를 공간적으로 delocalize하여 kinetic 또는 band energy를 낮춘다.
+  Hamiltonian이 Hermitian이 되도록 $t_{ji}=t_{ij}^{*}$를 만족한다.
+  \item $U$는 같은 국소 오비탈을 반대 spin의 두 전자가 동시에 점유할
+  때의 동일 격자점 Coulomb energy이다. Pauli exclusion principle 때문에 하나의
+  single orbital에서 같은 spin 두 개의 이중 점유는 허용되지 않는다.
+  \item $\epsilon_i$는 site energy이고 $\mu$는 chemical potential이다.
+  균일한 원자 사슬에서는 모든 $\epsilon_i$가 같다.
+\end{enum}
+
+이 모형은 실제 Coulomb 상호작용 $1/|\vb r-\vb r'|$을 on-site $U$ 하나로
+축약한다. 따라서 intersite Coulomb 상호작용 $V_{ij}$, 여러 orbital,
+Hund exchange $J$, orbital-dependent hopping, electron--phonon coupling과
+긴 범위의 exchange는 포함하지 않는다. 그럼에도 좁은 band에서 charge
+fluctuation과 localization이 경쟁하는 핵심 물리는 식
+\eqref{eq:single-band-hubbard}에 남아 있다.
+
+\subsection{두 개의 정확한 극한}
+
+$U=0$이면 식 \eqref{eq:single-band-hubbard}는 보통의 tight-binding
+Hamiltonian으로 환원된다. Translational symmetry가 있는 격자에서는 Bloch
+state로 대각화할 수 있으며, half filling에서는 식
+\eqref{eq:h-chain-dispersion}과 같이 Fermi level이 band를 가르므로
+금속이다.
+
+반대로 $t_{ij}=0$인 atomic limit에서는 각 site가 독립적이다. Half filling에서
+전자 수와 site 수가 같을 때, 바닥상태는 각 site에 정확히 전자 하나를 갖는다.
+어떤 site의 전자를 이웃으로 옮기면 빈 site와 이중 점유 site가 생기고 에너지
+$U$가 필요하다. 따라서 one-electron band의 filling만 보면 부분 점유임에도
+charge excitation에는 유한한 gap이 있다. 이것이 Mott 절연체의 가장 단순한
+극한이다.
+
+유한하지만 작은 $t/U$에서는 실제 hopping은 억제되지만 virtual hopping은
+가능하다. 이웃한 두 site의 spin이 반평행이면 한 전자가 잠시 이웃 site를
+이중 점유한 뒤 돌아올 수 있어 second-order perturbation energy를 얻지만,
+평행 spin이면 Pauli principle 때문에 같은 과정이 차단된다. 그 결과
+half-filled single-band model의 저에너지 Hamiltonian은
+\begin{equation}
+  \hat H_{\mathrm{spin}}
+  =
+  J_{\mathrm{ex}}\sum_{\langle ij\rangle}
+  \left(
+    \hat{\vb S}_i\cdot\hat{\vb S}_j-\frac{1}{4}\hat n_i\hat n_j
+  \right),
+  \qquad
+  J_{\mathrm{ex}}=\frac{4t^2}{U}
+  \label{eq:hubbard-superexchange}
+\end{equation}
+가 된다. 즉 charge degree of freedom은 gap을 갖지만 spin degree of
+freedom은 낮은 에너지에 남으며, 보통 spin 사이의 exchange 상호작용이
+나타난다. Mott localization은 모든 물리량이 얼어붙는다는 뜻이 아니라,
+저에너지 \emph{전하} 이동이 억제된다는 뜻이다.
+
+
+\section{Hubbard 모형에서 DFT+\texorpdfstring{$U$}{U}로}
+
+\subsection{상관 부분공간과 점유 행렬}
+
+Hubbard 모형은 전체 다체 해밀토니안을 모형화하지만, DFT+$U$는
+Kohn--Sham DFT의 total-energy functional에 localized subspace의 보정만
+추가한다. 실제 물질에서는 보통 transition metal의 $3d$, rare-earth 또는
+actinide의 $4f/5f$ orbital처럼 좁고 국소화된 orbital을 correlated
+subspace로 선택한다. 수소 사슬에서는 각 원자의 $1s$ orbital이 이 역할을
+한다.
+
+원자 $I$의 localized projector를 $\ket{\phi_m^I}$, Kohn--Sham state와 그
+occupation을 각각 $\ket{\psi_{\vb k\nu}^{\sigma}}$와
+$f_{\vb k\nu}^{\sigma}$라 하면, 간단한 orthonormal-projector notation에서
+점유 행렬는
+\begin{equation}
+  n_{mm'}^{I\sigma}
+  =
+  \sum_{\vb k\nu}f_{\vb k\nu}^{\sigma}
+  \braket{\psi_{\vb k\nu}^{\sigma}|\phi_m^I}
+  \braket{\phi_{m'}^I|\psi_{\vb k\nu}^{\sigma}}
+  \label{eq:dftu-occupation-matrix}
+\end{equation}
+이다. 실제 구현에서는 nonorthogonal atomic orbital, pseudopotential
+projector 또는 Wannier function을 사용할 수 있으며, 이 경우 overlap
+metric을 일관되게 처리해야 한다. 따라서 ``원자 $I$의 $d$ occupation''은
+완전히 유일한 관측량이 아니라 선택한 projector 정의에 의존한다.
+
+\subsection{Hubbard 보정과 이중 계수}
+
+DFT+$U$ 총에너지의 일반적인 구조는
+\begin{equation}
+  E_{\mathrm{DFT}+U}
+  =
+  E_{\mathrm{DFT}}
+  +E_{\mathrm{Hub}}\big[\{n^{I\sigma}\}\big]
+  -E_{\mathrm{DC}}\big[\{n^{I\sigma}\}\big]
+  \label{eq:dftu-general-energy}
+\end{equation}
+이다 \cite{AnisimovZaanenAndersen1991,LiechtensteinAnisimovZaanen1995}.
+$E_{\mathrm{Hub}}$는 선택된 subspace 안의 명시적인 Coulomb 및 exchange
+에너지이고, $E_{\mathrm{DC}}$는 LDA나 GGA에 이미 평균적으로 들어 있다고
+간주하는 상호작용을 빼는 double-counting 항이다. DFT가 Coulomb 상호작용을
+전혀 포함하지 않으므로 $U$를 새로 더한다는 해석은 옳지 않다. 핵심은
+semilocal DFT가 localized subspace의 orbital별 상호작용과 integer
+occupation 선호를 충분히 표현하지 못하는 부분을 교정하는 것이다.
+
+널리 사용되는 rotationally invariant Dudarev 형태에서는 Coulomb $U$와
+Hund exchange $J$가
+\begin{equation}
+  U_{\mathrm{eff}}=U-J
+  \label{eq:dudarev-ueff}
+\end{equation}
+의 조합으로만 나타나며, fully localized limit (FLL) double counting을
+적용한 보정 에너지는
+\begin{equation}
+  E_U
+  =
+  \frac{U_{\mathrm{eff}}}{2}
+  \sum_{I,\sigma}
+  \mathrm{Tr}
+  \left[
+    \mathbf{n}^{I\sigma}
+    \left(\mathbf{1}-\mathbf{n}^{I\sigma}\right)
+  \right]
+  \label{eq:dudarev-energy}
+\end{equation}
+로 쓸 수 있다 \cite{Dudarev1998}. Occupation matrix를 대각화하여 eigenvalue를
+$\lambda_{I\alpha\sigma}$라 쓰면 각 항은
+$U_{\mathrm{eff}}\lambda(1-\lambda)/2$이다. 따라서 $\lambda=0$ 또는 1인
+integer occupation에는 보정이 0이고, 분수 점유에는 양의
+에너지 비용이 생긴다.
+
+식 \eqref{eq:dudarev-energy}를 점유 행렬로 미분하면 orbital-dependent
+potential
+\begin{equation}
+  V_{mm'}^{I\sigma}
+  =
+  U_{\mathrm{eff}}
+  \left(
+    \frac{1}{2}\delta_{mm'}-n_{mm'}^{I\sigma}
+  \right)
+  \label{eq:dudarev-potential}
+\end{equation}
+을 얻는다. 많이 점유된 orbital은 아래로, 적게 점유된 orbital은 위로
+이동하므로 occupied와 unoccupied correlated state 사이의 splitting이
+커진다. 이 potential은 orbital에 따라 다르기 때문에 단순히 모든 band를
+같은 양만큼 rigid shift하는 ``scissor operator''가 아니다.
+
+\subsection{DFT+\texorpdfstring{$U$}{U}가 수소 문제를 교정하는 방식}
+
+부록~\ref{app:second-quantization}에서 논의한 restricted 분수 점유는
+식 \eqref{eq:dudarev-energy}에서 양의 비용을 갖는다. 반면 한 원자에서
+$n_\uparrow\simeq1$, $n_\downarrow\simeq0$인 localized occupation은 보정
+에너지가 작다. 따라서 자체 일관 DFT+$U$는 적절한 spin 또는 orbital
+symmetry breaking이 허용될 때 이중 점유과 분수 점유을
+억제하고, 서로 다른 원자의 occupied 및 unoccupied state를 분리하여 gap을
+열 수 있다. 수소 사슬에서는 큰 $a$에서 각 H에 local moment를 형성하고
+이웃한 moment가 반평행하게 배열된 해를 안정화하는 것이 정적 DFT+$U$
+그림이다.
+
+이 결과는 Coulomb 반발의 중요한 정적 효과를 포착하지만, exact 다체
+state와 같지는 않다. 예를 들어 해리된 $\mathrm{H}_2$의 정확한 상태는
+부록의 식 \eqref{eq:app-two-site-singlet}과 같은 spin singlet이며 각 원자의
+평균 spin density는 0이다. 반면 broken-symmetry DFT+$U$ determinant는 한 원자에 up,
+다른 원자에 down spin을 배정한다. 또한 모든 site와 spin의 대칭을 강제로
+유지한 paramagnetic 계산에서는 정적 DFT+$U$만으로 진정한 paramagnetic
+Mott gap을 얻지 못할 수 있다. 시간에 따른 local fluctuation과 Hubbard
+band의 dynamical spectral weight까지 기술하려면 dynamical 평균장
+theory (DMFT)와 같은 방법이 필요하다. DFT+$U$는 Hubbard interaction의
+static, orbital-dependent 평균장 correction으로 이해하는 것이 가장
+안전하다.
+
+\subsection{\texorpdfstring{$U$}{U}의 선택과 방법의 한계}
+
+$U$는 보편적인 원소 상수가 아니다. 그 값은 oxidation state, chemical
+environment, screening channel, 상관 부분공간와 projector의 공간적
+범위, 그리고 사용한 double-counting convention에 의존한다. 실무에서는
+실험값에 맞추어 선택하기도 하지만, constrained DFT, constrained random-phase
+approximation 또는 linear-response 방법으로 같은 계산 정의 안에서
+$U$를 구하는 것이 더 체계적이다 \cite{CococcioniDeGironcoli2005}. 서로 다른
+code나 pseudopotential에서 얻은 $U$를 projector 정의를 확인하지 않고
+그대로 옮겨 쓰면 안 된다.
+
+DFT+$U$ 계산을 해석할 때에는 다음 한계를 기억해야 한다.
+\begin{enum}
+  \item 결과는 상관 부분공간, $U$, $J$와 double counting의 선택에
+  의존한다. 특히 metal--ligand charge-transfer energy가 중요한 물질에서는
+  metal $d$ orbital만 보정하는 것이 충분하지 않을 수 있다.
+  \item 여러 orbital occupation과 magnetic order에 대응하는 metastable
+  자체 일관 solution이 존재할 수 있다. 서로 다른 초기 occupation과
+  spin configuration을 시험해야 한다.
+  \item DFT+$U$가 여는 Kohn--Sham gap을 곧바로 정확한 fundamental gap 또는
+  optical gap과 동일시할 수 없다. Total-energy difference, derivative
+  discontinuity와 excitonic effect는 별도의 문제이다.
+  \item 정적 DFT+$U$는 quasiparticle mass enhancement, incoherent Hubbard
+  band, 온도에 따른 spectral-weight transfer와 paramagnetic local-moment
+  dynamics를 일반적으로 재현하지 못한다.
+  \item 구조 최적화, force 또는 phonon을 계산할 때에는 점유 행렬와
+  projector의 원자 위치 의존성을 포함한 일관된 DFT+$U$ force를 사용해야
+  하며, 구조가 크게 변하면 적절한 $U$도 다시 검토해야 한다.
+\end{enum}
+
+요약하면, 일차원 수소 사슬의 half-filled band는 독립전자 이론에서 임의의
+유한한 hopping에 대해 금속으로 남는다. On-site Coulomb 반발은 double
+occupation에 비용을 부과하여 charge fluctuation을 억제하고 Mott gap을
+만든다. 같은 물리는 해리된 $\mathrm{H}_2$에서 ionic configuration과
+fractional-spin occupation을 억제한다. Hubbard 모형은 이 $t$와 $U$의
+경쟁을 최소 다체 해밀토니안으로 표현하고, DFT+$U$는 그 정적
+orbital-dependent 효과를 선택된 Kohn--Sham subspace에 실용적으로
+도입한다.

@@ -1,5 +1,5 @@
 \chapter{양자역학 및 고체물리 복습}
-\section{1차원 Bloch 정리와 에너지 밴드 구조}
+\section{1차원 Bloch 정리와 에너지 띠 구조}
 
 고체물리에서 다루는 고체는 보통 주기적인 결정 구조를 가지고 있으며, 이러한 주기성을 이용하여 전자의 파동함수를 기술할 수 있다. 실제 고체에는 불순물이나 결함이 존재하고, 무한히 반복되는 결정 구조가 아니라 유한한 크기를 가지고 있다. 하지만, 고체의 크기가 충분히 크고, 순도가 높으며, 경계면에서 충분히 떨어진 중심부를 기술하고자 하는 경우에는 주기성을 가정하는 것이 가능하다. 이러한 주기성을 가정하면, 전자의 파동함수는 Bloch 정리에 의해 훨씬 쉽게 기술할 수 있다.
 
@@ -60,6 +60,8 @@
     여기서 $u_k(x)$는 주기적 함수로서, $u_k(x+a) = u_k(x)$를 만족한다. 이는 Bloch 정리의 결론과 일치한다.
 \end{proof}
 
+\subsection{운동량 공간에서의 Bloch 정리}
+
 위의 증명은 수학적으로 깔끔하다. 한편, 수학적으로는 조금 덜 깔끔하지만, 실제 고체물리에서 Bloch 정리를 이용해 계산을 진행할 때 유용한 증명이 있다.~\cite{Ashcroft76}
 
 \begin{proof}[Bloch 정리의 두번째 증명]
@@ -75,7 +77,7 @@
         \hat{H} = \frac{\hat{p}^2}{2m} + V(x)
     \end{equation}
 
-    퍼텐셜이 주기적이므로, V(x)는 아래와 같이 푸리에 급수로 쓸 수 있다.
+    퍼텐셜이 주기적이므로, $V(x)$는 아래와 같이 푸리에 급수로 쓸 수 있다.
 
     \begin{equation}
         V(x) = \sum_G e^{iGx} \, \tilde{V}(G), \,\, G = \frac{2\pi n}{a} \,\, (n \in \ZZ)
@@ -153,6 +155,8 @@
     가 되어 증명이 끝난다.
 \end{proof}
 
+\subsection{$k$별 고유값 문제와 에너지 띠}
+
 위의 두번째 증명은 실제로 고체물리에서 평면파 기저를 가지고 계산을 진행할 때 매우 유용하다. 또한 Bloch 정리가 왜 주기성을 가지고 있을 때 유용한 정리인지 보여준다. 매우 큰 행렬을 다루는 문제를, 각 $k$에 대해 작은 행렬을 다루는 문제로 바꾸어 주기 때문이다.
 
 이렇게 Bloch 정리를 이용하면 전체 슈뢰딩거 방정식의 고유값 문제를, 각 $k$에 대해 작은 고유값 문제로 나누어 풀 수 있다.
@@ -170,11 +174,12 @@
 \end{equation}
 가 된다.
 
-각 $k$에 대해 고유값 문제를 풀면, 고유값 $E_{nk}$를 얻을 수 있으며, $k \in [-\pi / a, +\pi /a)$에 대해 $E_{nk}$를 그린 것을 전자의 밴드 구조라고 한다. 이때 $n$은 밴드 인덱스, $k$는 crystal momentum이다.
+각 $k$에 대해 고유값 문제를 풀면, 고유값 $E_{nk}$를 얻을 수 있으며, $k \in [-\pi / a, +\pi /a)$에 대해 $E_{nk}$를 그린 것을 전자의 띠 구조라고 한다. 이때 $n$은 밴드 인덱스, $k$는 결정 운동량이다.
 
-\section{3차원 Bloch 정리와 Brillouin zone}
+\section{3차원 Bloch 정리와 Brillouin 영역}
+\subsection{결정 격자와 역격자}
 
-이제 3차원 Bloch 정리를 살펴보자. 3차원 Bloch 정리는 1차원 Bloch 정리와 거의 동일하다. 다만, 1차원에서의 주기적 퍼텐셜이 3차원에서는 결정 격자에 따라 주기적이라는 점이 다르다.
+이제 3차원 Bloch 정리를 살펴본다. 3차원 Bloch 정리는 1차원 Bloch 정리와 거의 동일하다. 다만 1차원의 주기적 퍼텐셜이 3차원에서는 결정 격자의 주기성을 따른다는 점이 다르다.
 
 주기적인 결정 구조는 아래와 같이 정의된다.
 
@@ -205,6 +210,8 @@
     V(\vb{r}) = \sum_{\vb{G}} e^{i \vb{G} \cdot \vb{r}} \tilde{V}(\vb{G})
 \end{equation}
 
+\subsection{Wigner--Seitz cell과 Brillouin 영역}
+
 한편, 주어진 격자의 Wigner-Seitz cell은 아래와 같이 정의된다.
 
 \begin{df}
@@ -218,7 +225,8 @@
 
 즉, Wigner-Seitz cell은 격자점에서 가장 가까운 점들의 집합이다. Wigner-Seitz cell은 결정 격자에 대해 유일하게 정의된다.
 
-주어진 격자에 대해서, 그 역격자의 Wigner-Seitz cell은 (1st) Brillouin zone이라고 한다. 즉, (1st) Brillouin zone은 역격자에 대해 정의된 Wigner-Seitz cell이다. 이 Brillouin zone이 중요한 이유는, Bloch 정리에 의해 $\vb{k}$와 $\vb{k+G}$는 중복되는 벡터이므로, $\vb{k}$를 Brillouin zone 안으로 제한할 수 있다는 점이다. 따라서, Bloch 정리에 의해 전자의 밴드 구조는 Brillouin zone 안에서 정의된다.
+주어진 격자에 대해서, 그 역격자의 Wigner-Seitz cell은 (1st) Brillouin 영역이라고 한다. 즉, (1st) Brillouin 영역은 역격자에 대해 정의된 Wigner-Seitz cell이다. 이 Brillouin 영역이 중요한 이유는, Bloch 정리에 의해 $\vb{k}$와 $\vb{k+G}$는 중복되는 벡터이므로, $\vb{k}$를 Brillouin 영역 안으로 제한할 수 있다는 점이다. 따라서, Bloch 정리에 의해 전자의 띠 구조는 Brillouin 영역 안에서 정의된다.
+
 
 따라서, 3차원 Bloch 정리는 아래와 같이 쓸 수 있다.
 
@@ -233,7 +241,7 @@
     \begin{equation}
         \psi_{\vb{k}}(\vb{r}) = e^{i\vb{k}\cdot\vb{r}} u_{\vb{k}}(\vb{r})
     \end{equation}
-    여기서 $u_{\vb{k}}(\vb{r})$는 주기적 함수로서, $u_{\vb{k}}(\vb{r}+\vb{R}) = u_{\vb{k}}(\vb{r})$를 만족한다. 즉, 전자의 파동함수는 평면파와 주기적 함수의 곱으로 표현될 수 있다. 이 때 $\vb{k}$는 Brillouin zone 안에 속하는 벡터로 제한할 수 있다.
+    여기서 $u_{\vb{k}}(\vb{r})$는 주기적 함수로서, $u_{\vb{k}}(\vb{r}+\vb{R}) = u_{\vb{k}}(\vb{r})$를 만족한다. 즉, 전자의 파동함수는 평면파와 주기적 함수의 곱으로 표현될 수 있다. 이 때 $\vb{k}$는 Brillouin 영역 안에 속하는 벡터로 제한할 수 있다.
 \end{thm}
 
 이 때, 파동함수의 주기적인 부분 $u_{\vb{k}}(\vb{r})$은 아래와 같이 역격자 벡터 $\vb{G}$에 대해 푸리에 급수로 전개될 수 있다.
@@ -246,11 +254,12 @@
     \qty(\frac{(\vb{k}+\vb{G})^2}{2m} - E_{n\vb{k}})\tilde{u}_{n\vb{k}}(\vb{G}) + \sum_{\vb{G'}} \tilde{V}(\vb{G}-\vb{G'}) \tilde{u}_{n\vb{k}}(\vb{G'}) = 0
 \end{equation}
 
-\section{Tight-binding model과 에너지 밴드 구조}
+\section{Tight-binding model과 에너지 띠 구조}
+\subsection{일차원 단일 오비탈 모형}
 
-이번 단원에서는 tight-binding model을 이용하여 에너지 밴드 구조를 계산하는 방법을 살펴보자. Tight-binding model은 원자 오비탈을 가지고 주기적 퍼텐셜 내의 전자의 파동함수를 구성하는 방법이다. 즉, 원자 오비탈을 이용하는 것이 유효할 정도로 전자가 원자에 국소화되어 있는 경우에 유용하다.
+이 절에서는 tight-binding model을 이용하여 에너지 띠 구조를 계산하는 방법을 살펴본다. Tight-binding model은 원자 오비탈로 주기적 퍼텐셜 속 전자의 파동함수를 구성하는 방법이다. 따라서 원자 오비탈을 기저로 사용하는 것이 타당할 정도로 전자가 원자에 국소화된 경우에 유용하다.
 
-간단한 예시로 1차원에 수소 원자가 격자 상수 $a$로 주기적으로 배열되어 있다고 생각해보자. 만약 $a$가 매우 큰 경우에는, 각 수소 원자의 전자는 거의 독립적으로 존재하며, 각 원자에 대해 $1s$ 오비탈을 가진다. 이때, $n$번째 원자에 대해 $1s$ 오비탈을 $\phi_n(x)$라고 하자. 
+간단한 예로, 수소 원자가 격자 상수 $a$를 갖고 일차원에 주기적으로 배열된 계를 생각한다. $a$가 매우 크면 각 수소 원자의 전자는 거의 독립적으로 존재하며 각 원자에서 $1s$ 오비탈을 점유한다. 이때 $n$번째 원자의 $1s$ 오비탈을 $\phi_n(x)$라고 하자.
 
 이 상태에서 격자 상수 $a$를 조금씩 줄이면, 각 원자의 전자가 옆의 원자핵을 느끼게 되면서 $1s$ 오비탈의 에너지가 변하게 된다. Tight-binding model은 이러한 변화를 고려하여, 전자의 파동함수를 각 원자 오비탈의 선형 결합으로 표현한다. 즉, 전자의 파동함수 $\psi_k(x)$는 아래와 같이 쓸 수 있다.
 \begin{equation}
@@ -262,7 +271,7 @@
     \psi_k(x+a) = \frac{1}{\sqrt{N}} \sum_n e^{ikna} \phi_n(x+a) = \frac{1}{\sqrt{N}} \sum_n e^{ikna} \phi_{n-1}(x) = e^{ika} \frac{1}{\sqrt{N}} \sum_m e^{ikma} \phi_m(x) = e^{ika} \psi_k(x)
 \end{equation}
 
-이제 nearest neighbor approximation을 적용하여, $\hat{H}$을 $n$번째 원자와 인접한 원자들에 대해서만 고려하자. 즉,
+이제 최근접 이웃 근사을 적용하여, $\hat{H}$을 $n$번째 원자와 인접한 원자들에 대해서만 고려하자. 즉,
 \begin{equation}
     \mel{\phi_m}{\hat{H}}{\phi_n} = 0, \quad |m-n| > 1
 \end{equation}
@@ -272,7 +281,7 @@ $\mel{\phi_{n-1}}{\hat{H}}{\phi_n} = \mel{\phi_{n+1}}{\hat{H}}{\phi_n} = t$라�
     \braket{\phi_m}{\phi_n} = 0, \quad |m-n| > 1
 \end{equation}
 
-$\braket{\phi_{n-1}}{\phi_n} = \braket{\phi_{n+1}}{\phi_n} = S$라고 하자. 그러면, 
+$\braket{\phi_{n-1}}{\phi_n} = \braket{\phi_{n+1}}{\phi_n} = S$라고 하자. 그러면,
 \begin{align}
 \begin{split}
     \mel{\psi_k}{\hat{H}}{\psi_k} &= E_0 + \frac{1}{N} \sum_{m \neq n} e^{ikna} e^{-ikma} \mel{\phi_m}{\hat{H}}{\phi_n} \\ &= E_0 + \frac{1}{N}\sum_n e^{ikna} e^{-ik(n+1)a} \mel{\phi_{n+1}}{\hat{H}}{\phi_n} + \frac{1}{N}\sum_n e^{ikna} e^{-ik(n-1)a} \mel{\phi_{n-1}}{\hat{H}}{\phi_n} \\ &= E_0 + \frac{1}{N}\sum_n e^{-ika} \mel{\phi_{n+1}}{\hat{H}}{\phi_n} + \frac{1}{N}\sum_n e^{ika} \mel{\phi_{n-1}}{\hat{H}}{\phi_n} \\ &= E_0 + 2t \cos(ka)
@@ -289,42 +298,93 @@ $\braket{\phi_{n-1}}{\phi_n} = \braket{\phi_{n+1}}{\phi_n} = S$라고 하자. �
     E(k) = \frac{\mel{\psi_k}{\hat{H}}{\psi_k}}{\braket{\psi_k}{\psi_k}} \approx E_0 + 2t \cos(ka)
 \end{equation}
 
-위의 결과를 분석해보자.
+위의 결과를 분석하면 다음과 같다.
 \begin{obs}
-(1D Tight-binding model의 결과 분석)
+(1D tight-binding model의 결과 분석)
 \begin{enumerate}
-    \item $t$는 한 원자의 오비탈과 인접한 원자의 오비탈 사이의 해밀토니안 행렬 성분이므로, 한 원자에서 다른 원자로 넘어가는 느낌을 살려서 hopping parameter라고 부른다. Hopping parameter의 부호는 원자 오비탈의 모양에 따라 달라진다. 우리가 생각한 $1s$ 오비탈의 경우에는 $t < 0$이다. (왜 그런가?)
+    \item $t$는 한 원자의 오비탈과 인접한 원자의 오비탈 사이의 해밀토니안 행렬 성분이며 hopping parameter라고 부른다. Hopping parameter의 부호는 원자 오비탈의 모양과 위상 규약에 따라 달라진다. 여기서 생각한 $1s$ 오비탈의 경우에는 $t < 0$이다. (왜 그런가?)
     \item 원자에서는 $E_0$ 하나만 있던 에너지가, $k$ 값에 따라서 $[E_0 - 2t, E_0 + 2t]$로 에너지가 갈라지게 된다. $k=0$에서는 인접한 원자 사이의 오비탈의 부호가 서로 같은 bonding 상태가 되어 에너지가 낮아지고, $k = \pi / a$에서는 인접한 원자 사이의 오비탈의 부호가 서로 다른 anti-bonding 상태가 되어 에너지가 높아진다.
-    \item $E(k)$는 $2\pi /a$의 주기를 가지는 주기함수이다. 즉, Brillouin zone 안에서만 $E(k)$를 그리면 충분하다.
+    \item $E(k)$는 $2\pi /a$의 주기를 가지는 주기함수이다. 즉, Brillouin 영역 안에서만 $E(k)$를 그리면 충분하다.
 \end{enumerate}
 \end{obs}
 
-조금 더 복잡한 예시로 graphene을 생각해보자. Graphene은 2차원 육각형 격자 구조를 가지며, 각 격자점에는 탄소 원자가 존재한다. Graphene의 단위 격자는 두 개의 탄소 원자를 포함하고 있으며, 이를 A와 B sublattice라고 부른다. Tight-binding model을 이용하여 Graphene의 에너지 밴드 구조를 계산할 수 있다.
+\subsection{여러 오비탈 기저와 일반화 고유값 문제}
+
+단위세포마다 여러 개의 원자 오비탈이 있으면 하나의 Bloch 합만으로는 파동함수를 나타낼 수 없다. 단위세포 안의 오비탈을 $\alpha=1,\ldots,M$으로 표시하고, 각 오비탈로 만든 Bloch 합을 $\ket{\phi_{\alpha\vb{k}}}$라고 하자. 주어진 $\vb{k}$에서 시험 파동함수는
+\begin{equation}
+    \ket{\psi_{n\vb{k}}}
+    = \sum_{\alpha=1}^{M} c_{\alpha n}(\vb{k})
+      \ket{\phi_{\alpha\vb{k}}}
+\end{equation}
+으로 전개할 수 있다. 여기서 $n$은 band index이고, $c_{\alpha n}(\vb{k})$는 각 오비탈의 혼합 계수이다. 원자 오비탈은 일반적으로 서로 직교하지 않으므로 해밀토니안 행렬과 겹침 행렬을 각각
+\begin{equation}
+    H_{\alpha\beta}(\vb{k})
+    = \mel{\phi_{\alpha\vb{k}}}{\hat H}{\phi_{\beta\vb{k}}},
+    \qquad
+    S_{\alpha\beta}(\vb{k})
+    = \braket{\phi_{\alpha\vb{k}}}{\phi_{\beta\vb{k}}}
+\end{equation}
+로 정의해야 한다. 이 기저에서 에너지 기댓값은
+\begin{equation}
+    E[\mathbf{c}]
+    = \frac{\mathbf{c}^{\dagger}\mathbf{H}(\vb{k})\mathbf{c}}
+    {\mathbf{c}^{\dagger}\mathbf{S}(\vb{k})\mathbf{c}}
+\end{equation}
+이다.
+
+변분 원리에 따르면 고유상태에서 이 에너지는 계수의 임의의 변화에 대해 정상값을 가져야 한다. 정규화 조건 $\mathbf{c}^{\dagger}\mathbf{S}\mathbf{c}=1$을 Lagrange 승수 $E$로 부과하면
+\begin{equation}
+    \mathcal{L}
+    = \mathbf{c}^{\dagger}\mathbf{H}\mathbf{c}
+    -E\qty(\mathbf{c}^{\dagger}\mathbf{S}\mathbf{c}-1)
+\end{equation}
+을 얻는다. $c_{\alpha}^{*}$와 $c_{\alpha}$를 독립적인 변분 변수로 취급하여 $\partial\mathcal{L}/\partial c_{\alpha}^{*}=0$을 적용하면
+\begin{equation}
+    \sum_{\beta=1}^{M}
+    \qty[H_{\alpha\beta}(\vb{k})
+    -E_n(\vb{k})S_{\alpha\beta}(\vb{k})]
+    c_{\beta n}(\vb{k})=0
+\end{equation}
+이 된다. 따라서 행렬 형식으로는
+\begin{equation}
+    \boxed{\mathbf{H}(\vb{k})\mathbf{c}_n(\vb{k})
+    =E_n(\vb{k})\mathbf{S}(\vb{k})\mathbf{c}_n(\vb{k})}
+    \label{eq:tight-binding-generalized-eigenvalue}
+\end{equation}
+을 얻는다. 계수 벡터 $\mathbf{c}_n$을 간단히 $\boldsymbol{\psi}_n$로 표기하면 흔히 쓰는 $\mathbf{H}\boldsymbol{\psi}=E\mathbf{S}\boldsymbol{\psi}$와 같은 식이다. 비자명한 해가 존재하려면
+\begin{equation}
+    \det\qty[\mathbf{H}(\vb{k})-E_n(\vb{k})\mathbf{S}(\vb{k})]=0
+\end{equation}
+이어야 한다. 오비탈 기저가 직교하면 $\mathbf{S}=\mathbf{I}$이므로 보통의 고유값 문제 $\mathbf{H}\mathbf{c}=E\mathbf{c}$로 환원된다. 반면 비직교 기저에서는 $\mathbf{S}$를 임의로 무시하면 고유값과 고유벡터가 달라질 수 있으므로 일반화 고유값 문제를 풀어야 한다.
+
+\subsection{그래핀의 tight-binding model}
+
+조금 더 복잡한 예로 그래핀을 생각한다. 그래핀은 이차원 육각형 격자 구조를 가지며 각 격자점에 탄소 원자가 존재한다. 그래핀의 단위세포는 두 개의 탄소 원자를 포함하며, 이를 A와 B 부분격자라고 부른다. Tight-binding model을 이용하면 그래핀의 에너지 띠 구조를 계산할 수 있다.
 
 \begin{figure}[!ht]
     \centering
     \includegraphics{chapter1/graphene_lattice_figure/graphene_lattice.pdf}
-    \caption{Graphene의 격자 구조}
+    \caption{그래핀의 격자 구조}
 \end{figure}
 
-위의 그림에서 격자 벡터 $\vb{a}_1 = (a, 0)$, $\vb{a}_2 = (-a/2, \sqrt{3}a/2)$로 두자. 그렇게 되면 A sublattice의 탄소 원자 위치는 $\boldsymbol{\tau}_A = (0, 0)$이고, B sublattice의 탄소 원자 위치는 $\boldsymbol{\tau}_B = (0, a/\sqrt{3}) = \vb{a}_1/3 + 2\vb{a}_2/3$이다.
+위의 그림에서 격자 벡터 $\vb{a}_1 = (a, 0)$, $\vb{a}_2 = (-a/2, \sqrt{3}a/2)$로 두자. 그렇게 되면 A 부분격자의 탄소 원자 위치는 $\boldsymbol{\tau}_A = (0, 0)$이고, B 부분격자의 탄소 원자 위치는 $\boldsymbol{\tau}_B = (0, a/\sqrt{3}) = \vb{a}_1/3 + 2\vb{a}_2/3$이다.
 
-이제 각 탄소 원자마다 $2p_z$ 오비탈 $\phi(\vb{r})$을 가지고 있다고 하자. $2p_z$ 오비탈의 에너지를 $E_0$라 하자. A sublattice의 $2p_z$ 오비탈로 구성된 Bloch 상태는 아래와 같이 쓸 수 있다.
+이제 각 탄소 원자마다 $2p_z$ 오비탈 $\phi(\vb{r})$을 가지고 있다고 하자. $2p_z$ 오비탈의 에너지를 $E_0$라 하자. A 부분격자의 $2p_z$ 오비탈로 구성된 Bloch 상태는 아래와 같이 쓸 수 있다.
 \begin{equation}
     \psi_{\vb{k}}^{A}(\vb{r}) = \frac{1}{\sqrt{N}} \sum_{\vb{R}} e^{i\vb{k} \cdot\vb{R}} \phi_A(\vb{r} - \boldsymbol{\tau}_A - \vb{R})
 \end{equation}
 
-B sublattice의 $2p_z$ 오비탈로 구성된 Bloch 상태는 아래와 같이 쓸 수 있다.
+B 부분격자의 $2p_z$ 오비탈로 구성된 Bloch 상태는 아래와 같이 쓸 수 있다.
 \begin{equation}
     \psi_{\vb{k}}^{B}(\vb{r}) = \frac{1}{\sqrt{N}} \sum_{\vb{R}} e^{i\vb{k} \cdot\vb{R}} \phi_B(\vb{r} - \boldsymbol{\tau}_B - \vb{R})
 \end{equation}
 
-전자의 파동함수는 두 sublattice의 Bloch 상태의 선형 결합으로 표현될 수 있다.
+전자의 파동함수는 두 부분격자의 Bloch 상태의 선형 결합으로 표현될 수 있다.
 \begin{equation}
     \psi_{\vb{k}}(\vb{r}) = c_A \psi_{\vb{k}}^{A}(\vb{r}) + c_B \psi_{\vb{k}}^{B}(\vb{r})
 \end{equation}
 
-각 탄소원자를 살펴보면, 3개의 인접한 탄소원자가 존재한다. 따라서 nearest neighbor approximation을 적용하면, 각 sublattice의 Bloch 상태를 기저로 해서 해밀토니안 행렬을 구성할 수 있다.
+각 탄소원자를 살펴보면, 3개의 인접한 탄소원자가 존재한다. 따라서 최근접 이웃 근사을 적용하면, 각 부분격자의 Bloch 상태를 기저로 해서 해밀토니안 행렬을 구성할 수 있다.
 \begin{align}
 \begin{split}
     \mel{\psi_{\vb{k}}^{A}}{\hat{H}}{\psi_{\vb{k}}^{A}} &= E_0, \\
@@ -335,7 +395,7 @@ B sublattice의 $2p_z$ 오비탈로 구성된 Bloch 상태는 아래와 같이 �
 \end{split}
 \end{align}
 
-($t$는 왜 실수로 둘 수 있는가?) 여기서 $\boldsymbol{\delta}_j$는 A sublattice의 탄소원자에서 B sublattice의 인접한 3개의 탄소원자로 향하는 벡터이다. 즉,
+($t$는 왜 실수로 둘 수 있는가?) 여기서 $\boldsymbol{\delta}_j$는 A 부분격자의 탄소원자에서 B 부분격자의 인접한 3개의 탄소원자로 향하는 벡터이다. 즉,
 \begin{align}
 \begin{split}
     \boldsymbol{\delta}_1 &= \frac{\vb{a}_1}{3} + \frac{2\vb{a}_2}{3} = (0, \frac{a}{\sqrt{3}}), \\
@@ -344,31 +404,33 @@ B sublattice의 $2p_z$ 오비탈로 구성된 Bloch 상태는 아래와 같이 �
 \end{split}
 \end{align}
 
-이 해밀토니안 행렬을 대각화하면, 전자의 에너지 밴드 구조를 얻을 수 있다.
+이 해밀토니안 행렬을 대각화하면 전자의 에너지 띠 구조를 얻을 수 있다.
 \begin{equation}
     E_{\pm}(\vb{k}) = E_0 \pm t |f(\vb{k})|
 \end{equation}
 
-이 밴드 구조를 Brillouin zone 안에서 그려보자. 보통 2차원 이상 Brillouin zone의 경우, 특별히 중요한 점들을 high-symmetry point라고 부른다. 
+이 띠 구조를 Brillouin 영역 안에 나타낸다. 일반적으로 이차원 이상의 Brillouin 영역에서 특별히 중요한 점을 고대칭점이라고 부른다.
 \begin{figure}[!ht]
     \centering
     \begin{subfigure}{0.45\textwidth}
         \centering
         \includegraphics[width=\linewidth]{chapter1/graphene_reciprocal_figure/graphene_reciprocal.pdf}
-        \subcaption{Graphene의 Brillouin zone과 high-symmetry point}
+        \subcaption{그래핀의 Brillouin 영역과 고대칭점}
     \end{subfigure}
     \begin{subfigure}{0.45\textwidth}
         \centering
         \includegraphics[width=\linewidth]{chapter1/graphene_band/graphene_band.pdf}
-        \subcaption{Graphene의 밴드 구조}
+        \subcaption{그래핀의 띠 구조}
     \end{subfigure}
-    \caption{Graphene의 Brillouin zone과 밴드 구조}
+    \caption{그래핀의 Brillouin 영역과 띠 구조}
 \end{figure}
 
-Graphene의 경우, 역격자 벡터는 $\vb{b}_1 = (2\pi / a, 2 \pi / (\sqrt{3}a))$와 $\vb{b}_2 = (0, 4\pi / (\sqrt{3}a))$로 잡을 수 있다. 이 역격자에서 Brillouin zone은 육각형이며, 그 안에 $\Gamma$, $K$, $M$ 등의 high-symmetry point가 존재한다. 이 점들을 연결한 경로를 따라 에너지 밴드 구조를 그리면, 전자의 에너지 밴드 구조를 시각적으로 확인할 수 있다.
+그래핀의 경우, 역격자 벡터는 $\vb{b}_1 = (2\pi / a, 2 \pi / (\sqrt{3}a))$와 $\vb{b}_2 = (0, 4\pi / (\sqrt{3}a))$로 잡을 수 있다. 이 역격자에서 Brillouin 영역은 육각형이며, 그 안에 $\Gamma$, $K$, $M$ 등의 고대칭점이 존재한다. 이 점들을 연결한 경로를 따라 에너지 띠 구조를 그리면 전자의 에너지 띠 구조를 시각적으로 확인할 수 있다.
 
-밴드 구조를 그린 결과는 위와 같다. (${\rm TEX/chapter1/graphene\_band/graphene\_band.py}$에 있는 코드를 이용하여 그린다.)
-밴드 구조를 보면 K point에서 두 밴드가 만나는 것을 볼 수 있다. 이 점 근처에서 밴드 구조를 보기 위해, K point 근처에서 $\vb{k} = \vb{K} + \vb{q}$라고 두고, $|\vb{q}| \ll |\vb{K}|$라고 하자. 이 때, $\vb{K} = (4\pi/(3a), 0) = 2\vb{b}_1 / 3 - \vb{b}_2/3$이다. 그러면,
+띠 구조를 그린 결과는 위와 같다. (${\rm TEX/chapter1/그래핀\_band/그래핀\_band.py}$에 있는 코드를 이용하여 그린다.)
+\subsection{Dirac point와 pseudospin}
+
+띠 구조를 보면 K point에서 두 밴드가 만나는 것을 볼 수 있다. 이 점 근처에서 띠 구조를 보기 위해, K point 근처에서 $\vb{k} = \vb{K} + \vb{q}$라고 두고, $|\vb{q}| \ll |\vb{K}|$라고 하자. 이 때, $\vb{K} = (4\pi/(3a), 0) = 2\vb{b}_1 / 3 - \vb{b}_2/3$이다. 그러면,
 \begin{align}
 \begin{split}
     f(\vb{K}+\vb{q})
@@ -386,24 +448,24 @@ Graphene의 경우, 역격자 벡터는 $\vb{b}_1 = (2\pi / a, 2 \pi / (\sqrt{3}
 \begin{equation}
     E_{\pm}(\vb{K}+\vb{q}) \approx E_0 \pm \frac{\sqrt{3}at}{2} |\vb{q}|
 \end{equation}
-가 되어 K point 근처에서는 원뿔 모양의 선형적인 밴드 구조를 가지게 된다. 이러한 점을 Dirac point라고 부른다. Dirac point 근처에서는 전자의 에너지와 운동량이 선형적으로 연결되어, 마치 질량이 없는 입자처럼 행동하며 ($E = pc$), graphene의 여러 흥미로운 물리적 특성의 원인이 된다.
+가 되어 K point 근처에서는 원뿔 모양의 선형적인 띠 구조를 가지게 된다. 이러한 점을 Dirac 점라고 부른다. Dirac 점 근처에서는 전자의 에너지와 운동량이 선형적으로 연결되어, 마치 질량이 없는 입자처럼 행동하며 ($E = pc$), 그래핀의 여러 흥미로운 물리적 특성의 원인이 된다.
 
 \begin{exer}
-    (Graphene의 Dirac point 근처에서의 pseudospin)
+    (그래핀의 Dirac 점 근처에서의 pseudospin)
 
-    Graphene에서 전자의 파동함수는 두 sublattice의 Bloch 상태의 선형 결합으로 표현된다. 즉,
+    그래핀에서 전자의 파동함수는 두 부분격자의 Bloch 상태의 선형 결합으로 표현된다. 즉,
     \begin{equation}
         \psi_{\vb{k}}(\vb{r}) = c_A \psi_{\vb{k}}^{A}(\vb{r}) + c_B \psi_{\vb{k}}^{B}(\vb{r})
     \end{equation}
 
-    각 $\vb{k}$에 대해, 두 sublattice의 Bloch 상태를 기저로 하면, 전자의 파동함수는 2차원 벡터로 표현될 수 있다.
+    각 $\vb{k}$에 대해, 두 부분격자의 Bloch 상태를 기저로 하면, 전자의 파동함수는 2차원 벡터로 표현될 수 있다.
     \begin{equation}
         \Psi_{\vb{k}} = \begin{pmatrix} c_A \\ c_B \end{pmatrix}
     \end{equation}
 
-    각 $\vb{k}$에 대해 정의되는 2차원 힐베르트 공간을 가지고, 전자의 spin 1/2이 가지는 2차원 힐베르트 공간에 빗대어서 pseudospin이라고 부른다. 즉, pseudospin은 sublattice degree of freedom을 나타내는 양자수이다.
+    각 $\vb{k}$에 대해 정의되는 2차원 힐베르트 공간을 가지고, 전자의 spin 1/2이 가지는 2차원 힐베르트 공간에 빗대어서 pseudospin이라고 부른다. 즉, pseudospin은 부분격자 degree of freedom을 나타내는 양자수이다.
 
-    (a) 이 기저에서 graphene의 해밀토니안을 아래와 같이 쓸 수 있음으로 보이시오.
+    (a) 이 기저에서 그래핀의 해밀토니안을 아래와 같이 쓸 수 있음으로 보이시오.
     \begin{equation}
         \hat{H}_{\vb{k}} = E_0 \mathbb{I} + t \qty[\Re f(\vb{k}) \sigma_x - \Im f(\vb{k}) \sigma_y] 
     \end{equation}
@@ -413,9 +475,9 @@ Graphene의 경우, 역격자 벡터는 $\vb{b}_1 = (2\pi / a, 2 \pi / (\sqrt{3}
     \begin{equation}
         \hat{H}_{\vb{K}+\vb{q}} \approx E_0 \mathbb{I} - \frac{\sqrt{3}at}{2} \vb{q} \cdot \boldsymbol{\sigma}
     \end{equation}
-    여기서 $\boldsymbol{\sigma} = (\sigma_x, \sigma_y)$이다. 이 해밀토니안은 전자의 crystal momentum $\vb{q}$와 pseudospin $\boldsymbol{\sigma}$가 서로 연결되어 있음을 보여준다.
+    여기서 $\boldsymbol{\sigma} = (\sigma_x, \sigma_y)$이다. 이 해밀토니안은 전자의 결정 운동량 $\vb{q}$와 pseudospin $\boldsymbol{\sigma}$가 서로 연결되어 있음을 보여준다.
 
-    (c) 위의 해밀토니안을 대각화하여, K point 근처에서 전자의 에너지 밴드 구조와 고유값을 구하시오.
+    (c) 위의 해밀토니안을 대각화하여, K point 근처에서 전자의 에너지 띠 구조와 고유값을 구하시오.
     \begin{equation}
         E_{\pm}(\vb{K}+\vb{q}) \approx E_0 \pm \frac{\sqrt{3}at}{2} |\vb{q}|
     \end{equation}
@@ -424,9 +486,9 @@ Graphene의 경우, 역격자 벡터는 $\vb{b}_1 = (2\pi / a, 2 \pi / (\sqrt{3}
     \end{equation}
     여기서 $\theta_{\vb{q}} = \tan^{-1}(q_y/q_x)$이다.
 
-    (d) 위의 결과를 이용하여, K point 근처에서 전자의 pseudospin을 crystal momentum $\vb{q}$의 함수로 구하시오.
+    (d) 위의 결과를 이용하여, K point 근처에서 전자의 pseudospin을 결정 운동량 $\vb{q}$의 함수로 구하시오.
     \begin{equation}
         \langle \boldsymbol{\sigma} \rangle_{\pm}(\vb{q}) = \mp \qty(\cos\theta_{\vb{q}}, \sin\theta_{\vb{q}})
     \end{equation}
-    즉, K point 근처에서 전자의 pseudospin은 crystal momentum $\vb{q}$의 방향과 연결되어 있으며, 두 밴드에서 서로 반대 방향을 가리킨다. 이러한 특성을 pseudospin-momentum locking이라고 부른다.
+    즉, K point 근처에서 전자의 pseudospin은 결정 운동량 $\vb{q}$의 방향과 연결되어 있으며, 두 밴드에서 서로 반대 방향을 가리킨다. 이러한 특성을 pseudospin-momentum locking이라고 부른다.
 \end{exer}

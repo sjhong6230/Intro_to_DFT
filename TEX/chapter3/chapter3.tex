@@ -1,5 +1,6 @@
 \chapter{평면파 밀도 범함수 이론}
 \section{평면파 밀도 범함수 이론의 기본 개념}
+\subsection{평면파 기저와 Kohn--Sham 방정식}
 이제 이론적인 토대는 마무리되었으므로, 본 장에서는 평면파를 이용한 실제 밀도 범함수 이론 계산이 어떻게 진행되는지에 대해 알아본다. 밀도 범함수 이론 계산에서 결국 제일 중요한 부분은 Kohn-Sham 방정식의 해를 구하는 것이다.
 
 Kohn-Sham 방정식의 해를 구할 때는 보통 기저 함수를 잡고 풀게 된다. 학계에서 사용하는 밀도 범함수 이론 계산 소프트웨어는 크게 두 가지로 나눌 수 있다. 하나는 VASP이나 Quantum ESPRESSO와 같이 평면파를 기저 함수로 사용하는 소프트웨어이고, 다른 하나는 Siesta와 같이 국소화된 기저 함수를 사용하는 소프트웨어이다. 이 중 평면파를 사용하는 소프트웨어가 더 많이 사용되고 있으므로, 본 장에서는 평면파를 기저 함수로 사용하는 밀도 범함수 이론 계산에 대해 알아본다.
@@ -12,89 +13,105 @@ Kohn-Sham 방정식의 해를 구할 때는 보통 기저 함수를 잡고 풀�
 
 위의 식은 역격자 벡터 $\vb{G}$가 무한히 많이 존재하므로, $\tilde{u}_{n\vb{k}}(\vb{G})$에 대한 무한 차원 선형 연립 방정식이 된다. 실제 계산에서는 무한 차원을 직접 다룰 수가 없으므로, $\vb{G}$ 벡터를 유한개로 제한하게 된다.
 
-우리는 보통 매우 높은 에너지를 가지는 전자에는 관심을 가지지 않는다. 그러한 전자에 해당하는 상태는 절대 0도에서 점유되지 않으며, 물성에 영향을 미치지 않기 때문이다. 따라서, 전자의 운동 에너지가 너무 높은 경우를 신경 쓰지 않아도 되기 때문에, $|\vb{k}+\vb{G}|^2/2m$가 일정 값 이상이 되는 $\vb{G}$ 벡터는 무시할 수 있다. 이때 기준이 되는 에너지를 \textbf{kinetic cutoff 에너지}라고 부른다. 실제 계산에서 $\tilde{u}_{n\vb{k}}(\vb{G})$ 중에서 kinetic cutoff 에너지보다 높은 운동 에너지를 가지는 $\vb{G}$ 벡터에 해당하는 성분은 무시하는 것이다.
+\subsection{운동 에너지 절단값}
 
-이 때, 전자 밀도는 파동 함수의 제곱에 해당하기 때문에, 전자 밀도를 나타내기 위한 $\vb{G}$ 벡터의 kinetic cutoff 에너지의 4배에 해당하는 cutoff로 정해야 한다. 그에 따른 Kohn-Sham 퍼텐셜 역시 마찬가지 기준을 따른다. 뒤에서 다룰 norm-conserving pseudopotential을 사용하는 경우, 4배면 충분하지만, ultra-soft pseudopotential을 사용하는 경우에는 4배보다 더 높은 cutoff를 사용해야 한다.
+우리는 보통 매우 높은 에너지를 가지는 전자에는 관심을 가지지 않는다. 그러한 전자에 해당하는 상태는 절대 0도에서 점유되지 않으며, 물성에 영향을 미치지 않기 때문이다. 따라서, 전자의 운동 에너지가 너무 높은 경우를 신경 쓰지 않아도 되기 때문에, $|\vb{k}+\vb{G}|^2/2m$가 일정 값 이상이 되는 $\vb{G}$ 벡터는 무시할 수 있다. 이때 기준이 되는 에너지를 \textbf{운동 에너지 절단값}라고 부른다. 실제 계산에서 $\tilde{u}_{n\vb{k}}(\vb{G})$ 중에서 운동 에너지 절단값보다 높은 운동 에너지를 가지는 $\vb{G}$ 벡터에 해당하는 성분은 무시하는 것이다.
 
-당연히 kinetic cutoff 에너지가 높을수록 계산의 정확도는 높아지지만, 동시에 계산에 필요한 시간과 메모리도 증가하게 된다. 따라서, 계산의 정확도와 계산 시간 및 메모리 사용량 사이에서 적절한 균형을 잡는 것이 중요하다. 보통 계산을 수행할 때는 kinetic cutoff 에너지를 점점 높여가면서 계산을 수행하고, 계산 결과가 수렴하는지 확인하는 것이 일반적이다.
+이 때, 전자 밀도는 파동 함수의 제곱에 해당하기 때문에, 전자 밀도를 나타내기 위한 $\vb{G}$ 벡터의 운동 에너지 절단값의 4배에 해당하는 cutoff로 정해야 한다. 그에 따른 Kohn-Sham 퍼텐셜 역시 마찬가지 기준을 따른다. 뒤에서 다룰 노름 보존 유사 퍼텐셜을 사용하는 경우, 4배면 충분하지만, 초연성 유사 퍼텐셜을 사용하는 경우에는 4배보다 더 높은 cutoff를 사용해야 한다.
 
-또 다른 변수로는 Brillouin zone을 어떻게 샘플링할 것인지가 있다. 각 $\vb{k}$ 벡터에 대해 Kohn-Sham 방정식을 푼 이후, 전자 밀도를 계산할 때 Brillouin zone에 대해서 적분을 취해야 하는데, 실제 계산에서는 Brillouin zone을 유한한 $\vb{k}$ 벡터로 샘플링하여 적분을 근사해야 한다. 역시나 샘플링 하는 $\vb{k}$ 벡터의 개수가 많을수록 계산의 정확도는 높아지지만, 동시에 계산에 필요한 시간과 메모리도 증가하게 된다. 이 역시 실제 계산을 수행할 때는 $\vb{k}$ 벡터의 개수를 점점 늘려가면서 계산을 수행하고, 계산 결과가 수렴하는지 확인하는 것이 일반적이다.
+당연히 운동 에너지 절단값가 높을수록 계산의 정확도는 높아지지만, 동시에 계산에 필요한 시간과 메모리도 증가하게 된다. 따라서, 계산의 정확도와 계산 시간 및 메모리 사용량 사이에서 적절한 균형을 잡는 것이 중요하다. 보통 계산을 수행할 때는 운동 에너지 절단값를 점점 높여가면서 계산을 수행하고, 계산 결과가 수렴하는지 확인하는 것이 일반적이다.
 
-또한 전자 밀도를 계산할 때는 단위 격자에 존재하는 전자 수에 맞게 전자 점유 상태를 낮은 에너지부터 채워야 한다. 이 때, band gap이 존재하는 insulator의 경우에는 그냥 전자 개수와 밴드 개수를 같게 두면 되지만, band gap이 존재하지 않는 metal의 경우에는 Fermi energy를 결정해야 한다.
+\subsection{Brillouin 영역 표본화}
 
-이 때, 실제 절대 0도에서는 Fermi energy보다 낮은 에너지 상태는 모두 점유되고, Fermi energy보다 높은 에너지 상태는 모두 비점유되지만, 계산에서 이렇게 step function 형태의 점유를 사용하면 Fermi energy를 찾아서 계산을 수행하는 과정에서 수렴이 잘 되지 않는 경우가 많다. 따라서, 실제 계산에서는 Fermi energy 근처의 점유 상태를 부드럽게 만들어주는 smearing 방법을 사용한다. 대표적인 smearing 방법으로는 Gaussian smearing, Methfessel-Paxton smearing~\cite{mp_smearing}, Fermi-Dirac smearing 등이 있다. 보통 계산이 잘 수렴하는 Methfessel-Paxton smearing을 많이 사용하며, 얼마나 넓게 smearing하는지를 결정하는 smearing width 역시 계산의 정확도를 결정하는 변수이다. 이 smearing width는 Brillouin zone의 샘플링과 서로 상호 의존하는 변수이나, 보통은 smearing width는 적절한 값으로 고정해놓고 (얼마인지는 실습 단원에서 다룰 것이다.), Brillouin zone의 샘플링을 점점 늘려가면서 계산을 수행하고, 계산 결과가 수렴하는지 확인하는 것이 일반적이다.
+또 다른 변수로는 Brillouin 영역을 어떻게 샘플링할 것인지가 있다. 각 $\vb{k}$ 벡터에 대해 Kohn-Sham 방정식을 푼 이후, 전자 밀도를 계산할 때 Brillouin 영역에 대해서 적분을 취해야 하는데, 실제 계산에서는 Brillouin 영역을 유한한 $\vb{k}$ 벡터로 샘플링하여 적분을 근사해야 한다. 역시나 샘플링 하는 $\vb{k}$ 벡터의 개수가 많을수록 계산의 정확도는 높아지지만, 동시에 계산에 필요한 시간과 메모리도 증가하게 된다. 이 역시 실제 계산을 수행할 때는 $\vb{k}$ 벡터의 개수를 점점 늘려가면서 계산을 수행하고, 계산 결과가 수렴하는지 확인하는 것이 일반적이다.
 
-마지막으로, Kohn-Sham 방정식의 해를 구하고, 그로 부터 전자 밀도를 계산한 다음에 다시 Kohn-Sham 퍼텐셜을 계산하고, 그로부터 Kohn-Sham 방정식을 다시 푸는 과정을 반복하는 self-consistent field (SCF) 계산이 필요하다. SCF 계산은 전자 밀도가 수렴할 때까지 반복되며, 수렴 기준은 전자 밀도의 변화량이나 총 에너지의 변화량 등을 기준으로 설정할 수 있다. 이 때, 전자 밀도를 update할 때, 바로 새로운 전자 밀도로 바꾸게 되면 역시나 잘 수렴이 되지 않는다. 때문에, 보통 기존 전자 밀도와 새로 계산된 전자 밀도를 적절히 섞어서 새로운 전자 밀도를 만드는 mixing 방법을 사용한다. Mixing 방법에 대해서는 자세히 알 필요는 없고, 보통 계산 소프트웨어에서 제공하는 기본 mixing 방법을 사용하면 된다. 다만, mixing 방법에 따라 계산이 잘 수렴하지 않는 경우가 있을 수 있으므로, 그럴 때는 mixing 방법과 mixing을 얼마나 해주는지를 바꾸어 주는 것이 필요하다.
 
-\section{Pseudopotential}
+또한 전자 밀도를 계산할 때는 단위 격자에 존재하는 전자 수에 맞게 전자 점유 상태를 낮은 에너지부터 채워야 한다. 이 때, 띠틈이 존재하는 insulator의 경우에는 그냥 전자 개수와 밴드 개수를 같게 두면 되지만, 띠틈이 존재하지 않는 metal의 경우에는 Fermi 에너지를 결정해야 한다.
 
-앞서서 kinetic cutoff 에너지에 대해 언급하였다. 그런데, 원자핵에 의한 쿨롱 퍼텐셜을 생각해보면, 원자핵 근처에서 음의 무한대로 발산하게 된다. 따라서, 원자핵 근처에서는 전자의 운동 에너지가 매우 높아지게 되고, 이를 잘 기술하기 위해서는 매우 높은 kinetic cutoff 에너지가 필요하게 된다.
+이 때, 실제 절대 0도에서는 Fermi 에너지보다 낮은 에너지 상태는 모두 점유되고, Fermi 에너지보다 높은 에너지 상태는 모두 비점유되지만, 계산에서 이렇게 step function 형태의 점유를 사용하면 Fermi 에너지를 찾아서 계산을 수행하는 과정에서 수렴이 잘 되지 않는 경우가 많다. 따라서, 실제 계산에서는 Fermi 에너지 근처의 점유 상태를 부드럽게 만들어주는 smearing 방법을 사용한다. 대표적인 smearing 방법으로는 Gaussian smearing, Methfessel-Paxton smearing~\cite{mp_smearing}, Fermi-Dirac smearing 등이 있다. 보통 계산이 잘 수렴하는 Methfessel-Paxton smearing을 많이 사용하며, 얼마나 넓게 smearing하는지를 결정하는 smearing width 역시 계산의 정확도를 결정하는 변수이다. 이 smearing width는 Brillouin 영역의 샘플링과 서로 상호 의존하는 변수이나, 보통은 smearing width는 적절한 값으로 고정해놓고 (얼마인지는 실습 단원에서 다룰 것이다.), Brillouin 영역의 샘플링을 점점 늘려가면서 계산을 수행하고, 계산 결과가 수렴하는지 확인하는 것이 일반적이다.
 
-하지만, 실제 고체계에서는 원자핵의 전하를 중화시키는 core 전자가 존재하고, 이러한 core 전자들은 고체의 물성에 거의 영향을 미치지 않는다. 따라서, core 전자들을 explicit하게 계산하지 않고, core 전자들의 효과를 포함한 effective potential을 사용하여 valence 전자들만을 계산하는 것이 효율적이다. 이러한 effective potential을 pseudopotential이라고 부른다. 이러한 pseudopotential을 사용하게 되면, kinetic cutoff 에너지를 낮출 수 있음과 동시에, 계산해야 하는 band의 개수도 줄어들어서 계산 효율을 높일 수 있다.
+\subsection{자체 일관장 계산}
 
-Pseudopotential은 크게 norm-conserving pseudopotential과 ultra-soft pseudopotential로 나눌 수 있다. Norm-conserving pseudopotential은 valence 전자의 파동 함수가 core 전자 영역에서 원래의 all-electron 파동 함수와 동일한 norm을 가지도록 설계된 pseudopotential이다. 반면, ultra-soft pseudopotential은 norm-conserving 조건을 완화하여, 더 낮은 kinetic cutoff 에너지에서도 정확한 계산이 가능하도록 설계된 pseudopotential이다. Ultra-soft pseudopotential은 더 낮은 kinetic cutoff 에너지를 사용할 수 있지만, 앞서 언급한 것처럼 전자 밀도와 Kohn-Sham 퍼텐셜의 cutoff 에너지를 kinetic cutoff 에너지의 4배보다 더 높게 설정해야 하고, 실제 계산 구현에서 추가적인 항을 고려해야 한다. 이 때문에 norm-conserving pseudopotential로는 구현이 되어있는 계산이 ultra-soft pseudopotential로는 구현이 되어있지 않은 경우가 많다. 따라서, 우리는 일단 norm-conserving pseudopotential만 다룰 것이다.
+마지막으로, Kohn-Sham 방정식의 해를 구하고, 그로 부터 전자 밀도를 계산한 다음에 다시 Kohn-Sham 퍼텐셜을 계산하고, 그로부터 Kohn-Sham 방정식을 다시 푸는 과정을 반복하는 자체 일관장 (SCF) 계산이 필요하다. SCF 계산은 전자 밀도가 수렴할 때까지 반복되며, 수렴 기준은 전자 밀도의 변화량이나 총 에너지의 변화량 등을 기준으로 설정할 수 있다. 이 때, 전자 밀도를 갱신할 때, 바로 새로운 전자 밀도로 바꾸게 되면 역시나 잘 수렴이 되지 않는다. 때문에, 보통 기존 전자 밀도와 새로 계산된 전자 밀도를 적절히 섞어서 새로운 전자 밀도를 만드는 혼합 방법을 사용한다. 혼합 방법에 대해서는 자세히 알 필요는 없고, 보통 계산 소프트웨어에서 제공하는 기본 혼합 방법을 사용하면 된다. 다만, 혼합 방법에 따라 계산이 잘 수렴하지 않는 경우가 있을 수 있으므로, 그럴 때는 혼합 방법과 혼합을 얼마나 해주는지를 바꾸어 주는 것이 필요하다.
 
-원자의 pseudopotential을 계산하기 위해서는 우선 모든 전자를 다 포함한 원자 하나의 계산을 수행해야 한다.
+\section{유사 퍼텐셜}
+\subsection{유사 퍼텐셜의 필요성과 종류}
+
+앞서서 운동 에너지 절단값에 대해 언급하였다. 그런데, 원자핵에 의한 쿨롱 퍼텐셜을 생각해보면, 원자핵 근처에서 음의 무한대로 발산하게 된다. 따라서, 원자핵 근처에서는 전자의 운동 에너지가 매우 높아지게 되고, 이를 잘 기술하기 위해서는 매우 높은 운동 에너지 절단값가 필요하게 된다.
+
+하지만, 실제 고체계에서는 원자핵의 전하를 중화시키는 속전자가 존재하고, 이러한 속전자들은 고체의 물성에 거의 영향을 미치지 않는다. 따라서, 속전자들을 명시적으로 계산하지 않고, 속전자들의 효과를 포함한 유효 퍼텐셜을 사용하여 원자가 전자들만을 계산하는 것이 효율적이다. 이러한 유효 퍼텐셜을 유사 퍼텐셜이라고 부른다. 이러한 유사 퍼텐셜을 사용하게 되면, 운동 에너지 절단값를 낮출 수 있음과 동시에, 계산해야 하는 band의 개수도 줄어들어서 계산 효율을 높일 수 있다.
+
+유사 퍼텐셜은 크게 노름 보존 유사 퍼텐셜과 초연성 유사 퍼텐셜로 나눌 수 있다. Norm-conserving 유사 퍼텐셜은 원자가 전자의 파동 함수가 속전자 영역에서 원래의 전전자 파동 함수와 동일한 norm을 가지도록 설계된 유사 퍼텐셜이다. 반면, 초연성 유사 퍼텐셜은 노름 보존 조건을 완화하여, 더 낮은 운동 에너지 절단값에서도 정확한 계산이 가능하도록 설계된 유사 퍼텐셜이다. Ultra-soft 유사 퍼텐셜은 더 낮은 운동 에너지 절단값를 사용할 수 있지만, 앞서 언급한 것처럼 전자 밀도와 Kohn-Sham 퍼텐셜의 cutoff 에너지를 운동 에너지 절단값의 4배보다 더 높게 설정해야 하고, 실제 계산 구현에서 추가적인 항을 고려해야 한다. 이 때문에 노름 보존 유사 퍼텐셜로는 구현이 되어있는 계산이 초연성 유사 퍼텐셜로는 구현이 되어있지 않은 경우가 많다. 따라서, 우리는 일단 노름 보존 유사 퍼텐셜만 다룰 것이다.
+
+\subsection{노름 보존 유사 퍼텐셜의 구성}
+
+원자의 유사 퍼텐셜을 계산하기 위해서는 우선 모든 전자를 다 포함한 원자 하나의 계산을 수행해야 한다.
 \begin{equation}
     \hat{H}_{\rm at} \ket{\psi_{nlm}} = \varepsilon_{nl}\ket{\psi_{nlm}}
 \end{equation}
-여기서 $\hat{H}_{\rm at}$은 원자 하나의 해밀토니안이고, $\ket{\psi_{nlm}}$은 원자 하나의 전자 파동 함수이다. 이때, $n$은 주양자수, $l$은 각운동량 양자수, $m$은 자기양자수를 나타낸다. 원자 하나의 계산을 수행하면, 각 전자에 대한 all-electron 파동 함수와 에너지를 얻을 수 있다.
+여기서 $\hat{H}_{\rm at}$은 원자 하나의 해밀토니안이고, $\ket{\psi_{nlm}}$은 원자 하나의 전자 파동 함수이다. 이때, $n$은 주양자수, $l$은 각운동량 양자수, $m$은 자기양자수를 나타낸다. 원자 하나의 계산을 수행하면, 각 전자에 대한 전전자 파동 함수와 에너지를 얻을 수 있다.
 
-우리가 원하는 것은, core 전자를 제외한 valence 전자에 대한 pseudopotential을 만드는 것이다.
+우리가 원하는 것은, 속전자를 제외한 원자가 전자에 대한 유사 퍼텐셜을 만드는 것이다.
 \begin{equation}
     \hat{H}_{\rm ps} \ket{\tilde{\psi}_{nlm}} = \tilde{\varepsilon}_{nl}\ket{\tilde{\psi}_{nlm}}
 \end{equation}
-여기서 $\hat{H}_{\rm ps}$은 pseudopotential을 포함한 해밀토니안이고, $\ket{\tilde{\psi}_{nlm}}$은 pseudo 원자 오비탈이다.
+여기서 $\hat{H}_{\rm ps}$은 유사 퍼텐셜을 포함한 해밀토니안이고, $\ket{\tilde{\psi}_{nlm}}$은 pseudo 원자 오비탈이다.
 
-Norm-conserving pseudopotential은 아래의 조건을 만족해야 한다.~\cite{NC_PP}
+Norm-conserving 유사 퍼텐셜은 아래의 조건을 만족해야 한다.~\cite{NC_PP}
 \begin{prop}
-    (Norm-conserving pseudopotential의 조건)
+    (Norm-conserving 유사 퍼텐셜의 조건)
 
     \begin{enumerate}
-        \item Pseudopotential을 만들 때 사용한 원자의 전자 배치에 대해서, $\tilde{\varepsilon}_{nl} = \varepsilon_{nl}$이 되어야 한다.
-        \item Pseudopotential을 만들 때 정한 core 반지름 $r_c$보다 큰 영역에서 pseudo 원자 오비탈은 all-electron 파동 함수와 동일해야 한다.
-        \item Pseudopotential을 만들 때 정한 core 반지름 $r_c$보다 작은 영역에서 all-electron 전자 밀도의 적분와 pseudo 전자 밀도의 적분이 동일해야 한다. 즉,
+        \item 유사 퍼텐셜을 만들 때 사용한 원자의 전자 배치에 대해서, $\tilde{\varepsilon}_{nl} = \varepsilon_{nl}$이 되어야 한다.
+        \item 유사 퍼텐셜을 만들 때 정한 core 반지름 $r_c$보다 큰 영역에서 pseudo 원자 오비탈은 전전자 파동 함수와 동일해야 한다.
+        \item 유사 퍼텐셜을 만들 때 정한 core 반지름 $r_c$보다 작은 영역에서 전전자 전자 밀도의 적분와 pseudo 전자 밀도의 적분이 동일해야 한다. 즉,
         \begin{equation}
             \int_0^{r_c} \dd r \, r^2 |\psi_{nl}(r)|^2 = \int_0^{r_c} \dd r \, r^2 |\tilde{\psi}_{nl}(r)|^2
         \end{equation}
-        \item Pseudopotential을 만들 때 정한 core 반지름 $r_c$보다 큰 영역에서 pseudo 원자 오비탈의 logarithmic derivative는 all-electron 파동 함수의 logarithmic derivative와 동일해야 한다. 즉,
+        \item 유사 퍼텐셜을 만들 때 정한 core 반지름 $r_c$보다 큰 영역에서 pseudo 원자 오비탈의 logarithmic derivative는 전전자 파동 함수의 logarithmic derivative와 동일해야 한다. 즉,
         \begin{equation}
             \eval{\dv{r} \ln \tilde{\psi}_{nl}(r)}_{r=r_c} = \eval{\dv{r} \ln \psi_{nl}(r)}_{r=r_c}
         \end{equation}
-        \item Pseudopotential을 만들 때 정한 core 반지름 $r_c$보다 큰 영역에서 pseudo 원자 오비탈을 에너지로 미분 한 것의 logarithmic derivative는 all-electron 파동 함수을 에너지로 미분 한 것의 logarithmic derivative와 동일해야 한다. 즉,
+        \item 유사 퍼텐셜을 만들 때 정한 core 반지름 $r_c$보다 큰 영역에서 pseudo 원자 오비탈을 에너지로 미분 한 것의 logarithmic derivative는 전전자 파동 함수을 에너지로 미분 한 것의 logarithmic derivative와 동일해야 한다. 즉,
         \begin{equation}
             \eval{ \dv{r} \qty[\ln \qty(\dv{\varepsilon} \tilde{\psi}_{nl}(r))] }_{r=r_c} = \eval{\dv{r} \qty[\ln \qty(\dv{\varepsilon} \psi_{nl}(r))]}_{r=r_c}
         \end{equation}
     \end{enumerate}
 \end{prop}
-조건 4번과 5번은 pseudo 원자 오비탈이 all-electron 파동 함수와 동일한 scattering property를 가지도록 하는 조건이다.
+조건 4번과 5번은 pseudo 원자 오비탈이 전전자 파동 함수와 동일한 scattering property를 가지도록 하는 조건이다.
 
-위의 조건을 잘 만족하려면 local한 pseudopotential로는 보통 불충분하고, non-local한 pseudopotential을 사용해야 한다. Non-local pseudopotential은 각운동량 양자수 $l$에 따라 다른 pseudopotential을 가지도록 설계된 pseudopotential이다. Non-local pseudopotential은 아래와 같이 나타낼 수 있다.
+
+위의 조건을 잘 만족하려면 local한 유사 퍼텐셜로는 보통 불충분하고, non-local한 유사 퍼텐셜을 사용해야 한다. Non-local 유사 퍼텐셜은 각운동량 양자수 $l$에 따라 다른 유사 퍼텐셜을 가지도록 설계된 유사 퍼텐셜이다. Non-local 유사 퍼텐셜은 아래와 같이 나타낼 수 있다.
 \begin{equation}
     \hat{V}_{\rm ps} = V_{\rm loc}(r) + \sum_{lm} \ket{Y_{lm}} V_l^{\rm NL}(r) \bra{Y_{lm}}
 \end{equation}
-여기서 $V_{\rm loc}(r)$은 local pseudopotential이고, $V_l^{\rm NL}(r)$은 각운동량 양자수 $l$에 따라 다른 non-local pseudopotential이다. $\ket{Y_{lm}}$은 구면 조화 함수이다.
+여기서 $V_{\rm loc}(r)$은 local 유사 퍼텐셜이고, $V_l^{\rm NL}(r)$은 각운동량 양자수 $l$에 따라 다른 non-local 유사 퍼텐셜이다. $\ket{Y_{lm}}$은 구면 조화 함수이다.
 
 위의 형태는 수학적으로 아래와 같은 형태와 같은 역할을 함을 보일 수 있다.
 \begin{equation}
     \hat{V}_{\rm ps} = V_{\rm loc}(r) + \sum_{lm} \ket{\chi_{lm}} D_l \bra{\chi_{lm}}
 \end{equation}
-여기서 $\ket{\chi_{lm}}$은 non-local pseudopootential에 쓰이는 projector이고, $D_l$은 각운동량 양자수 $l$에 따라 다른 상수이다. 위의 형태를 사용하면 같은 효과를 줌에도 계산량을 줄일 수 있다. 이를 Kleinman-Bylander form이라고 한다.~\cite{KB_PP} 보통은 pseudopotential은 미리 만들어진 pseudopotential 파일을 사용하는 경우가 많으나, 필요에 따라 직접 만들어야 하는 경우도 있다.
+여기서 $\ket{\chi_{lm}}$은 non-local pseudopootential에 쓰이는 projector이고, $D_l$은 각운동량 양자수 $l$에 따라 다른 상수이다. 위의 형태를 사용하면 같은 효과를 줌에도 계산량을 줄일 수 있다. 이를 Kleinman-Bylander form이라고 한다.~\cite{KB_PP} 보통은 유사 퍼텐셜은 미리 만들어진 유사 퍼텐셜 파일을 사용하는 경우가 많으나, 필요에 따라 직접 만들어야 하는 경우도 있다.
 
 \section{스핀}
+\subsection{국소 스핀 밀도 근사}
 
-지금까지는 전자의 스핀을 고려하지 않았다. 하지만, 자기적 성질을 다루거나, 스핀-궤도 결합이 강한 물질을 다루는 경우에는 전자의 스핀을 고려해야 한다.
+지금까지는 전자의 스핀을 고려하지 않았다. 하지만, 자기적 성질을 다루거나, 스핀--궤도 결합이 강한 물질을 다루는 경우에는 전자의 스핀을 고려해야 한다.
 
 전자의 스핀을 고려하는 단계로는 크게 두 가지가 있다. 첫 번째는 local spin density approximation (LSDA)이다. LSDA는 전자 밀도를 spin-up 전자 밀도와 spin-down 전자 밀도로 나누어, 각 전자 밀도에 대해 Kohn-Sham 방정식을 푸는 방법이다. 즉, 에너지 범함수를 spin-up 전자 밀도와 spin-down 전자 밀도, 두 개의 전자 밀도의 범함수로 보는 것이다. 이 경우, Kohn-Sham 방정식은 spin-up 전자와 spin-down 전자 각각에 대해 풀어야 한다.
 
-이러한 LSDA는 전자의 스핀을 고려하는 가장 간단한 방법이지만, 스핀의 양과 음만 고려할 수 있고, 스핀의 방향은 고려할 수 없다. 따라서, 스핀의 방향을 고려해야 하는 경우에는 non-collinear spin 계산을 수행해야 한다. Non-collinear spin 계산에서는 파동함수를 spinor로 표현하고, 에너지 범함수 역시 전자 밀도에 더해, 스핀 밀도의 $x,y,z$ 성분에도 의존하게 된다. 
+\subsection{비공선 스핀}
+
+이러한 LSDA는 전자의 스핀을 고려하는 가장 간단한 방법이지만, 스핀의 양과 음만 고려할 수 있고, 스핀의 방향은 고려할 수 없다. 따라서, 스핀의 방향을 고려해야 하는 경우에는 non-collinear spin 계산을 수행해야 한다. Non-collinear spin 계산에서는 파동함수를 spinor로 표현하고, 에너지 범함수 역시 전자 밀도에 더해, 스핀 밀도의 $x,y,z$ 성분에도 의존하게 된다.
 
 이러한 non-collinear spin 계산에서 LDA를 쓰는 경우의 exchange-correlation 에너지 범함수는 local한 스핀의 방향에 대해 homogeneous electron gas의 exchange-correlation 에너지 범함수를 적용하는 방법을 사용한다. 이 때, 스핀 밀도가 0이 되는 지점에서는 스핀의 방향이 잘 정의되지 않으므로, 그 gradient 역시 잘 정의되지 않는다. 이 때문에 non-collinear spin 계산에서 GGA를 쓰는 경우에는 특별한 처리를 하지 않으면 잘 수렴이 되지 않으며, 이러한 처리를 제대로 하는 방법은 아직 개발되지 않았다. 필자의 연구실의 경우, 이러한 이유로 non-collinear spin 계산에서 GGA를 사용하는 경우는 거의 없으며, 대부분 LDA를 사용한다.~\cite{TY_GGA}
 
-Non-collinear spin 계산에서 스핀-궤도 결합을 고려하는 경우에는, Kohn-Sham 방정식에 스핀-궤도 결합 항이 추가된다. 보통 스핀-궤도 결합의 영향은 pseudopotential의 non-local 항에 포함된다. 이를 위해서는 all-electron 계산에서 상대론적 효과가 고려된 디랙 방정식을 풀어야 한다. 이러한 상대론적 효과를 고려한 pseudopotential을 full-relativistic pseudopotential이라고 한다. Full-relativistic pseudopotential은 기존의 scalar-relativistic pseudopotential과 달리, 각운동량 양자수 $l$에 따라 두 개의 pseudopotential을 가지게 된다. 이는 스핀-궤도 결합으로 인해 $j=l+1/2$와 $j=l-1/2$로 나뉘기 때문이다.
+\subsection{스핀--궤도 결합과 자기 이방성}
+
+Non-collinear spin 계산에서 스핀--궤도 결합을 고려하는 경우에는, Kohn-Sham 방정식에 스핀--궤도 결합 항이 추가된다. 보통 스핀--궤도 결합의 영향은 유사 퍼텐셜의 non-local 항에 포함된다. 이를 위해서는 전전자 계산에서 상대론적 효과가 고려된 디랙 방정식을 풀어야 한다. 이러한 상대론적 효과를 고려한 유사 퍼텐셜을 full-relativistic 유사 퍼텐셜이라고 한다. Full-relativistic 유사 퍼텐셜은 기존의 scalar-relativistic 유사 퍼텐셜과 달리, 각운동량 양자수 $l$에 따라 두 개의 유사 퍼텐셜을 가지게 된다. 이는 스핀--궤도 결합으로 인해 $j=l+1/2$와 $j=l-1/2$로 나뉘기 때문이다.
 \begin{equation}
     \hat{V}_{\rm ps}^{\rm full-rel} = V_{\rm loc}(r) + \sum_{l,j=l\pm 1/2,m} \ket{\chi_{jlm}} D_{jl} \bra{\chi_{jlm}}
 \end{equation}
-$j = l \pm 1/2$에 해당하는 두 non-local pseudopotential이 다른 것에서 스핀-궤도 결합의 효과가 나타난다.
+$j = l \pm 1/2$에 해당하는 두 non-local 유사 퍼텐셜이 다른 것에서 스핀--궤도 결합의 효과가 나타난다.
 
-스핀-궤도 결합을 넣게 되면, 원래 독립적으로 존재했던 스핀 자유도가 공간 파동 함수와 결합하게 된다. 따라서, 스핀-궤도 결합이 없을 때는 스핀 방향을 돌려도 에너지가 변하지 않지만, 스핀-궤도 결합을 넣으면 스핀 방향에 따라 에너지가 달라지게 된다. 이러한 현상을 magnetic anisotropy라고 한다. 즉, magnetic anisotropy는 스핀-궤도 결합으로 인해 나타나는 현상이다.
+스핀--궤도 결합을 넣게 되면, 원래 독립적으로 존재했던 스핀 자유도가 공간 파동 함수와 결합하게 된다. 따라서, 스핀--궤도 결합이 없을 때는 스핀 방향을 돌려도 에너지가 변하지 않지만, 스핀--궤도 결합을 넣으면 스핀 방향에 따라 에너지가 달라지게 된다. 이러한 현상을 magnetic anisotropy라고 한다. 즉, magnetic anisotropy는 스핀--궤도 결합으로 인해 나타나는 현상이다.

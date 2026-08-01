@@ -1,0 +1,805 @@
+\chapter{제2양자화}
+\label{app:second-quantization}
+
+제2양자화은 입자 하나의 상태를 직접 나열하는 대신, 주어진
+단일 입자 상태가 몇 개의 입자에 의해 점유되어 있는지를 기술하는
+형식이다. 이름과 달리 양자화를 두 번 수행한다는 뜻은 아니다. First
+quantization에서 파동함수이 양자역학적 상태라면, 제2양자화에서는
+단일 입자 기저의 점유수를 상태의 좌표처럼 사용하고 creation
+및 소멸 연산자로 그 occupation을 변화시킨다.
+
+이 형식은 다체 이론의 계산을 간결하게 만들 뿐 아니라, 동일한
+페르미온의 교환에 따른 antisymmetry와 Pauli exclusion principle을 연산자
+대수에 자동으로 포함한다. Chapter~\ref{chap:dftu}의 수소
+사슬과 Hubbard 모형에서 사용한 $\hat c_{i\sigma}^{\dagger}$,
+$\hat c_{i\sigma}$와 $\hat n_{i\sigma}$가 바로 이 형식의 연산자이다. 이
+부록에서는 DFT+$U$를 이해하는 데 필요한 범위에서 페르미온의 second
+quantization을 소개한다. 보다 체계적인 다체 형식론은
+Ref.~\cite{FetterWalecka1971}을 참고할 수 있다.
+
+\section{동일 입자와 Fock 공간}
+
+\subsection{제1양자화 파동함수의 제약}
+
+$N$개의 전자를 좌표 공간에서 기술하면 파동함수은
+\begin{equation}
+  \Psi(x_1,x_2,\ldots,x_N),
+  \qquad x_i\equiv(\vb r_i,\sigma_i)
+  \label{eq:app-first-quantized-wavefunction}
+\end{equation}
+이다. 여기서 $x_i$는 공간 좌표와 스핀 지표을 함께 나타낸다. 전자는
+동일한 페르미온이므로 두 입자의 label을 바꾸면
+\begin{equation}
+  \Psi(\ldots,x_i,\ldots,x_j,\ldots)
+  =
+  -\Psi(\ldots,x_j,\ldots,x_i,\ldots)
+  \label{eq:app-fermion-antisymmetry}
+\end{equation}
+를 만족해야 한다. 이 조건은 전자에 이름표가 없다는 사실과 half-integer
+spin particle의 exchange statistics를 반영한다.
+
+좌표 표현에서는 식 \eqref{eq:app-fermion-antisymmetry}를 매 단계마다
+명시적으로 지켜야 한다. 예를 들어 단일 입자 스핀 오비탈
+$\chi_{p_1},\ldots,\chi_{p_N}$로 만든 antisymmetric state는
+\begin{equation}
+  \Psi(x_1,\ldots,x_N)
+  =
+  \frac{1}{\sqrt{N!}}
+  \det
+  \begin{pmatrix}
+    \chi_{p_1}(x_1) & \cdots & \chi_{p_N}(x_1)\\
+    \vdots & \ddots & \vdots\\
+    \chi_{p_1}(x_N) & \cdots & \chi_{p_N}(x_N)
+  \end{pmatrix}
+  \label{eq:app-slater-determinant}
+\end{equation}
+인 Slater 행렬식이다. 두 column이 같으면 determinant가 0이 되므로
+동일한 스핀 오비탈을 두 전자가 점유할 수 없다는 Pauli principle도
+따라온다.
+
+\subsection{Fock 공간과 점유수 기저}
+
+제2양자화에서는 먼저 orthonormal 단일 입자 기저
+\begin{equation}
+  \langle\chi_p|\chi_q\rangle=\delta_{pq}
+  \label{eq:app-one-particle-orthonormality}
+\end{equation}
+를 선택한다. Label $p$는 원자와 orbital, band와 wave vector, 그리고 spin을
+포함하는 복합 index일 수 있다. 예를 들어 수소 사슬에서는
+$p=(i,\sigma)$를 사용하여 $i$번째 원자의 $1s$ orbital과 spin을 나타낼 수
+있다.
+
+Many-body basis state는 각 스핀 오비탈의 점유수로
+\begin{equation}
+  \ket{n_1,n_2,n_3,\ldots},
+  \qquad n_p\in\{0,1\}
+  \label{eq:app-occupation-state}
+\end{equation}
+와 같이 표시한다. Fermion에서는 $n_p$가 0 또는 1뿐이라는 사실이 중요하다.
+입자가 하나도 없는 state
+\begin{equation}
+  \ket{0}\equiv\ket{0,0,0,\ldots}
+  \label{eq:app-vacuum}
+\end{equation}
+를 vacuum이라 한다.
+
+입자 수가 서로 다른 모든 sector를 포함하는 Hilbert 공간를 Fock 공간라
+하며,
+\begin{equation}
+  \mathcal F
+  =
+  \mathcal H_0
+  \oplus\mathcal H_1^{(-)}
+  \oplus\mathcal H_2^{(-)}
+  \oplus\cdots
+  \label{eq:app-fock-space}
+\end{equation}
+로 쓸 수 있다. Superscript $(-)$는 antisymmetric 페르미온의 subspace를
+의미한다. 고립된 전자계의 계산에서는 전체 전자 수가 고정되어 있어 하나의
+$N$-particle sector만 사용하더라도, Fock 공간 표기법은 연산자와
+antisymmetry를 다루는 데 여전히 유용하다. Grand-canonical ensemble,
+Green's function 또는 superconductivity처럼 입자 수가 다른 sector를
+연결해야 할 때에는 Fock 공간 전체가 필수적이다.
+
+\section{생성 및 소멸 연산자}
+
+\subsection{정의와 페르미온 부호}
+
+Creation operator $\hat c_p^{\dagger}$는 스핀 오비탈 $p$에 전자를 하나
+만들고, 소멸 연산자 $\hat c_p$는 그 전자를 제거한다. Fermion
+operator의 부호를 정의하려면 단일 입자 기저에 $1<2<3<\cdots$와 같은
+고정된 순서를 정해야 한다. 이 순서에서
+\begin{align}
+  \hat c_p^{\dagger}\ket{\ldots,n_p,\ldots}
+  &=
+  (-1)^{\sum_{q<p}n_q}
+  (1-n_p)\ket{\ldots,1_p,\ldots},
+  \label{eq:app-creation-action}\\
+  \hat c_p\ket{\ldots,n_p,\ldots}
+  &=
+  (-1)^{\sum_{q<p}n_q}
+  n_p\ket{\ldots,0_p,\ldots}.
+  \label{eq:app-annihilation-action}
+\end{align}
+앞에 놓인 occupied orbital의 수만큼 페르미온을 지나가야 하므로
+$(-1)^{\sum_{q<p}n_q}$가 나타난다. $n_p=1$인 state에 전자를 더하거나
+$n_p=0$인 state에서 전자를 제거하면 결과가 0이다.
+
+Occupation state는 vacuum에 생성 연산자를 정해진 순서로 작용하여
+\begin{equation}
+  \ket{n_1,n_2,\ldots}
+  =
+  (\hat c_1^\dagger)^{n_1}
+  (\hat c_2^\dagger)^{n_2}\cdots\ket{0}
+  \label{eq:app-fock-state-creation}
+\end{equation}
+와 같이 구성한다. Occupied label이 $p_1<p_2<\cdots<p_N$이면
+\begin{equation}
+  \ket{p_1p_2\cdots p_N}
+  =
+  \hat c_{p_1}^{\dagger}
+  \hat c_{p_2}^{\dagger}\cdots
+  \hat c_{p_N}^{\dagger}\ket{0}
+  \label{eq:app-determinant-ket}
+\end{equation}
+이다. 이 Fock 상태를 좌표 표현으로 쓰면 식
+\eqref{eq:app-slater-determinant}와 정확히 같은 Slater 행렬식를 얻는다.
+
+\subsection{정준 반교환 관계}
+
+Fermionic creation 및 소멸 연산자는 canonical anticommutation
+relations (CAR)
+\begin{align}
+  \{\hat c_p,\hat c_q^{\dagger}\}
+  &=
+  \hat c_p\hat c_q^{\dagger}
+  +\hat c_q^{\dagger}\hat c_p
+  =\delta_{pq},
+  \label{eq:app-car-mixed}\\
+  \{\hat c_p,\hat c_q\}&=0,
+  \qquad
+  \{\hat c_p^{\dagger},\hat c_q^{\dagger}\}=0
+  \label{eq:app-car-equal}
+\end{align}
+을 만족한다. 특히 $p=q$로 두면
+\begin{equation}
+  (\hat c_p^\dagger)^2=\hat c_p^2=0
+  \label{eq:app-pauli-from-car}
+\end{equation}
+이므로 하나의 스핀 오비탈에 두 페르미온을 만들 수 없다. 서로 다른 두
+생성 연산자의 순서를 바꾸면
+\begin{equation}
+  \hat c_p^\dagger\hat c_q^\dagger
+  =
+  -\hat c_q^\dagger\hat c_p^\dagger
+  \label{eq:app-creation-exchange}
+\end{equation}
+가 되어 다체 파동함수의 antisymmetry를 자동으로 구현한다.
+
+부호는 bookkeeping convention에 의존하지만 무시할 수는 없다. 예를 들어
+\begin{equation}
+  \ket{11}=\hat c_1^\dagger\hat c_2^\dagger\ket{0}
+  \label{eq:app-two-orbital-filled}
+\end{equation}
+로 정의하면
+\begin{equation}
+  \hat c_2\ket{11}
+  =
+  -\hat c_1^\dagger\ket{0}
+  \label{eq:app-fermion-sign-example}
+\end{equation}
+이다. 다른 basis ordering을 사용하면 individual state의 phase convention은
+달라질 수 있지만, 모든 state와 operator를 같은 convention으로 변환하면
+측정 가능한 결과는 변하지 않는다.
+
+\subsection{수 연산자}
+
+Spin orbital $p$의 수 연산자는
+\begin{equation}
+  \hat n_p=\hat c_p^\dagger\hat c_p
+  \label{eq:app-number-operator}
+\end{equation}
+이다. CAR을 이용하면
+\begin{equation}
+  \hat n_p\ket{\ldots,n_p,\ldots}
+  =
+  n_p\ket{\ldots,n_p,\ldots},
+  \qquad
+  \hat n_p^2=\hat n_p
+  \label{eq:app-number-projector}
+\end{equation}
+임을 보일 수 있다. 즉 $\hat n_p$는 eigenvalue가 0과 1인 projection
+operator이다. 전체 입자 수는
+\begin{equation}
+  \hat N=\sum_p\hat n_p
+  \label{eq:app-total-number}
+\end{equation}
+이다.
+
+여기서 Fock 기저 상태의 $n_p=0,1$과 일반적인 다체 상태에서의
+기댓값 $\langle\hat n_p\rangle$를 구별해야 한다. 여러 Fock
+state의 superposition에서는 $\langle\hat n_p\rangle$가 0과 1 사이의
+fractional value일 수 있다. 이는 한 전자를 물리적으로 분할했다는 뜻이
+아니라, 해당 orbital의 occupation을 측정했을 때 1을 얻을 확률을 나타낸다.
+
+\section{장 연산자와 기저 변환}
+
+\subsection{실공간 장 연산자}
+
+Single-particle basis가 완비되어 있다고 하자. Fermionic 장 연산자는
+\begin{align}
+  \hat\psi(x)
+  &=
+  \sum_p\chi_p(x)\hat c_p,
+  \label{eq:app-field-annihilation}\\
+  \hat\psi^\dagger(x)
+  &=
+  \sum_p\chi_p^*(x)\hat c_p^\dagger
+  \label{eq:app-field-creation}
+\end{align}
+로 정의한다. $\hat\psi^\dagger(x)$는 position $\vb r$과 spin $\sigma$로
+지정된 state에 전자를 만들며, $\hat\psi(x)$는 그 전자를 제거한다.
+Orthonormality와 completeness를 사용하면
+\begin{align}
+  \{\hat\psi(x),\hat\psi^\dagger(x')\}
+  &=
+  \delta(\vb r-\vb r')\delta_{\sigma\sigma'},
+  \label{eq:app-field-car}\\
+  \{\hat\psi(x),\hat\psi(x')\}
+  &=
+  \{\hat\psi^\dagger(x),\hat\psi^\dagger(x')\}=0
+  \label{eq:app-field-car-equal}
+\end{align}
+을 얻는다.
+
+Particle-density operator와 total-수 연산자는
+\begin{align}
+  \hat n(\vb r)
+  &=
+  \sum_\sigma
+  \hat\psi_\sigma^\dagger(\vb r)
+  \hat\psi_\sigma(\vb r),
+  \label{eq:app-density-operator}\\
+  \hat N
+  &=
+  \int d\vb r\,\hat n(\vb r)
+  \label{eq:app-number-field}
+\end{align}
+이다. 전자 밀도는 다체 상태 $\ket{\Psi}$에서
+\begin{equation}
+  n(\vb r)=\bra{\Psi}\hat n(\vb r)\ket{\Psi}
+  \label{eq:app-density-expectation}
+\end{equation}
+로 얻는다. 따라서 DFT의 기본 변수인 density도 second-quantized
+operator의 기댓값로 자연스럽게 나타난다.
+
+Spin-density operator는 Pauli matrix vector
+$\boldsymbol{\sigma}=(\sigma_x,\sigma_y,\sigma_z)$를 사용하여
+\begin{equation}
+  \hat{\vb S}(\vb r)
+  =
+  \frac{1}{2}
+  \sum_{\alpha\beta}
+  \hat\psi_\alpha^\dagger(\vb r)
+  \boldsymbol{\sigma}_{\alpha\beta}
+  \hat\psi_\beta(\vb r)
+  \label{eq:app-spin-density}
+\end{equation}
+로 쓸 수 있다. 여기서는 $\hbar=1$을 사용하였다.
+
+\subsection{기저 변환에 대한 물리량의 불변성}
+
+제2양자화은 특정 basis에 묶여 있지 않다. Unitary matrix $U$로
+\begin{equation}
+  \ket{\widetilde\chi_\alpha}
+  =
+  \sum_p\ket{\chi_p}U_{p\alpha}
+  \label{eq:app-one-particle-unitary}
+\end{equation}
+와 같이 basis를 바꾸면 생성 연산자도
+\begin{equation}
+  \hat{\widetilde c}_\alpha^\dagger
+  =
+  \sum_p U_{p\alpha}\hat c_p^\dagger,
+  \qquad
+  \hat{\widetilde c}_\alpha
+  =
+  \sum_p U_{p\alpha}^*\hat c_p
+  \label{eq:app-operator-unitary}
+\end{equation}
+로 변환된다. $U^\dagger U=\mathbf 1$이므로 새로운 operator도 같은 CAR을
+만족한다. Localized atomic orbital, Wannier orbital과 delocalized Bloch
+orbital은 서로 다른 basis일 뿐이며, 완전한 Hilbert 공간에서 정확히
+계산하면 같은 물리를 준다. 다만 일부 orbital만 남기는 model이나 DFT+$U$의
+상관 부분공간에서는 basis와 projector 선택이 근사의 일부가 된다.
+
+$L$개 site를 갖는 일차원 periodic lattice에서는
+\begin{align}
+  \hat c_{k\sigma}
+  &=
+  \frac{1}{\sqrt L}\sum_j
+  e^{-ikR_j}\hat c_{j\sigma},
+  \label{eq:app-lattice-fourier-forward}\\
+  \hat c_{j\sigma}
+  &=
+  \frac{1}{\sqrt L}\sum_k
+  e^{ikR_j}\hat c_{k\sigma}
+  \label{eq:app-lattice-fourier-inverse}
+\end{align}
+와 같이 site basis와 Bloch basis 사이를 변환한다. 이 변환이
+Chapter~\ref{chap:dftu}의 식 \eqref{eq:h-chain-tight-binding}을 식
+\eqref{eq:h-chain-dispersion}의 band로 대각화한다.
+
+\section{일체 연산자의 표현}
+
+제1양자화에서 one-body operator가
+\begin{equation}
+  \hat O^{(1)}=\sum_{i=1}^{N}\hat o(i)
+  \label{eq:app-first-one-body}
+\end{equation}
+로 주어졌다고 하자. Single-particle matrix element를
+\begin{equation}
+  o_{pq}=\langle\chi_p|\hat o|\chi_q\rangle
+  \label{eq:app-one-body-matrix}
+\end{equation}
+로 정의하면 second-quantized operator는
+\begin{equation}
+  \boxed{
+  \hat O^{(1)}
+  =
+  \sum_{pq}o_{pq}\hat c_p^\dagger\hat c_q
+  }
+  \label{eq:app-second-one-body}
+\end{equation}
+이다. $\hat c_q$가 orbital $q$의 전자를 제거하고 $\hat c_p^\dagger$가
+$p$에 다시 만들기 때문에 $q\rightarrow p$의 단일 입자 과정를
+표현한다.
+
+예를 들어 $\hat o=\mathbf 1$이면 $o_{pq}=\delta_{pq}$이므로 식
+\eqref{eq:app-second-one-body}는 total-수 연산자가 된다. Localized
+orbital basis에서 단일 입자 해밀토니안의 off-diagonal matrix
+element는 hopping을 주며,
+\begin{equation}
+  \hat H_0
+  =
+  \sum_{ij,\sigma}h_{ij}
+  \hat c_{i\sigma}^\dagger\hat c_{j\sigma}
+  \label{eq:app-one-body-hopping}
+\end{equation}
+으로 쓸 수 있다. 가장 가까운 이웃에 대해 $h_{i,i+1}=-t$이면
+Chapter~\ref{chap:dftu}의
+tight-binding kinetic term을 얻는다.
+
+\section{이체 상호작용의 표현}
+
+\subsection{일반적인 이체 연산자}
+
+입자 쌍 사이의 상호작용을 제1양자화에서
+\begin{equation}
+  \hat V
+  =
+  \frac{1}{2}\sum_{i\neq j}v(\vb r_i,\vb r_j)
+  \label{eq:app-first-two-body}
+\end{equation}
+로 쓰자. Factor $1/2$는 ordered pair $(i,j)$와 $(j,i)$를 두 번 세는 것을
+막는다. Two-particle integral을
+\begin{equation}
+  V_{pqrs}
+  =
+  \int dx\,dx'\,
+  \chi_p^*(x)\chi_q^*(x')
+  v(\vb r,\vb r')
+  \chi_r(x)\chi_s(x')
+  \label{eq:app-two-body-integral}
+\end{equation}
+로 정의하면
+\begin{equation}
+  \boxed{
+  \hat V
+  =
+  \frac{1}{2}\sum_{pqrs}
+  V_{pqrs}
+  \hat c_p^\dagger\hat c_q^\dagger
+  \hat c_s\hat c_r
+  }
+  \label{eq:app-second-two-body}
+\end{equation}
+이다. 오른쪽에서부터 $\hat c_r$과 $\hat c_s$가 두 전자를 제거하고,
+$\hat c_q^\dagger$와 $\hat c_p^\dagger$가 상호작용 후의 두 전자를 만든다.
+
+전자 사이의 Coulomb 상호작용에서는
+\begin{equation}
+  v(\vb r,\vb r')
+  =
+  \frac{e^2}{4\pi\epsilon_0|\vb r-\vb r'|}
+  \label{eq:app-coulomb-kernel}
+\end{equation}
+이다. 이 interaction은 spin에 직접 의존하지 않지만, 페르미온 연산자의
+anticommutation으로부터 exchange effect가 생긴다. Antisymmetrized integral
+\begin{equation}
+  \langle pq\Vert rs\rangle
+  =
+  V_{pqrs}-V_{pqsr}
+  \label{eq:app-antisymmetrized-integral}
+\end{equation}
+을 사용하면 같은 operator를
+\begin{equation}
+  \hat V
+  =
+  \frac{1}{4}\sum_{pqrs}
+  \langle pq\Vert rs\rangle
+  \hat c_p^\dagger\hat c_q^\dagger
+  \hat c_s\hat c_r
+  \label{eq:app-two-body-antisymmetrized}
+\end{equation}
+로 쓸 수 있다. $1/2$와 $1/4$ 가운데 어느 factor를 사용하는지는
+antisymmetrized integral을 사용했는지에 달려 있으므로 혼동하면 안 된다.
+
+\subsection{Slater 행렬식에서 Hartree 항과 교환 항}
+
+Occupied 스핀 오비탈이 $i,j,\ldots$인 하나의 Slater 행렬식
+$\ket{\Phi}$에 대해 식 \eqref{eq:app-second-two-body}의 기댓값을
+계산하면
+\begin{equation}
+  \langle\Phi|\hat V|\Phi\rangle
+  =
+  \frac{1}{2}\sum_{i,j\in\mathrm{occ}}
+  \left(
+    V_{ijij}-V_{ijji}
+  \right)
+  \label{eq:app-hartree-exchange-energy}
+\end{equation}
+를 얻는다. 첫 항은 direct 또는 Hartree energy이고 둘째 항은 exchange
+energy이다. Exchange는 별도의 고전적 force를 추가한 결과가 아니라
+페르미온의 antisymmetry가 만드는 항이다.
+Chapter~\ref{chap:many-electron-dft}의 Hartree--Fock
+equation에서 direct와 exchange potential이 함께 나타나는 이유를 식
+\eqref{eq:app-hartree-exchange-energy}에서 바로 볼 수 있다.
+
+하나의 determinant는 exchange를 정확히 포함하지만 일반적인 electron
+correlation을 모두 포함하지는 않는다. Correlated 파동함수은 여러
+determinant의 linear combination을 필요로 할 수 있다.
+
+\section{축약 밀도 행렬과 상관}
+
+\subsection{일입자 밀도 행렬}
+
+Many-body state $\ket{\Psi}$의 one-particle 축약 밀도 행렬 (1-RDM)를
+\begin{equation}
+  \rho_{pq}
+  =
+  \bra{\Psi}\hat c_q^\dagger\hat c_p\ket{\Psi}
+  \label{eq:app-one-rdm}
+\end{equation}
+로 정의하자. 그러면 식 \eqref{eq:app-second-one-body}의 모든 one-body
+observable은
+\begin{equation}
+  \langle\hat O^{(1)}\rangle
+  =
+  \sum_{pq}o_{pq}\rho_{qp}
+  =
+  \mathrm{Tr}(\mathbf o\boldsymbol{\rho})
+  \label{eq:app-one-body-from-rdm}
+\end{equation}
+로 계산할 수 있다. $\boldsymbol{\rho}$의 eigenvector를 자연 오비탈,
+eigenvalue를 natural 점유수라 하며 페르미온에서는
+\begin{equation}
+  0\leq n_\alpha^{\mathrm{natural}}\leq1,
+  \qquad
+  \sum_\alpha n_\alpha^{\mathrm{natural}}=N
+  \label{eq:app-natural-occupations}
+\end{equation}
+을 만족한다.
+
+하나의 Slater 행렬식에서는
+\begin{equation}
+  \boldsymbol{\rho}^2=\boldsymbol{\rho}
+  \label{eq:app-idempotent-rdm}
+\end{equation}
+이고 자연 점유수은 정확히 0 또는 1이다. 여러 determinant가
+본질적으로 필요한 correlated state에서는 일반적으로 fractional natural
+occupation이 나타난다. 따라서 ``분수 점유'' 자체가 언제나
+비물리적인 것은 아니다. 비물리적인 것은 근사 방법이 서로 상관된 integer
+configuration의 quantum superposition을 독립적인 fractional charge처럼
+잘못 취급하고, 그 결과 에너지나 charge transfer를 틀리게 예측하는 경우이다.
+
+Double occupation은
+\begin{equation}
+  D_i
+  =
+  \langle
+  \hat n_{i\uparrow}\hat n_{i\downarrow}
+  \rangle
+  \label{eq:app-double-occupation}
+\end{equation}
+과 같은 two-body 기댓값이다. 일반적으로
+\begin{equation}
+  \langle
+  \hat n_{i\uparrow}\hat n_{i\downarrow}
+  \rangle
+  \neq
+  \langle\hat n_{i\uparrow}\rangle
+  \langle\hat n_{i\downarrow}\rangle
+  \label{eq:app-correlated-occupation}
+\end{equation}
+이다. 오른쪽처럼 factorization하는 것은 두 occupation이 통계적으로
+독립이라는 평균장 가정이다. 즉 one-particle density 또는 spin-resolved average
+occupation이 같아도 pair correlation은 다를 수 있다.
+
+\section{국소 기저에서 Hubbard 모형까지}
+
+\subsection{연속체 해밀토니안을 국소 오비탈에 투영하기}
+
+전자계의 Hamiltonian을 장 연산자로 쓰면
+\begin{align}
+  \hat H
+  ={}&
+  \sum_\sigma\int d\vb r\,
+  \hat\psi_\sigma^\dagger(\vb r)
+  h_0(\vb r)
+  \hat\psi_\sigma(\vb r)
+  \nonumber\\
+  &+
+  \frac{1}{2}\sum_{\sigma\sigma'}
+  \int d\vb r\,d\vb r'\,
+  \hat\psi_\sigma^\dagger(\vb r)
+  \hat\psi_{\sigma'}^\dagger(\vb r')
+  v(\vb r,\vb r')
+  \hat\psi_{\sigma'}(\vb r')
+  \hat\psi_\sigma(\vb r)
+  \label{eq:app-continuum-hamiltonian}
+\end{align}
+이다. $h_0$에는 운동 에너지와 ionic 외부 퍼텐셜이 들어 있다.
+
+Field operator를 국소 오비탈 $\phi_i(\vb r)$로
+\begin{equation}
+  \hat\psi_\sigma(\vb r)
+  =
+  \sum_i\phi_i(\vb r)\hat c_{i\sigma}
+  \label{eq:app-localized-field-expansion}
+\end{equation}
+와 같이 전개하자. One-body matrix element에서
+\begin{equation}
+  \epsilon_i
+  =
+  \langle\phi_i|h_0|\phi_i\rangle,
+  \qquad
+  t_{ij}
+  =
+  -\langle\phi_i|h_0|\phi_j\rangle
+  \quad(i\neq j)
+  \label{eq:app-hubbard-one-body-parameters}
+\end{equation}
+를 얻는다. 같은 site의 국소 오비탈에 있는 반대 spin 두 전자 사이의
+direct Coulomb 적분은
+\begin{equation}
+  U_i
+  =
+  \int d\vb r\,d\vb r'\,
+  |\phi_i(\vb r)|^2
+  v(\vb r,\vb r')
+  |\phi_i(\vb r')|^2
+  \label{eq:app-hubbard-u}
+\end{equation}
+이다.
+
+모든 site에서 $U_i=U$라 하고 가장 가까운 이웃 hopping과 on-site
+interaction만 남기면
+\begin{equation}
+  \hat H
+  =
+  -t\sum_{\langle ij\rangle,\sigma}
+  \left(
+    \hat c_{i\sigma}^\dagger\hat c_{j\sigma}
+    +\mathrm{h.c.}
+  \right)
+  +U\sum_i\hat n_{i\uparrow}\hat n_{i\downarrow}
+  +\sum_{i,\sigma}(\epsilon_i-\mu)\hat n_{i\sigma}
+  \label{eq:app-hubbard-hamiltonian}
+\end{equation}
+을 얻는다. 여기서
+\begin{equation}
+  \hat c_{i\uparrow}^\dagger
+  \hat c_{i\downarrow}^\dagger
+  \hat c_{i\downarrow}
+  \hat c_{i\uparrow}
+  =
+  \hat n_{i\uparrow}\hat n_{i\downarrow}
+  \label{eq:app-hubbard-density-identity}
+\end{equation}
+를 사용하였다. 따라서 Hubbard $U$는 site $i$가 up 및 down electron에 의해
+동시에 점유되었을 때만 에너지 비용을 부과한다.
+
+식 \eqref{eq:app-hubbard-hamiltonian}은 projection과 truncation의 결과이다.
+원래 Coulomb 상호작용을 국소 기저에 투영하면 intersite direct
+interaction $V_{ij}$, direct exchange, pair hopping과 correlated hopping도
+생길 수 있다. Single-band Hubbard 모형은 이 가운데 Mott localization에
+필요한 최소 항만 남긴 모형이다. 실제 물질의 effective $U$에는 제외된
+high-energy screening process가 반영되어야 하므로 bare Coulomb 적분과
+동일하지 않을 수 있다.
+
+\subsection{두 격자점에서 살펴보는 Coulomb 상관}
+
+두 site $A,B$에 전자 두 개가 있는 가장 작은 Hubbard system을 생각하자.
+Double occupation을 갖는 ionic state와 각 site에 전자 하나가 있는 singlet를
+\begin{align}
+  \ket{D_A}
+  &=
+  \hat c_{A\uparrow}^\dagger
+  \hat c_{A\downarrow}^\dagger\ket{0},
+  &
+  \ket{D_B}
+  &=
+  \hat c_{B\uparrow}^\dagger
+  \hat c_{B\downarrow}^\dagger\ket{0},
+  \label{eq:app-two-site-doublons}\\
+  \ket{S}
+  &=
+  \frac{1}{\sqrt2}
+  \left(
+    \hat c_{A\uparrow}^\dagger\hat c_{B\downarrow}^\dagger
+    -
+    \hat c_{A\downarrow}^\dagger\hat c_{B\uparrow}^\dagger
+  \right)\ket{0}
+  \label{eq:app-two-site-singlet}
+\end{align}
+로 정의할 수 있다. Atomic limit $t=0$에서 $\ket{D_A}$와 $\ket{D_B}$의
+interaction energy는 $U$이고 $\ket S$의 interaction energy는 0이다.
+
+Hopping은 $\ket S$와 symmetric ionic combination
+$(\ket{D_A}+\ket{D_B})/\sqrt2$를 섞는다. Site energy를 0으로 놓으면
+가장 낮은 singlet energy는
+\begin{equation}
+  E_S
+  =
+  \frac{U-\sqrt{U^2+16t^2}}{2}
+  \label{eq:app-two-site-singlet-energy}
+\end{equation}
+이다. Triplet state는 Pauli principle 때문에 같은 on-site virtual
+hopping energy를 얻지 못하며 이 energy convention에서 $E_T=0$이다.
+$U\gg t$이면
+\begin{equation}
+  E_S\simeq-\frac{4t^2}{U},
+  \qquad
+  E_T-E_S\simeq\frac{4t^2}{U}
+  \label{eq:app-two-site-superexchange}
+\end{equation}
+가 되어 antiferromagnetic superexchange가 나타난다. 동시에 ionic-state
+weight는 $t/U$와 함께 작아진다. 이 두-site 문제는 수소 분자의 dissociation,
+Hubbard 이중 점유과 Chapter~\ref{chap:dftu}의
+$J_{\mathrm{ex}}=4t^2/U$를 하나의
+계산으로 연결한다.
+
+\subsection{주기적 사슬과 띠}
+
+일차원 nearest-neighbor hopping term에 식
+\eqref{eq:app-lattice-fourier-forward}을 대입하면
+\begin{equation}
+  \hat H_0
+  =
+  \sum_{k,\sigma}
+  \left[
+    \epsilon_{1s}-2t\cos(ka)
+  \right]
+  \hat c_{k\sigma}^\dagger\hat c_{k\sigma}
+  \label{eq:app-hydrogen-chain-band}
+\end{equation}
+을 얻는다. 전자 하나가 site 하나에 대응하는 half filling에서는
+$|k|\leq k_{\mathrm F}=\pi/(2a)$인 state가 점유되며, $U=0$에서는 Fermi
+level에 gap이 없다. 반면 $U$ term은 Bloch basis에서 서로 다른 momentum의
+electron을 scattering시키므로 단순한 단일 입자 대각화으로
+없앨 수 없다. 이것이 Hubbard 모형이 genuinely 다체 문제인
+최소한의 이유이다.
+
+\section{평균장 근사와 DFT+\texorpdfstring{$U$}{U}의 관계}
+
+Exact Hubbard interaction
+$U\hat n_{i\uparrow}\hat n_{i\downarrow}$은 두 occupation의 correlation을
+포함한다. 가장 단순한 density-channel 평균장 factorization은
+\begin{align}
+  \hat n_{i\uparrow}\hat n_{i\downarrow}
+  \simeq{}&
+  \hat n_{i\uparrow}
+  \langle\hat n_{i\downarrow}\rangle
+  +
+  \langle\hat n_{i\uparrow}\rangle
+  \hat n_{i\downarrow}
+  \nonumber\\
+  &-
+  \langle\hat n_{i\uparrow}\rangle
+  \langle\hat n_{i\downarrow}\rangle
+  \label{eq:app-hubbard-mean-field}
+\end{align}
+이다. 그 결과 spin $\sigma$인 electron은 반대 spin occupation에 비례하는
+$U\langle\hat n_{i\bar\sigma}\rangle$의 static potential을 느낀다.
+Antiferromagnetic solution이 허용되면 이 potential이 spin과 site에 따라
+달라져 one-particle gap을 열 수 있다.
+
+DFT+$U$도 localized 점유 행렬에 orbital-dependent static potential을
+추가한다는 점에서 Hubbard 평균장 이론와 관련되어 있다. 그러나 두
+방법은 동일하지 않다. Hubbard 모형에서는 선택한 model Hamiltonian 전체를
+푼다. DFT+$U$에서는 나머지 band와 interaction을 DFT functional로 기술하고,
+상관 부분공간에 대해서만 $E_{\mathrm{Hub}}-E_{\mathrm{DC}}$를
+추가한다. 따라서 double counting과 projector dependence가 생긴다.
+
+또한 평균장 또는 DFT+$U$의 broken-symmetry state가 정확한 correlated
+singlet와 같다고 해석해서는 안 된다. Mean-field state는 local moment를
+고정된 방향으로 배치하여 이중 점유을 줄이는 반면, 정확한 singlet는
+여러 spin configuration의 quantum superposition으로 spin-rotation symmetry를
+유지할 수 있다. 정적 방법은 총에너지, magnetic order와 orbital
+polarization을 유용하게 근사할 수 있지만, dynamical Hubbard band와
+paramagnetic local fluctuation에는 더 높은 수준의 다체 방법이 필요하다.
+
+\section{보존량과 자주 발생하는 혼동}
+
+\subsection{입자수 보존}
+
+보통의 electronic Hamiltonian은 생성 연산자와 소멸 연산자를
+같은 수만큼 포함하므로
+\begin{equation}
+  [\hat H,\hat N]=0
+  \label{eq:app-number-conservation}
+\end{equation}
+이다. 따라서 fixed-$N$ sector에서 Hamiltonian을 diagonalize할 수 있다.
+Chemical potential을 사용하는 grand-canonical description에서는
+\begin{equation}
+  \hat K=\hat H-\mu\hat N
+  \label{eq:app-grand-hamiltonian}
+\end{equation}
+을 사용한다. $\mu$는 서로 다른 particle-number sector의 상대 에너지를
+조절하지만, particle-number-conserving $\hat H$ 자체가 electron을 만들거나
+없애는 것은 아니다.
+
+Spin-independent hopping과 Coulomb 상호작용만 있으면 total spin rotation
+symmetry도 존재한다. Spin--orbit coupling, external magnetic field 또는
+spin-dependent term이 있으면 보존되는 spin component가 달라질 수 있다.
+제2양자화은 symmetry를 자동으로 보장하는 것이 아니라, symmetry
+generator와 Hamiltonian의 commutator를 계산하기 쉽게 만든다.
+
+\subsection{실무에서 확인할 사항}
+
+Second-quantized 식을 읽거나 유도할 때에는 다음 사항을 확인해야 한다.
+\begin{enum}
+  \item \emph{Label의 의미}: $i$가 site인지 orbital인지, $\sigma$가 별도의
+  index인지 복합 index에 포함되어 있는지 먼저 확인한다.
+  \item \emph{Operator ordering}: 페르미온 연산자의 순서를 바꾸면 minus
+  sign이 생긴다. 같은 항처럼 보여도 ordering이 다르면 CAR을 사용하여
+  비교해야 한다.
+  \item \emph{Pair-counting factor}: 일반 two-body integral에는 보통
+  $1/2$가, antisymmetrized integral에는 $1/4$가 붙는다.
+  \item \emph{Basis occupation과 물리적 charge}: $\hat n_p$는 선택한
+  orbital의 occupation이다. Atomic charge는 projector와 partitioning에
+  의존할 수 있으며 단일 $n_p$와 항상 같지 않다.
+  \item \emph{Occupation eigenvalue와 기댓값}: Fock 기저에서
+  $n_p$는 0 또는 1이지만 superposition state의
+  $\langle\hat n_p\rangle$는 fractional일 수 있다.
+  \item \emph{One-body와 two-body 정보}: density나 1-RDM만으로 double
+  occupation과 pair correlation을 일반적으로 결정할 수 없다.
+  \item \emph{Model parameter}: Hubbard $t$, $U$, $J$는 basis와 downfolding,
+  그리고 screening 정의에 의존한다. 원소에만 붙는 보편 상수가 아니다.
+\end{enum}
+
+\section*{요약}
+\addcontentsline{toc}{section}{요약}
+
+제2양자화의 핵심은 다음 세 식으로 압축할 수 있다:
+\begin{align}
+  \{\hat c_p,\hat c_q^\dagger\}&=\delta_{pq},
+  \label{eq:app-summary-car}\\
+  \hat O^{(1)}
+  &=\sum_{pq}o_{pq}\hat c_p^\dagger\hat c_q,
+  \label{eq:app-summary-one-body}\\
+  \hat V
+  &=\frac{1}{2}\sum_{pqrs}V_{pqrs}
+  \hat c_p^\dagger\hat c_q^\dagger\hat c_s\hat c_r.
+  \label{eq:app-summary-two-body}
+\end{align}
+첫 식은 페르미온의 statistics와 Pauli principle을, 둘째 식은 hopping을
+포함한 모든 one-body process를, 셋째 식은 Coulomb 상호작용을 포함한
+two-body process를 나타낸다. 국소 오비탈 basis에서 one-body
+off-diagonal matrix element를 $-t$로, dominant on-site two-body integral을
+$U$로 남기면 Hubbard 모형이 된다. 따라서 Chapter~\ref{chap:dftu}에서 사용한
+$\hat c_{i\sigma}^\dagger$, $\hat n_{i\sigma}$와
+$U\hat n_{i\uparrow}\hat n_{i\downarrow}$는 새로운 가정의 나열이 아니라,
+antisymmetric many-electron quantum mechanics를 occupation-number language로
+표현한 결과이다.

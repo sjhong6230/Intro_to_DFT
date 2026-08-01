@@ -1,10 +1,11 @@
 \chapter{물질의 역학적 성질}
 
 \section{Born-Oppenheimer 근사}
+\subsection{전자와 원자핵 자유도의 분리}
 
-앞선 단원들에서는 DFT 계산에서 total energy랑 Kohn-Sham 고유값을 이용한 밴드 구조 계산에 대해 다루었다. 이번 단원에서는 DFT 계산을 이용해 물질의 역학적 성질을 구하는 방법에 대해 알아볼 것이다.
+앞선 단원들에서는 DFT 계산에서 총에너지랑 Kohn-Sham 고유값을 이용한 밴드 구조 계산에 대해 다루었다. 이번 단원에서는 DFT 계산을 이용해 물질의 역학적 성질을 구하는 방법에 대해 알아볼 것이다.
 
-역학적 성질을 계산하기 위해서는, 원자 위치와 격자 모양에 따라 total energy가 어떻게 변하는지를 봐야 한다. 이 때, 이 근간에 딸려 있는 근사 중 하나가 바로 Born-Oppenheimer 근사이다.~\cite{BO_approx} Born-Oppenheimer 근사는 원자핵의 질량이 전자보다 훨씬 크기 때문에, 전자의 운동은 원자핵의 위치에 따라 즉각적으로 반응한다고 가정하는 것이다.
+역학적 성질을 계산하기 위해서는, 원자 위치와 격자 모양에 따라 총에너지가 어떻게 변하는지를 봐야 한다. 이 때, 이 근간에 딸려 있는 근사 중 하나가 바로 Born-Oppenheimer 근사이다.~\cite{BO_approx} Born-Oppenheimer 근사는 원자핵의 질량이 전자보다 훨씬 크기 때문에, 전자의 운동은 원자핵의 위치에 따라 즉각적으로 반응한다고 가정하는 것이다.
 
 전자 $n$개랑 원자핵 $N$개를 모두 고려한 해밀토니안은 아래와 같다.
 \begin{equation}
@@ -27,6 +28,7 @@
     \hat{H}_e(\vb{R}) \psi_\alpha(\vb{r}; \vb{R}) = E_\alpha(\vb{R}) \psi_\alpha(\vb{r}; \vb{R}) \quad (\alpha = 0, 1, 2, \cdots)
 \end{equation}
 여기서 세미콜론 뒤의 $\vb{R}$은 전자의 파동함수가 원자핵의 위치에 따라 parametric하게 의존함을 의미한다.
+
 
 이제, 전체 계의 파동함수를 전자 해밀토니안의 파동함수를 가지고 전개하자.
 \begin{equation}
@@ -72,6 +74,8 @@
 \begin{equation}
     \Delta E_\alpha(\vb{R}) = -\sum_{I=1}^{N} \frac{1}{2M_I} \mel{\psi_\alpha(\vb{r}; \vb{R})}{\nabla_I^2}{\psi_\alpha(\vb{r}; \vb{R})}
 \end{equation}
+\subsection{Born--Oppenheimer 근사의 결과와 적용 범위}
+
 라 정의하면, Born-Oppenheimer 근사 하에서 슈뢰딩거 방정식은 아래와 같이 쓸 수 있다.
 \begin{equation}
     \qty(-\frac{\nabla_I^2}{2M_I} + E_\alpha(\vb{R}) + \Delta E_\alpha(\vb{R})) \chi(\vb{R}) = E \chi(\vb{R})
@@ -96,15 +100,17 @@
 \end{split}
 \end{align}
 \end{thm}
-즉, 각 원자핵의 위치를 고정해 놓고 전자 상태를 계산한 뒤에, 그 전자 상태의 total energy로 정의된 potential surface에서 원자핵이 움직이고 있다고 보면 되는 것이다. 이 근사는 본질적으로, 원자핵이 전자에 비해 매우 무겁기 때문에 원자핵의 위치가 바뀌어도 전자 상태가 즉각적으로 반응해서, 전자 상태의 index가 바뀌지 않는다는 가정에 기반한다. 따라서 potential surface들이 서로 교차하는 지점에서는 잘 성립하지 않게 된다.
+즉, 각 원자핵의 위치를 고정해 놓고 전자 상태를 계산한 뒤에, 그 전자 상태의 총에너지로 정의된 potential surface에서 원자핵이 움직이고 있다고 보면 되는 것이다. 이 근사는 본질적으로, 원자핵이 전자에 비해 매우 무겁기 때문에 원자핵의 위치가 바뀌어도 전자 상태가 즉각적으로 반응해서, 전자 상태의 index가 바뀌지 않는다는 가정에 기반한다. 따라서 potential surface들이 서로 교차하는 지점에서는 잘 성립하지 않게 된다.
 
-\section{Force, Stress, 그리고 구조 최적화}
+\section{힘, 응력, 구조 최적화}
 
-앞선 단원들에서는 DFT 계산에서 total energy랑 Kohn-Sham 고유값을 이용한 밴드 구조 계산에 대해 다루었다. 이번 단원에서는 DFT 계산을 이용해 물질의 역학적 성질을 구하는 방법에 대해 알아볼 것이다.
+앞선 단원들에서는 DFT 계산에서 총에너지랑 Kohn-Sham 고유값을 이용한 밴드 구조 계산에 대해 다루었다. 이번 단원에서는 DFT 계산을 이용해 물질의 역학적 성질을 구하는 방법에 대해 알아볼 것이다.
 
-가장 먼저 살펴볼 것은 DFT를 이용한 구조 최적화이다. 이를 위해서는 두 가지 방법이 있다. 첫 번째 방법은 격자 상수나 원자 위치 등을 직접 scan해보면서 total energy가 최소가 되는 구조를 찾는 것이다. 이 방법은 total energy만 계산할 수 있으면 되지만, 구조의 자유도가 높아질 수록 계산량이 매우 크게 증가한다는 단점이 있다.
+가장 먼저 살펴볼 것은 DFT를 이용한 구조 최적화이다. 이를 위해서는 두 가지 방법이 있다. 첫 번째 방법은 격자 상수나 원자 위치 등을 직접 scan해보면서 총에너지가 최소가 되는 구조를 찾는 것이다. 이 방법은 총에너지만 계산할 수 있으면 되지만, 구조의 자유도가 높아질 수록 계산량이 매우 크게 증가한다는 단점이 있다.
 
 그래서 보통 두 번째 방법을 많이 사용한다. 바로 주어진 구조에서 원자가 받는 힘과 격자가 받는 응력을 계산하고, 이를 이용해 구조를 최적화 하는 방법이다.
+
+\subsection{Hellmann--Feynman 정리}
 
 Born-Oppenheimer 근사 하에서, 원자핵이 받는 힘은 아래와 같이 계산할 수 있다.
 \begin{equation}
@@ -146,7 +152,8 @@ Born-Oppenheimer 근사 하에서, 원자핵이 받는 힘은 아래와 같이 �
 
 Hellmann-Feynman 정리가 유용한 것은, 에너지의 미분값을 얻기 위해, 이미 구한 고유 상태와 해밀토니안의 미분만 알고 있으면, 슈뢰딩거 방정식을 새로 풀 필요가 없다는 것이다. DFT 계산의 관점으로 얘기하면, 힘을 계산하기 위해 원자핵을 약간 움직이고 다시 SCF 계산을 할 필요 없이, SCF 계산 한번 만으로 힘을 계산할 수 있는 것이다.
 
-실제 DFT에서 힘은 어떻게 계산될까? DFT total energy는 아래와 같이 쓸 수 있다.
+
+실제 DFT에서 힘은 어떻게 계산될까? DFT 총에너지는 아래와 같이 쓸 수 있다.
 \begin{equation}
     E_\text{DFT} = \sum_i \varepsilon_i - E_{\rm H}[n] + E_{\rm XC}[n] - \int \dd^3 \vb{r} \, V_{\rm XC}[n](\vb{r}) n(\vb{r})
 \end{equation}
@@ -169,7 +176,7 @@ Hellmann-Feynman 정리에 의해,
     \int \dd^3 \vb{r} \, \nabla_I V_{\vb{R}}(\vb{r}) n(\vb{r}) \quad \qty(\because \fdv[2]{E_{\rm H}[n]}{n} = \frac{1}{|\vb{r} - \vb{r}'|}, \, \fdv{E_{\rm H}[n]}{n} = \int \dd^3 \vb{r}' \, \frac{n(\vb{r}')}{|\vb{r} - \vb{r}'|})
 \end{split}
 \end{align}
-이 된다. 이 에너지에는 원자핵 간의 Coulomb interaction이 포함되어 있지 않으므로, 최종적으로 원자핵이 받는 힘은 아래와 같이 쓸 수 있다.
+이 된다. 이 에너지에는 원자핵 간의 Coulomb 상호작용이 포함되어 있지 않으므로, 최종적으로 원자핵이 받는 힘은 아래와 같이 쓸 수 있다.
 
 \begin{prop}[DFT Force]
 \begin{equation}
@@ -184,6 +191,8 @@ Hellmann-Feynman 정리에 의해,
 이며, 원자 좌표에 대한 gradient는 힘과 $\vb{g}_I=-\vb{F}_I$의 관계를 가진다. 따라서 각 단계에서 SCF 계산으로 에너지, 힘, 그리고 필요하면 응력을 구한 뒤, 선택한 알고리즘으로 새로운 구조를 만든다. 이 과정을 최대 힘, 에너지 변화, 원자 변위, 그리고 격자 최적화의 경우 응력이 정해진 허용 오차보다 작아질 때까지 반복한다.
 
 \paragraph{Steepest descent}
+\subsection{구조 최적화 알고리즘}
+
 가장 단순한 방법으로, gradient의 반대 방향으로
 \begin{equation}
     \vb{q}_{k+1} = \vb{q}_k - \alpha_k \vb{g}_k
@@ -206,7 +215,7 @@ Damped dynamics는 원자에 가상의 질량을 부여하고
 
 실제 계산에서는 한 알고리즘만 고집할 필요가 없다. 예를 들어 초기 구조의 힘이 매우 크면 damped dynamics로 먼저 안정화하고, 평형 구조에 가까워진 뒤 BFGS 또는 L-BFGS로 전환하면 효율적이다. 어떤 방법을 사용하더라도 SCF 수렴 오차가 구조 최적화의 힘 허용 오차보다 충분히 작아야 한다. 또한 이 모든 방법은 global minimum을 보장하지 않기 때문에, 구조의 자유도가 높은 경우에는 여러 초기 구조를 가지고 시도해보는 것이 좋다.
 
-\section{Phonons}
+\section{포논}
 
 결정 구조를 그릴 때에는 흔히 원자들이 격자점에 정지해 있는 것처럼
 표현하지만, 실제 결정의 원자는 평형 위치에 정확히 고정되어 있지 않다.
@@ -375,7 +384,7 @@ Brillouin zone으로 접은 결과이다. 즉 optical branch는 단위 세포 �
     \centering
     \includegraphics[width=0.72\textwidth]
     {chapter5/figures/diatomic_chain_dispersion.pdf}
-    \caption{일차원 이원자 사슬의 acoustic 및 optical 포논 분산관계.}
+    \caption{일차원 이원자 사슬의 음향 및 광학 포논 분산관계.}
     \label{fig:diatomic-chain-dispersion}
 \end{figure}
 
@@ -845,7 +854,7 @@ $C_V^{\rm el}\propto T$ 항이 포논의 $T^3$ 항에 더해지며, 극저온의
 크기 효과, disorder, 강한 비조화성 또는 비선형 저에너지 dispersion도
 단순한 Debye 법칙에서 벗어나게 할 수 있다.
 
-\section{DFT를 이용한 dynamical matrix 계산}
+\section{DFT를 이용한 동역학 행렬 계산}
 
 앞에서는 harmonic force constant와 dynamical matrix가 주어졌다고
 가정하고 포논 고유값 문제를 풀었다. 실제 first-principles 계산에서는
@@ -859,7 +868,7 @@ charge 및 dielectric tensor의 통합된 형식을 제시하였다. 자세한 �
 구현은 Baroni 등의 review에 정리되어 있다
 ~\cite{Giannozzi1991,GonzeLee1997,Baroni2001DFPT}.
 
-\subsection{Finite-difference 또는 frozen-phonon 방법}
+\subsection{유한차분 또는 동결 포논 방법}
 
 평형구조에서 원자 $l\kappa$를 Cartesian 방향 $\alpha$로
 $\pm\Delta u$만큼 움직이고 모든 원자에 작용하는 Hellmann--Feynman
@@ -885,7 +894,7 @@ $D_{\kappa\alpha,\kappa'\beta}(\vb q)$를 구성한다. 이 접근은 개념과 
 $\Delta u$는 수치적인 force noise보다 크면서도 harmonic regime 안에
 있어야 한다. 또한 supercell과 commensurate한 $\vb q$ 정보만 직접
 포함된다. 반대로 frozen phonon에서는 특정 $\vb q$와 고유벡터 형태의
-집단변위를 commensurate supercell에 가하고 total energy의 곡률을
+집단변위를 commensurate supercell에 가하고 총에너지의 곡률을
 fit할 수도 있다. 여기서는 finite-difference 방법의 세부 구현보다
 primitive cell에서 임의의 monochromatic perturbation을 다룰 수 있는
 DFPT에 초점을 맞춘다.
@@ -895,7 +904,7 @@ DFPT에 초점을 맞춘다.
 우선 collinear spin을 허용하는 절연체와 norm-conserving 형식을 가정하여
 핵심 구조를 유도한다. PAW, ultrasoft
 pseudopotential 및 금속에서는 overlap operator, augmentation charge,
-occupation derivative 등이 추가되지만 self-consistent linear response라는
+occupation derivative 등이 추가되지만 자체 일관 linear response라는
 원리는 동일하다.
 
 미소 매개변수 $\lambda$에 의존하는 Kohn--Sham 방정식을
@@ -916,11 +925,11 @@ occupation derivative 등이 추가되지만 self-consistent linear response라�
 \end{equation}
 처럼 표시하겠다.
 
-\subsubsection{Bare perturbation과 self-consistent perturbation}
+\subsubsection{비차폐 섭동과 자체 일관 섭동}
 
 DFPT에서 가장 주의해야 할 구분은 \textbf{bare derivative}와
-\textbf{self-consistent-field (SCF) derivative}이다. 원자
-변위가 전자에 직접 가하는 bare perturbation은
+\textbf{자체 일관-field (SCF) derivative}이다. 원자
+변위가 전자에 직접 가하는 비차폐 섭동은
 \begin{equation}
  V^{(1)}(\vb r)
  =\left.\frac{\partial V_{\vb{R}}(\vb r)}
@@ -962,7 +971,7 @@ screened perturbation이다. 따라서
 임을 항상 구별해야 한다. 이 둘은 SCF iteration의 첫 단계에서만 우연히
 같고, 수렴한 전자 응답에서는 일반적으로 다르다.
 
-\subsection{Sternheimer equation의 유도}
+\subsection{Sternheimer 방정식의 유도}
 
 식~\eqref{eq:ks-lambda}를 $\lambda$에 대해 미분하면
 \begin{equation}
@@ -1042,7 +1051,7 @@ state의 응답과 밀도 응답을 함께 수렴시키는 coupled SCF problem�
 계산하고 합하는 대신 동일한 resolvent action을 선형방정식으로 구한다는
 점이 핵심적인 계산상의 장점이다.
 
-\subsection{Monochromatic 원자변위와 $\vb k+\vb q$ 응답}
+\subsection{단색 원자 변위와 $\vb k+\vb q$ 응답}
 
 원자 $\kappa$의 $\alpha$ 방향 변위가 wave vector $\vb q$를 갖도록
 \begin{equation}
@@ -1104,9 +1113,9 @@ $n\vb k$에 대해 풀고, (ii) 식~\eqref{eq:dfpt-density-response}로
 $\Delta n$을 만들고, (iii) Hartree--XC kernel을 통해
 $\Delta V_{\rm HXC}$를 갱신한 뒤, (iv) density 또는 potential response가
 수렴할 때까지 반복한다. Ground-state SCF와 달리 모든 방정식은 일차
-응답에 대해 선형이지만, ``self-consistent''라는 성격은 그대로 남는다.
+응답에 대해 선형이지만, ``자체 일관''라는 성격은 그대로 남는다.
 
-\subsection{Wavefunction derivative로부터 dynamical matrix 계산}
+\subsection{파동함수 미분으로부터 동역학 행렬 계산}
 
 Phonon force-constant matrix는 두 집단변위에 대한 total-energy의 혼합
 이차 미분이다.
@@ -1127,8 +1136,8 @@ Phonon force-constant matrix는 두 집단변위에 대한 total-energy의 혼�
 \end{equation}
 를 대각화하면 $\omega_{\vb q s}^2$와 polarization vector를 얻는다.
 
-왜 일차 wavefunction derivative만으로 에너지의 이차 미분을 구할 수
-있는지 살펴보자. Self-consistent ground state에서 첫 번째 원자변위에
+왜 일차 파동함수 미분만으로 에너지의 이차 미분을 구할 수
+있는지 살펴보자. Self-consistent 바닥상태에서 첫 번째 원자변위에
 대한 Hellmann--Feynman derivative는 국소 퍼텐셜 표기에서
 \begin{equation}
  \frac{\partial E}{\partial\lambda}
@@ -1150,7 +1159,7 @@ Phonon force-constant matrix는 두 집단변위에 대한 total-energy의 혼�
  +E_{\rm NN}^{(2,\mu\lambda)}.
  \label{eq:dfpt-second-energy-density}
 \end{align}
-위의 식을 wavefunction derivative로 바꾸면
+위의 식을 파동함수 미분로 바꾸면
 \begin{align}
  \frac{\partial^2E}{\partial\mu\partial\lambda}
  &=
@@ -1175,7 +1184,7 @@ derivative의 차이를 특히 명확하게 보여준다.
 \begin{itemize}
  \item $\ket{\psi^{(1,\mu)}}$는
  식~\eqref{eq:sternheimer-regularized}에서
- \textbf{self-consistent} $\hat V_{\rm KS}^{(1,\mu)}$를 사용하여 구한다.
+ \textbf{자체 일관} $\hat V_{\rm KS}^{(1,\mu)}$를 사용하여 구한다.
  따라서 전자 screening과 local-field effect가 이미 응답파동함수에
  포함되어 있다.
  \item 그러나 그 응답과 결합하여 에너지 곡률을 만드는 operator는
@@ -1190,17 +1199,17 @@ derivative의 차이를 특히 명확하게 보여준다.
 symmetrize하고 acoustic sum rule을 적용할 수 있다. 규칙적인 coarse
 $\vb q$ mesh에서 계산한 matrix를 역 Fourier transform하면 short-range
 interatomic force constant를 얻으며, 이를 다시 Fourier interpolation하여
-조밀한 경로의 phonon dispersion을 만든다. 극성 결정에서는 앞 절에서
+조밀한 경로의 포논 분산관계을 만든다. 극성 결정에서는 앞 절에서
 설명한 dipole--dipole non-analytic part를 분리하여
 $\vb Z^*$와 $\boldsymbol\epsilon_\infty$로 별도 보간해야 한다
 ~\cite{GonzeLee1997}.
 
-\subsection{균일한 전기장 perturbation의 Sternheimer equation}
+\subsection{균일한 전기장 섭동의 Sternheimer 방정식}
 
 Born effective charge와 $\boldsymbol\epsilon_\infty$를 계산하려면
 원자변위뿐 아니라 homogeneous electric field에 대한 일차 응답이
 필요하다. 무한 주기계에서 균일한 전기장 $\vb{\mathcal E}$가 전자에
-가하는 bare perturbation은, 전자의 전하를 $-e$로 놓으면
+가하는 비차폐 섭동은, 전자의 전하를 $-e$로 놓으면
 \begin{equation}
  \hat V_{\mathcal E}^{(1,\alpha)}
  =e\hat r_\alpha
@@ -1230,7 +1239,7 @@ Bloch state 사이에서 $m\neq n$이면
 pseudopotential에서는 $[\hat V_{\rm NL},\hat r_\alpha]$도 commutator에
 포함해야 한다. 이렇게 하면 좋은 점은 $\hat{\vb{r}}$과 달리 $\comm{\hat{H}_{\rm KS}}{\hat{\vb r}}$는 periodic operator가 되어 잘 정의되기 때문이다.
 
-전기장에 대한 cell-periodic wavefunction derivative를
+전기장에 대한 cell-periodic 파동함수 미분를
 $\ket{\Delta_{\mathcal E_\alpha}u_{n\vb k}}$라 하고 fixed screened
 macroscopic field를 독립변수로 선택하면 Sternheimer equation은
 \begin{equation}
@@ -1324,24 +1333,24 @@ LO--TO splitting을 정확히 계산하는 데 필수적이다.
  \item 원하는 각 $\vb q$에서 대칭적으로 독립인 원자변위 perturbation
  $\Delta_{\kappa\alpha,\vb q}V_{\vb{R}}$를 만든다.
  \item 식~\eqref{eq:sternheimer-phonon-q}과 density--potential update를
- self-consistent하게 풀어 $\Delta u$, $\Delta n$,
+ 자체 일관하게 풀어 $\Delta u$, $\Delta n$,
  $\Delta V_{\rm KS}$를 얻는다.
  \item 식~\eqref{eq:dfpt-second-energy-density} 또는 그 variational
  equivalent로 $C(\vb q)$를 구성하고 질량 가중하여 $D(\vb q)$를 만든다.
  \item 극성 절연체에서는 electric-field response로
  $\boldsymbol\epsilon_\infty$와 $\vb Z^*$를 계산하고 장거리
  non-analytic part를 더한다.
- \item $\vb q$ mesh의 dynamical matrix를 실공간으로 Fourier transform한
+ \item $\vb q$ mesh의 동역학 행렬를 실공간으로 Fourier transform한
  뒤 임의의 경로로 interpolation하고, acoustic sum rule, Hermiticity,
  space-group symmetry 및 $\vb q$-mesh 수렴성을 검사한다.
 \end{enumerate}
 
-DFPT는 한 $\vb q$당 primitive-cell 계산으로 dynamical matrix를 직접
+DFPT는 한 $\vb q$당 primitive-cell 계산으로 동역학 행렬를 직접
 구하고 finite-difference의 displacement amplitude 오차가 없다는 장점이
 있다. 반면 구현이 복잡하며 ground-state와 response calculation 모두의
 $k$-point, basis cutoff, SCF threshold가 충분히 수렴해야 한다. 특히
 금속에서는 Fermi-surface occupation derivative와 smearing response가
 필요하고, 작은 band gap에서는 Sternheimer operator의 conditioning이
-나빠질 수 있다. 이러한 경우에도 bare perturbation, induced density,
+나빠질 수 있다. 이러한 경우에도 비차폐 섭동, induced density,
 screened SCF perturbation의 역할을 분리하여 추적하는 것이 이론과 구현을
 검증하는 가장 중요한 원칙이다.
