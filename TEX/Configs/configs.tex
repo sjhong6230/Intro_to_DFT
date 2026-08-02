@@ -1,26 +1,9 @@
 \usepackage[a4paper,left=20mm,right=20mm,top=40mm,bottom=40mm]{geometry}
 \usepackage[utf8]{inputenc}
 \usepackage{xurl, listings, amsmath, amsthm, amsfonts, kotex, enumitem, setspace, lipsum, amssymb, mathtools, chngcntr, tikz, tikz-cd, graphicx, scalerel, graphbox, stmaryrd, float, colortbl, multirow, multicol, caption, subcaption, pgffor, appendix, makeidx, physics, bbm}
-% Load the Korean fonts shipped with TeX Live by file path. This avoids
-% failures caused by a stale Windows font-name cache.
-\ifXeTeX
-\setmainhangulfont[
-  Path=C:/texlive/2025/texmf-dist/fonts/truetype/public/unfonts-core/,
-  BoldFont=UnBatangBold.ttf
-]{UnBatang.ttf}
-\fi
 \usepackage[colorlinks=true,linkcolor=blue,citecolor=blue]{hyperref}
 \usepackage{newtxtext, newtxmath}
 \usepackage{DejaVuSansMono}
-\ifXeTeX
-% Reuse the verified main Hangul family in sans-serif and monospaced contexts.
-% This prevents xetexko from consulting the stale Windows font-name cache for
-% its UnDotum fallback at \begin{document}.
-\protected\def\xetexkosanshangulfont{\xetexkomainhangulfont}
-\protected\def\xetexkosanshanguloption{\xetexkomainhanguloption}
-\protected\def\xetexkomonohangulfont{\xetexkomainhangulfont}
-\protected\def\xetexkomonohanguloption{\xetexkomainhanguloption}
-\fi
 \setstretch{1.2}
 
 % Upper cases

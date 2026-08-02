@@ -2,7 +2,7 @@
 \section{실습 2-1: BaTiO\textsubscript{3}의 구조 최적화}
 BaTiO\textsubscript{3}는 Ti 이온의 작은 중심-이탈 변위가 결정의 반전대칭성을 깨고 자발 분극을 유도하는 대표적인 강유전체이다. 이 실습에서는 격자 벡터와 다른 원자의 좌표를 고정한 채 Ti 원자의 $z$ 좌표를 체계적으로 변화시키고, 각 구조에서의 총에너지와 Ti 원자에 작용하는 Hellmann--Feynman 힘을 계산한다. 얻어진 에너지 곡선의 수치 미분 $-\partial E/\partial z_{\mathrm{Ti}}$를 직접 계산한 힘과 비교함으로써, 원자힘이 Born--Oppenheimer 퍼텐셜 에너지 곡면의 음의 기울기라는 관계를 검증한다. 이어서 동일한 초기 구조로부터 이온 좌표 완화를 수행하고, 수렴한 Ti 위치와 총에너지를 앞서 얻은 에너지--힘 곡선 위에 표시하여 구조 최적화가 힘이 0이 되는 국소 에너지 최소점으로의 탐색 과정임을 확인한다.
 
-먼저 계산에 사용할 kinetic cutoff 에너지와 $k$-point mesh의 수렴성을
+먼저 계산에 사용할 kinetic energy cutoff와 $k$-point mesh의 수렴성을
 확인하자. {\small\ttfamily convergence} 디렉토리에는 cutoff 에너지를
 20 Ry부터 120 Ry까지 변화시키는 {\small\ttfamily
 run\_cutoff\_conv.sh}와, 각 방향의 $k$-point 개수를 2부터 10까지
@@ -25,7 +25,7 @@ Ry로 고정하고 $k$-point mesh를 변화시킨다. Total energy의 절댓값�
 \begin{figure}[!ht]
     \centering
     \includegraphics[width=0.9\textwidth]{chapter6/exercise1/convergence_energy.pdf}
-    \caption{BaTiO\textsubscript{3}의 운동 에너지 절단값과
+    \caption{BaTiO\textsubscript{3}의 kinetic energy cutoff와
     $\vb k$점 격자에 따른 원자당 총에너지 수렴 결과.}
     \label{fig:batio3-convergence}
 \end{figure}
@@ -215,7 +215,7 @@ hydrostatic stress도 0이 되어야 한다. 마지막에는
 
 \subsection{총에너지와 응력의 수렴 시험}
 
-구조 최적화에 앞서 kinetic cutoff 에너지와 $k$-point mesh의
+구조 최적화에 앞서 kinetic energy cutoff와 $k$-point mesh의
 수렴성을 확인한다. 격자 최적화에서는 총에너지뿐만 아니라
 stress도 구조를 갱신하는 데 직접 사용되므로 두 물리량을 모두
 수렴시켜야 한다. {\small\ttfamily convergence} 디렉토리의
@@ -240,7 +240,7 @@ $2\times2\times2$부터 $16\times16\times16$까지 변화시킨다.
 \begin{figure}[!ht]
     \centering
     \includegraphics[width=0.9\textwidth]{chapter6/exercise2/convergence_energy_stress.pdf}
-    \caption{다이아몬드의 운동 에너지 절단값과 $\vb k$점 격자에
+    \caption{다이아몬드의 kinetic energy cutoff와 $\vb k$점 격자에
     따른 원자당 총에너지와 정수압 응력의 수렴 결과.}
     \label{fig:diamond-convergence}
 \end{figure}
@@ -538,7 +538,7 @@ zero-pressure equilibrium structure를 찾는 서로 다른
   thermodynamically consistent함을 보여준다.
 \end{exer}
 
-\section{실습 2-3: 체심입방 Fe의 포논 분산관계}
+\section{실습 2-3: BCC Fe의 포논 분산관계}
 
 이 실습에서는 ferromagnetic body-centered cubic (bcc) Fe의 phonon
 dispersion을 두 가지 독립적인 방법으로 계산한다. 첫 번째는 원자를 작은 크기로
@@ -865,7 +865,7 @@ irreducible dynamical matrix {\small\ttfamily Fe.dyn1}--{\small\ttfamily
 Fe.dyn3}이 생성된다.
 
 {\small\ttfamily epsil=.false.}는 macroscopic dielectric tensor와 Born
-effective charge를 계산하지 않는다는 뜻이다. 금속인 Fe에서는 macroscopic
+유효 전하를 계산하지 않는다는 뜻이다. 금속인 Fe에서는 macroscopic
 electric field에 의한 polar LO--TO splitting과 non-analytical correction을
 적용하지 않는다. 극성 절연체에서는 이 부분의 처리가 달라지며, Phonopy와
 {\small\ttfamily q2r.x}의 non-analytical correction convention을
@@ -941,19 +941,16 @@ output이 생기므로 비교할 때 file path를 혼동하지 않도록 한다.
   \begin{subfigure}{0.48\textwidth}
     \centering
     \includegraphics[width=\textwidth]{chapter6/exercise3/finite_difference_band.pdf}
-    \subcaption{유한 변위와 {\small\ttfamily FORCE\_SETS}.}
   \end{subfigure}
   \hfill
   \begin{subfigure}{0.48\textwidth}
     \centering
     \includegraphics[width=\textwidth]{chapter6/exercise3/dfpt_band.pdf}
-    \subcaption{DFPT, {\small\ttfamily q2r.x}와
-    {\small\ttfamily PH\_Q2R}.}
   \end{subfigure}
   \caption{80 Ry의 파동함수 절단 에너지와 동일한
   $2\times2\times2$ 실공간 및 역공간 표본화를 사용하고,
   $\Gamma$--H--P--N--$\Gamma$ 경로를 따라 계산한 강자성
-  체심입방 Fe의 포논 분산관계. 진동수의 단위는 THz이다.}
+  BCC Fe의 포논 분산관계. 진동수의 단위는 THz이다.}
   \label{fig:fe-phonon-fd-dfpt}
 \end{figure}
 
@@ -964,7 +961,7 @@ point의 frequency를 읽으면 표~\ref{tab:fe-phonon-comparison}을 얻는다.
 \begin{table}[!ht]
   \centering
   \caption{유한 변위(FD)와 DFPT 참고 결과에서 얻은
-  고대칭점 포논 진동수의 비교. 단위는 THz이다.}
+  high-symmetry point 포논 진동수의 비교. 단위는 THz이다.}
   \label{tab:fe-phonon-comparison}
   \begin{tabular}{c c c c}
     \hline
@@ -1211,7 +1208,7 @@ q mesh와 장파장 보간의 수렴성을 진단하는 데 유용하다.
 \begin{table}[!ht]
   \centering
   \caption{$a=5.42$ bohr, 80 Ry 절단 에너지와 $8\times8\times8$ 전자
-  $\vb k$점 격자에서 응력--변형률 및 음향 기울기로 계산한 체심입방 Fe의
+  $\vb k$점 격자에서 응력--변형률 및 음향 기울기로 계산한 BCC Fe의
   탄성계수. 차이는 응력--변형률 값에 대한 포논 값의 상대 차이이다.}
   \label{tab:fe-elastic-comparison}
   \begin{tabular}{l r r r}
@@ -1248,7 +1245,7 @@ reference 결과로 해석해야 한다.
 이 실습에서는 rock-salt NaCl의 electronic parameter를 먼저 수렴시킨 뒤,
 density-functional perturbation theory (DFPT)와 유한 변위
 (FD) 방법으로 포논 분산관계을 계산한다. Workflow와 파일 형식은 앞의 bcc
-Fe 실습과 같지만, NaCl은 polar insulator이므로 Born effective charge,
+Fe 실습과 같지만, NaCl은 polar insulator이므로 Born 유효 전하,
 dielectric tensor와 non-analytical term correction (NAC)을 추가로 다룬다.
 계산 파일은
 \begin{center}
@@ -1327,7 +1324,7 @@ Reference energy는 그림~\ref{fig:nacl-convergence}와 같다.
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=0.88\textwidth]{chapter6/exercise4/convergence_energy.pdf}
-  \caption{NaCl의 운동 에너지 절단값과 전자 $\vb k$점 격자에
+  \caption{NaCl의 kinetic energy cutoff와 전자 $\vb k$점 격자에
   대한 총에너지 수렴. 에너지는 각 계열에서 가장 높은 절단값
   또는 가장 조밀한 격자를 기준으로 한 원자당 차이이다.}
   \label{fig:nacl-convergence}
@@ -1353,7 +1350,7 @@ moderate $2^3$ q mesh의 response를 계산한다.
 {\small\ttfamily NaCl.ph.in}은
 {\small\ttfamily ldisp=.true.}, {\small\ttfamily epsil=.true.}를 사용한다.
 따라서 $\Gamma$ response에서 high-frequency dielectric tensor
-$\boldsymbol{\epsilon}_\infty$와 Born effective-charge tensor
+$\boldsymbol{\epsilon}_\infty$와 Born 유효 전하 텐서
 $\mathbf{Z}^{*}_{\kappa}$도 얻는다. 이를 Phonopy BORN format으로 변환한다.
 \begin{lstlisting}[style=terminaloutput]
 (DFT) <username>@<username>:~/exercises/chapter6/exercise4/PH$ phonopy-qe-born NaCl.scf.in NaCl.ph.out > BORN
@@ -1442,13 +1439,11 @@ $\Gamma$의 direction-dependent LO--TO splitting은 나타나지 않는다.
   \begin{subfigure}[t]{0.48\textwidth}
     \centering
     \includegraphics[width=\textwidth]{chapter6/exercise4/dfpt_band.pdf}
-    \subcaption{DFPT}
   \end{subfigure}
   \hfill
   \begin{subfigure}[t]{0.48\textwidth}
     \centering
     \includegraphics[width=\textwidth]{chapter6/exercise4/finite_difference_band.pdf}
-    \subcaption{유한 변위}
   \end{subfigure}
   \caption{60 Ry 절단 에너지, $4^3$ 전자 $\vb k$점 격자 및 동일한 NAC를 사용한
   NaCl 포논 분산관계.}

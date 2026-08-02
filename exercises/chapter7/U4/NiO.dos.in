@@ -1,0 +1,6 @@
+&dos
+  prefix = 'NiO'
+  outdir = './temp'
+  fildos = 'NiO.dos',
+  Emin = 0.0, Emax = 30.0, DeltaE = 0.02, ngauss = 0, degauss = 0.01
+/

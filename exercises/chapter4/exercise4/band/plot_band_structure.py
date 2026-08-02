@@ -80,7 +80,7 @@ def read_k_labels(path: Path) -> list[str]:
                         f"A k-point path entry in {path} has no label: {path_line}"
                     )
                 label = path_line.split("!", maxsplit=1)[1].strip()
-                labels.append(r"$\Gamma$" if label.lower() in {"gamma", "g"} else label)
+                labels.append(r"$\mathrm{\Gamma}$" if label.lower() in {"gamma", "g"} else rf"$\mathrm{{{label}}}$")
             return labels
 
     return []

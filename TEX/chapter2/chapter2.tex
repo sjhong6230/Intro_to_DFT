@@ -23,14 +23,14 @@
 
 문제를 복잡하게 만드는 것은 전자 간의 쿨롱 상호작용이다. 이 상호작용 항이 없으면, 다전자계의 해밀토니안은 단일 전자 해밀토니안의 합으로 분리될 수 있으며, 전체 파동함수는 단일 전자 파동함수의 Slater 행렬식로 표현될 수 있다. 그러나 쿨롱 상호작용이 존재하면, 전자들은 서로 상호작용하며, 전체 파동함수는 단일 전자 파동함수의 Slater 행렬식로 표현될 수 없다.
 
-다전자계 문제의 경우, 전자 개수 $N$에 대해 복잡도가 지수적으로 증가한다. 고체 내의 전자의 개수는 아보가드로 수 수준이므로, 다전자계 문제를 직접적으로 해결하는 것은 현실적으로 불가능하다. 따라서 다전자계 문제를 해결하기 위해 다양한 근사 방법이 개발되었다. 이 근사 방법들의 공통점은, 다전자계 문제를 effective한 단일 전자 문제로 변환하는 것이다.
+다전자계 문제의 경우, 전자 개수 $N$에 대해 복잡도가 지수적으로 증가한다. 고체 내의 전자의 개수는 아보가드로 수 수준이므로, 다전자계 문제를 직접적으로 해결하는 것은 현실적으로 불가능하다. 따라서 다전자계 문제를 해결하기 위해 다양한 근사 방법이 개발되었다. 이 근사 방법들의 공통점은, 다전자계 문제를 유효 단일 전자 문제로 변환하는 것이다.
 
 \section{Hartree-Fock 방정식}
 \subsection{Slater 행렬식 근사}
 
 다전자계 문제를 해결하기 위한 여러 근사 방법 중 하나는 Hartree-Fock (HF) 방법이다. HF 방법은 다전자계 파동함수를 단일 Slater 행렬식로 근사하는 방법이다. 이를 통해, 다전자계 문제를 단일 전자 문제로 변환할 수 있다.
 
-어떤 effective 단일 전자 해밀토니안 $\hat{H}_{\rm eff}$가 있고, 그 해밀토니안의 고유함수 $\phi_i(\mathbf{r})$와 고유값 $\varepsilon_i$가 다음과 같이 주어진다고 하자.
+어떤 유효 단일 전자 해밀토니안 $\hat{H}_{\rm eff}$가 있고, 그 해밀토니안의 고유함수 $\phi_i(\mathbf{r})$와 고유값 $\varepsilon_i$가 다음과 같이 주어진다고 하자.
 \begin{equation}
     \hat{H}_{\rm eff} \phi_i(\mathbf{r}) = \qty(-\frac{1}{2}\nabla^2 + V(\mathbf{r}) + \hat{V}_{\rm eff}) \phi_i(\mathbf{r}) = \varepsilon_i \phi_i(\mathbf{r})
 \end{equation}
@@ -61,7 +61,21 @@
 \end{split}
 \end{align}
 
-위의 결과를 깔끔하게 얻어내려면 제2양자화 형식론을 사용하는 것이 편리하나, 일단은 $N=2$인 경우에 직접 계산을 하고, 일반화를 하는 방향으로 가자. 제2양자화의 기본 표기와 연산자는 부록~\ref{app:second-quantization}에 정리하였다.
+여기서 두 전자 상태에 대한 bra--ket 표기는 다음 적분을 줄여 쓴 것이다.
+\begin{equation}
+    \mel{\phi_a\phi_b}{\frac{1}{|\vb{r}_1-\vb{r}_2|}}{\phi_c\phi_d}
+    \coloneqq
+    \int \dd^3\vb{r}_1\,\dd^3\vb{r}_2\,
+    \phi_a^*(\vb{r}_1)\phi_b^*(\vb{r}_2)
+    \frac{1}{|\vb{r}_1-\vb{r}_2|}
+    \phi_c(\vb{r}_1)\phi_d(\vb{r}_2).
+\end{equation}
+$\vb{r}_1$과 $\vb{r}_2$는 각각 첫 번째와 두 번째 전자의 좌표이고,
+$a,b,c,d$는 단일 전자 궤도를 구분하는 지수이다. 따라서 위 식의 첫 번째
+행렬원소는 두 궤도의 고전적인 쿨롱 반발을 나타내는 direct 항이고, 두 번째
+행렬원소는 ket에서 궤도 지수 $i$와 $j$가 서로 바뀐 exchange 항이다.
+
+위의 결과를 깔끔하게 얻어내려면 2차 양자화 형식론을 사용하는 것이 편리하나, 일단은 $N=2$인 경우에 직접 계산을 하고, 일반화를 하는 방향으로 가자. 2차 양자화의 기본 표기와 연산자는 부록~\ref{app:second-quantization}에 정리하였다.
 \begin{exer}
     위의 결과를 $N=2$인 경우에 대해 직접 계산하여 확인하라.
 \end{exer}
@@ -115,7 +129,7 @@
 
     \begin{enumerate}
         \item Hartree-Fock 방정식은 단일 전자 방정식이므로, 다전자계 문제를 단일 전자 문제로 변환하였다.
-        \item Hartree-Fock 방정식은 자체 일관장 (SCF) 방정식이다. 즉, $\phi_i$를 구하기 위해서는 $V_{\rm H}$와 $V_{\rm X}$를 계산해야 하는데, 이들은 $\phi_i$에 의존한다. 따라서 $\phi_i$를 초기값으로 설정하고, 반복적으로 계산하여 수렴할 때까지 반복해야 한다.
+        \item Hartree-Fock 방정식은 self-consistent field (SCF) 방정식이다. 즉, $\phi_i$를 구하기 위해서는 $V_{\rm H}$와 $V_{\rm X}$를 계산해야 하는데, 이들은 $\phi_i$에 의존한다. 따라서 $\phi_i$를 초기값으로 설정하고, 반복적으로 계산하여 수렴할 때까지 반복해야 한다.
         \item Hartree 퍼텐셜에서 $\sum_{j=1}^{N} |\phi_j(\vb{r})|^2$는 전자 밀도 $n(\vb{r})$와 같다. 이를 이용하면 Hartree 퍼텐셜을 다음과 같이 표현할 수 있다.
         \begin{equation}
             V_{\rm H}(\vb{r}) = \int \dd^3 \vb{r}' \, \frac{n(\vb{r}')}{|\vb{r-r'}|}
@@ -233,7 +247,7 @@ Hartree-Fock 방정식은 다전자계 문제를 성공적으로 단일 전자 �
 
 $T_s[n]$은 바닥 상태 전자밀도가 $n(\vb{r})$인 \textbf{상호작용하지 않는 다전자계}의 운동 에너지이다. 우리가 Hohenberg-Kohn 정리를 증명할 때, 전자간 상호작용이 어떠한 형태인지에 대한 정보는 들어가지 않았다. 따라서 상호작용이 없는 다전자계에도 Hohenberg-Kohn 정리가 성립하며, 주어진 전자 밀도 $n(\vb{r})$에 대응되는 상호작용하지 않는 다전자계 또한 유일하게 결정되므로, 그 계의 운동 에너지인 $T_s[n]$ 역시 전자 밀도의 범함수로 잘 정의된다.
 
-마지막으로 $E_{\rm XC}[n]$은 교환--상관 범함수이다. 이 범함수는 전자 간의 상관관계에 의한 에너지를 포함하며, 우리가 잘 모르는 부분이다.
+마지막으로 $E_{\rm XC}[n]$은 exchange-correlation 범함수이다. 이 범함수는 전자 간의 상관관계에 의한 에너지를 포함하며, 우리가 잘 모르는 부분이다.
 
 바닥 상태 전자밀도가 $n(\vb{r})$인 \textbf{상호작용하지 않는 다전자계}에 대응되는 외부 퍼텐셜을 $V_{\rm eff}(\vb{r})$이라고 하자. 그러면 상호작용하지 않는 다전자계를 풀기 위한 단일 전자 방정식은 다음과 같이 표현된다.
 \begin{equation}
@@ -310,24 +324,24 @@ Hartree functional의 경우,
     (Kohn-Sham 방정식의 특징)
     
     \begin{enumerate}
-        \item Kohn-Sham 방정식은 단일 전자 방정식이므로, 다전자계 문제를 단일 전자 문제로 변환하였다. 이 방정식에서 우리가 모르는 부분은 바로 $E_{\rm XC}[n]$과 그로부터 유도되는 $V_{\rm XC}(\vb{r})$이다. 이 교환--상관 범함수만 알아내면 Kohn-Sham 방정식을 통해 모든 다전자계 문제를 해결할 수 있으나, 아쉽게도 이 범함수는 정확하게 알려져 있지 않다. 따라서, 실제로는 여러 가지 근사 방법을 사용하여 $E_{\rm XC}[n]$을 계산한다.
+        \item Kohn-Sham 방정식은 단일 전자 방정식이므로, 다전자계 문제를 단일 전자 문제로 변환하였다. 이 방정식에서 우리가 모르는 부분은 바로 $E_{\rm XC}[n]$과 그로부터 유도되는 $V_{\rm XC}(\vb{r})$이다. 이 exchange-correlation 범함수만 알아내면 Kohn-Sham 방정식을 통해 모든 다전자계 문제를 해결할 수 있으나, 아쉽게도 이 범함수는 정확하게 알려져 있지 않다. 따라서, 실제로는 여러 가지 근사 방법을 사용하여 $E_{\rm XC}[n]$을 계산한다.
         \item 전체 에너지 범함수에서 크기가 클 것으로 예상되는 운동 에너지와 고전적 쿨롱 상호작용 에너지를 따로 빼놨기 때문에, $E_{\rm XC}[n]$은 상대적으로 작은 값일 것이라고 기대한다. 바로 이것이 $E_{\rm XC}[n]$을 근사해서 계산하는 것이 가능한 이유이다. 그러나 이 기대가 항상 부합하는 것은 아니기 때문에, Kohn-Sham 방정식의 정확도는 $E_{\rm XC}[n]$의 근사 방법에 따라 달라진다.
         \item Hartree-Fock 방정식과 달리, Kohn-Sham 방정식은 non-local 퍼텐셜이 아닌 local 퍼텐셜을 사용한다. 따라서 Kohn-Sham 방정식은 local 방정식이다.
         \item 외부 퍼텐셜이 주기적인 경우, Kohn-Sham 방정식의 유효 퍼텐셜 역시 같은 주기를 가지게 된다. 따라서 Bloch 정리를 적용할 수 있다.
-        \item Kohn-Sham 방정식은 자체 일관장 (SCF) 방정식이다. 즉, $\phi_i$를 구하기 위해서는 $V_{\rm H}$와 $V_{\rm XC}$를 계산해야 하는데, 이들은 $\phi_i$에 의존한다. 따라서 $\phi_i$를 초기값으로 설정하고, 반복적으로 계산하여 수렴할 때까지 반복해야 한다.
+        \item Kohn-Sham 방정식은 self-consistent field (SCF) 방정식이다. 즉, $\phi_i$를 구하기 위해서는 $V_{\rm H}$와 $V_{\rm XC}$를 계산해야 하는데, 이들은 $\phi_i$에 의존한다. 따라서 $\phi_i$를 초기값으로 설정하고, 반복적으로 계산하여 수렴할 때까지 반복해야 한다.
         \item 당연하지만, Kohn-Sham 방정식은 절대 0도에서, 시간에 의존하지 않는 외부 퍼텐셜에 대해서만 성립한다.
         \item $\phi_i$와 $\varepsilon_i$는 Kohn-Sham 방정식의 해이나, 엄밀히 말해서 이들은 다전자계를 위한 중간 계산 과정에 쓰이는 보조적인 역할이다. 따라서, 이들은 엄밀히는 물리적인 의미가 없다. 그러나 Kohn-Sham 방정식의 유효 퍼텐셜이 전자가 평균적으로 느끼는 유효 퍼텐셜이라고 해석하면, 이들을 근사적인 전자의 에너지 준위와 전자 상태라고 해석할 수 있다. 따라서 $\phi_i$와 $\varepsilon_i$를 실제 전자 상태와 전자 에너지 준위로 해석하는 경우가 많다.
         \item 그렇기 때문에 $\phi_i$와 $\varepsilon_i$를 실제 전자 상태와 전자 에너지 준위로 해석하는 것은, $E_{\rm XC}[n]$에 대한 정확한 답을 알고 있어도 엄밀히는 틀린 이야기이다. 즉, $E_{\rm XC}[n]$을 정확히 알고 있어도 Kohn-Sham 방정식의 고유값은 단일 입자의 excitation을 정확히 나타내지 못한다.
     \end{enumerate}
 \end{obs}
 
-\section{교환--상관 범함수의 근사 방법}
+\section{Exchange-correlation 범함수의 근사 방법}
 
-이제 Kohn-Sham 방정식의 성패는 교환--상관 범함수 $E_{\rm XC}[n]$을 얼마나 잘 근사하느냐에 달려있다. 그러나 $E_{\rm XC}[n]$은 정확하게 알려져 있지 않기 때문에, 실제로는 여러 가지 근사 방법을 사용하여 $E_{\rm XC}[n]$을 계산한다. 가장 대표적인 근사 방법은 Local Density Approximation (LDA)와 Generalized Gradient Approximation (GGA)이다.
+이제 Kohn-Sham 방정식의 성패는 exchange-correlation 범함수 $E_{\rm XC}[n]$을 얼마나 잘 근사하느냐에 달려있다. 그러나 $E_{\rm XC}[n]$은 정확하게 알려져 있지 않기 때문에, 실제로는 여러 가지 근사 방법을 사용하여 $E_{\rm XC}[n]$을 계산한다. 가장 대표적인 근사 방법은 Local Density Approximation (LDA)와 Generalized Gradient Approximation (GGA)이다.
 
 Walter Kohn은 Ref.~\cite{nearsightedness}에서 ``nearsightedness''라는 개념을 제안하였다. 이는 다전자계에서 전자는 가까이 있는 것 밖에 못 본다는 것이다. 물론 이 개념이 항상 성립하는 것은 아니지만, 다전자계를 근사하는 방법에 대해 많은 힌트를 제공한다. 즉, 전자 밀도 $n(\vb{r})$가 주어졌을 때, 그 주변의 전자 밀도만 고려하여 $E_{\rm XC}[n]$을 근사할 수 있다는 것이다. 이를 바탕으로 LDA와 GGA가 개발되었다.
 
-LDA의 경우, 교환--상관 범함수을 전자 밀도의 범함수가 아니라, 전자 밀도의 함수로 근사한다. 즉, $E_{\rm XC}[n]$을 다음과 같이 근사한다.
+LDA의 경우, exchange-correlation 범함수를 전자 밀도의 범함수가 아니라, 전자 밀도의 함수로 근사한다. 즉, $E_{\rm XC}[n]$을 다음과 같이 근사한다.
 \begin{prop}[Local Density Approximation (LDA)]
     \begin{equation}
         E_{\rm XC}^{\rm LDA}[n] = \int \dd^3 \vb{r} \, n(\vb{r}) \varepsilon_{\rm XC}(n(\vb{r})), \quad V_{\rm XC}^{\rm LDA}(\vb{r}) = \fdv{E_{\rm XC}^{\rm LDA}[n]}{n(\vb{r})} = \varepsilon_{\rm XC}(n(\vb{r})) + n(\vb{r}) \fdv{\varepsilon_{\rm XC}(n)}{n}\eval_{n=n(\vb{r})}
@@ -335,6 +349,6 @@ LDA의 경우, 교환--상관 범함수을 전자 밀도의 범함수가 아니�
 \end{prop}
 이 근사하에서는 $\varepsilon_{\rm XC}(n)$만 구하면 된다. 이는 전자 밀도가 균일한 균일 전자 가스(Homogeneous Electron Gas)에서 계산할 수 있다. Ref.~\cite{QMC}에서 Qunatum Monte Carlo (QMC) 방법을 사용하여 균일 전자 가스에서 $\varepsilon_{\rm XC}(n)$을 매우 정확하게 계산하였으며, Ref.~\cite{PZ81}에서 그 결과를 잘 근사하는 함수식을 제안하였다. 이 함수식을 Perdew-Zunger (PZ) functional이라 하며, 현재까지 LDA 근사에서 가장 널리 쓰이는 함수이다.
 
-이러한 LDA는 성공적이었다. 그러나, 이내 LDA의 한계가 드러났다. 특히, 전반적으로 binding energy를 과대평가(overbinding)하는 경향이 있었다. 이를 개선하기 위해, Generalized Gradient Approximation (GGA)가 개발되었다. GGA는 전자 밀도뿐만 아니라, 전자 밀도의 기울기(gradient)까지 고려하여 교환--상관 범함수을 근사한다. GGA에는 여러 종류가 있으나, 고체물리에서 가장 널리 쓰이는 GGA는 Perdew-Burke-Ernzerhof (PBE) functional이다. PBE functional은 Ref.~\cite{PBE96}에서 제안되었다.
+이러한 LDA는 성공적이었다. 그러나, 이내 LDA의 한계가 드러났다. 특히, 전반적으로 결합 에너지를 과대평가(overbinding)하는 경향이 있었다. 이를 개선하기 위해, Generalized Gradient Approximation (GGA)가 개발되었다. GGA는 전자 밀도뿐만 아니라, 전자 밀도의 기울기(gradient)까지 고려하여 exchange-correlation 범함수를 근사한다. GGA에는 여러 종류가 있으나, 고체물리에서 가장 널리 쓰이는 GGA는 Perdew-Burke-Ernzerhof (PBE) functional이다. PBE functional은 Ref.~\cite{PBE96}에서 제안되었다.
 
 이외에도 meta-GGA, hybrid functional 등 다양한 근사 방법이 제안되었으며, 현재까지도 활발히 연구되고 있다. Exchange-correlation functional에서 가장 중요한 것은, 이 모든 근사 방법들이 uncontrolled approximation이기 때문에, 더 복잡한 근사법이 항상 더 정확한 것은 아니라는 것이다.

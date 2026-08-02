@@ -68,7 +68,7 @@ def plot_bands(
     gamma = np.zeros(2)
     m_point = b2 / 2.0
     k_point = (b1 + b2) / 3.0
-    labels = [r"$\Gamma$", r"$\mathrm{M}$", r"$\mathrm{K}$", r"$\Gamma$"]
+    labels = [r"$\mathrm{\Gamma}$", r"$\mathrm{M}$", r"$\mathrm{K}$", r"$\mathrm{\Gamma}$"]
 
     path, distance, boundaries = interpolate_path(
         [gamma, m_point, k_point, gamma], points_per_segment

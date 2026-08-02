@@ -5,7 +5,7 @@
 
 앞 장들에서 다룬 Kohn--Sham 밀도 범함수 이론 (DFT)는 상호작용하는
 전자계를, 동일한 바닥상태 전자 밀도를 갖는 유효한 비상호작용 전자계로 바꾸어
-기술한다. 정확한 교환--상관 범함수을 안다면 이 변환은 원리적으로
+기술한다. 정확한 exchange-correlation 범함수를 안다면 이 변환은 원리적으로
 정확하다. 그러나 local density approximation (LDA)이나 generalized gradient
 approximation (GGA)과 같은 semilocal functional은 전자가 특정 원자 또는 orbital에
 강하게 국소화되는 경우에 심각한 오차를 보일 수 있다. DFT+$U$는 이러한 경우
@@ -37,7 +37,7 @@ tight-binding Hamiltonian은
 으로 쓸 수 있다. 여기서 $\hat c_{i\sigma}^{\dagger}$는 $i$번째 수소 원자의
 $1s$ orbital에 spin $\sigma$인 전자를 만들고,
 $\hat n_{i\sigma}=\hat c_{i\sigma}^{\dagger}\hat c_{i\sigma}$이다. 이 장에서
-사용하는 제2양자화 표기법은 부록~\ref{app:second-quantization}에
+사용하는 2차 양자화 표기법은 부록~\ref{app:second-quantization}에
 요약하였다. Bloch 변환을
 하면 하나의 band
 \begin{equation}
@@ -78,9 +78,9 @@ Slater 형태의 gap이 열릴 수 있다. 여기서 다루려는 문제는 이�
 \begin{equation}
   U
   =
-  \int d\vb r\,d\vb r'\,
+  \int \dd^3 \vb r\,\dd^3 \vb r'\,
   |\phi_{1s}(\vb r)|^2
-  \frac{e^2}{4\pi\epsilon_0|\vb r-\vb r'|}
+  \frac{1}{|\vb r-\vb r'|}
   |\phi_{1s}(\vb r')|^2
   \label{eq:h-chain-bare-u}
 \end{equation}
@@ -214,22 +214,18 @@ actinide의 $4f/5f$ orbital처럼 좁고 국소화된 orbital을 correlated
 subspace로 선택한다. 수소 사슬에서는 각 원자의 $1s$ orbital이 이 역할을
 한다.
 
-원자 $I$의 localized projector를 $\ket{\phi_m^I}$, Kohn--Sham state와 그
-occupation을 각각 $\ket{\psi_{\vb k\nu}^{\sigma}}$와
-$f_{\vb k\nu}^{\sigma}$라 하면, 간단한 orthonormal-projector notation에서
-점유 행렬는
+원자 $I$의 localized orbital을 $\ket{\phi_m^I}$, Kohn--Sham state와 그
+occupation을 각각 $\ket{\psi_{n\vb k}}$와
+$f_{n \vb k}$라 하면, Hubbard 점유 행렬은
 \begin{equation}
-  n_{mm'}^{I\sigma}
+  n_{mm'}^{I}
   =
-  \sum_{\vb k\nu}f_{\vb k\nu}^{\sigma}
-  \braket{\psi_{\vb k\nu}^{\sigma}|\phi_m^I}
-  \braket{\phi_{m'}^I|\psi_{\vb k\nu}^{\sigma}}
+  \sum_{n \vb k}f_{n \vb k}
+  \braket{\psi_{n \vb k}|\phi_m^I}
+  \braket{\phi_{m'}^I|\psi_{n \vb k}}
   \label{eq:dftu-occupation-matrix}
 \end{equation}
-이다. 실제 구현에서는 nonorthogonal atomic orbital, pseudopotential
-projector 또는 Wannier function을 사용할 수 있으며, 이 경우 overlap
-metric을 일관되게 처리해야 한다. 따라서 ``원자 $I$의 $d$ occupation''은
-완전히 유일한 관측량이 아니라 선택한 projector 정의에 의존한다.
+이다. 이 양은 선택한 orbital의 정의에 의존한다.
 
 \subsection{Hubbard 보정과 이중 계수}
 
@@ -238,8 +234,8 @@ DFT+$U$ 총에너지의 일반적인 구조는
   E_{\mathrm{DFT}+U}
   =
   E_{\mathrm{DFT}}
-  +E_{\mathrm{Hub}}\big[\{n^{I\sigma}\}\big]
-  -E_{\mathrm{DC}}\big[\{n^{I\sigma}\}\big]
+  +E_{\mathrm{Hub}}\big[\{n^{I}\}\big]
+  -E_{\mathrm{DC}}\big[\{n^{I}\}\big]
   \label{eq:dftu-general-energy}
 \end{equation}
 이다 \cite{AnisimovZaanenAndersen1991,LiechtensteinAnisimovZaanen1995}.
@@ -247,43 +243,65 @@ $E_{\mathrm{Hub}}$는 선택된 subspace 안의 명시적인 Coulomb 및 exchang
 에너지이고, $E_{\mathrm{DC}}$는 LDA나 GGA에 이미 평균적으로 들어 있다고
 간주하는 상호작용을 빼는 double-counting 항이다. DFT가 Coulomb 상호작용을
 전혀 포함하지 않으므로 $U$를 새로 더한다는 해석은 옳지 않다. 핵심은
-semilocal DFT가 localized subspace의 orbital별 상호작용과 integer
-occupation 선호를 충분히 표현하지 못하는 부분을 교정하는 것이다.
+LDA나 GGA가 localized subspace의 orbital별 상호작용을 충분히 표현하지 못하는 부분을 교정하는 것이다.
 
-널리 사용되는 rotationally invariant Dudarev 형태에서는 Coulomb $U$와
-Hund exchange $J$가
-\begin{equation}
-  U_{\mathrm{eff}}=U-J
-  \label{eq:dudarev-ueff}
-\end{equation}
-의 조합으로만 나타나며, fully localized limit (FLL) double counting을
+널리 사용되는 rotationally invariant Dudarev 형태에서 fully localized limit (FLL) double counting을
 적용한 보정 에너지는
 \begin{equation}
   E_U
   =
-  \frac{U_{\mathrm{eff}}}{2}
-  \sum_{I,\sigma}
+  \frac{U}{2}
+  \sum_{I}
   \mathrm{Tr}
   \left[
-    \mathbf{n}^{I\sigma}
-    \left(\mathbf{1}-\mathbf{n}^{I\sigma}\right)
+    n^{I}
+    \left(\mathbbm{1}-n^{I}\right)
   \right]
   \label{eq:dudarev-energy}
 \end{equation}
 로 쓸 수 있다 \cite{Dudarev1998}. Occupation matrix를 대각화하여 eigenvalue를
-$\lambda_{I\alpha\sigma}$라 쓰면 각 항은
-$U_{\mathrm{eff}}\lambda(1-\lambda)/2$이다. 따라서 $\lambda=0$ 또는 1인
+$\lambda_{I\alpha}$라 쓰면 각 항은
+$U \lambda(1-\lambda)/2$이다. 따라서 $\lambda=0$ 또는 1인
 integer occupation에는 보정이 0이고, 분수 점유에는 양의
 에너지 비용이 생긴다.
+
+이 분수 점유 penalty는 정확한 DFT가 만족해야 하는 total energy의
+piecewise linearity와도 연결된다. 정수 전자 수 $N$과 $N+1$ 사이에서
+$0\leq\eta\leq1$만큼 전자를 분수로 더한 ensemble을 생각하면, 정확한 범함수는
+\begin{equation}
+  E(N+\eta)=(1-\eta)E(N)+\eta E(N+1)
+  \label{eq:piecewise-linear-energy}
+\end{equation}
+을 만족한다 \cite{PerdewParrLevyBalduz1982}. 즉 에너지는 각 정수 전자 수
+사이에서 직선이고, 정수점에서는 기울기가 불연속적으로 변할 수 있다.
+반면 LDA와 GGA 같은 semilocal functional은 흔히 이 직선보다 아래에 놓이는
+볼록한 $E(N)$을 주며, 전하를 여러 site나 orbital에 분수로 퍼뜨리는 상태를
+지나치게 안정화한다. 이를 delocalization error라고 한다
+\cite{CohenMoriSanchezYang2008}.
+
+식 \eqref{eq:dudarev-energy}의 $U\lambda(1-\lambda)/2$는 정수 점유에서는
+사라지고 그 사이에서는 양수이므로, 이러한 잘못된 볼록 곡률을 상쇄하여
+그림~\ref{fig:dftu-piecewise-linearity}와 같이 에너지를 정수점 사이의 직선에
+가깝게 만든다. 이 관점에서 DFT+$U$는 선택한 상관 부분공간에서 fractional
+charge의 과도한 안정화를 교정하는 방법으로 이해할 수 있다. 다만 하나의
+$U$가 전체 계의 모든 전하 이동 경로에 대해 정확한 piecewise linearity를
+보장하는 것은 아니며, 보정되는 곡률은 projector와 상관 부분공간에 의존한다.
+
+\begin{figure}[tb]
+  \centering
+  \includegraphics[width=0.88\textwidth]{chapter7/piecewise_linearity_figure/piecewise_linearity.pdf}
+  \caption{전자 개수에 따른 총 에너지}
+  \label{fig:dftu-piecewise-linearity}
+\end{figure}
 
 식 \eqref{eq:dudarev-energy}를 점유 행렬로 미분하면 orbital-dependent
 potential
 \begin{equation}
-  V_{mm'}^{I\sigma}
+  V_{mm'}^{I}
   =
-  U_{\mathrm{eff}}
+  U
   \left(
-    \frac{1}{2}\delta_{mm'}-n_{mm'}^{I\sigma}
+    \frac{1}{2}\delta_{mm'}-n_{mm'}^{I}
   \right)
   \label{eq:dudarev-potential}
 \end{equation}
@@ -292,30 +310,6 @@ potential
 커진다. 이 potential은 orbital에 따라 다르기 때문에 단순히 모든 band를
 같은 양만큼 rigid shift하는 ``scissor operator''가 아니다.
 
-\subsection{DFT+\texorpdfstring{$U$}{U}가 수소 문제를 교정하는 방식}
-
-부록~\ref{app:second-quantization}에서 논의한 restricted 분수 점유는
-식 \eqref{eq:dudarev-energy}에서 양의 비용을 갖는다. 반면 한 원자에서
-$n_\uparrow\simeq1$, $n_\downarrow\simeq0$인 localized occupation은 보정
-에너지가 작다. 따라서 자체 일관 DFT+$U$는 적절한 spin 또는 orbital
-symmetry breaking이 허용될 때 이중 점유과 분수 점유을
-억제하고, 서로 다른 원자의 occupied 및 unoccupied state를 분리하여 gap을
-열 수 있다. 수소 사슬에서는 큰 $a$에서 각 H에 local moment를 형성하고
-이웃한 moment가 반평행하게 배열된 해를 안정화하는 것이 정적 DFT+$U$
-그림이다.
-
-이 결과는 Coulomb 반발의 중요한 정적 효과를 포착하지만, exact 다체
-state와 같지는 않다. 예를 들어 해리된 $\mathrm{H}_2$의 정확한 상태는
-부록의 식 \eqref{eq:app-two-site-singlet}과 같은 spin singlet이며 각 원자의
-평균 spin density는 0이다. 반면 broken-symmetry DFT+$U$ determinant는 한 원자에 up,
-다른 원자에 down spin을 배정한다. 또한 모든 site와 spin의 대칭을 강제로
-유지한 paramagnetic 계산에서는 정적 DFT+$U$만으로 진정한 paramagnetic
-Mott gap을 얻지 못할 수 있다. 시간에 따른 local fluctuation과 Hubbard
-band의 dynamical spectral weight까지 기술하려면 dynamical 평균장
-theory (DMFT)와 같은 방법이 필요하다. DFT+$U$는 Hubbard interaction의
-static, orbital-dependent 평균장 correction으로 이해하는 것이 가장
-안전하다.
-
 \subsection{\texorpdfstring{$U$}{U}의 선택과 방법의 한계}
 
 $U$는 보편적인 원소 상수가 아니다. 그 값은 oxidation state, chemical
@@ -323,34 +317,87 @@ environment, screening channel, 상관 부분공간와 projector의 공간적
 범위, 그리고 사용한 double-counting convention에 의존한다. 실무에서는
 실험값에 맞추어 선택하기도 하지만, constrained DFT, constrained random-phase
 approximation 또는 linear-response 방법으로 같은 계산 정의 안에서
-$U$를 구하는 것이 더 체계적이다 \cite{CococcioniDeGironcoli2005}. 서로 다른
-code나 pseudopotential에서 얻은 $U$를 projector 정의를 확인하지 않고
-그대로 옮겨 쓰면 안 된다.
+$U$를 구할 수도 있다.~\cite{CococcioniDeGironcoli2005}.
 
 DFT+$U$ 계산을 해석할 때에는 다음 한계를 기억해야 한다.
 \begin{enum}
   \item 결과는 상관 부분공간, $U$, $J$와 double counting의 선택에
-  의존한다. 특히 metal--ligand charge-transfer energy가 중요한 물질에서는
-  metal $d$ orbital만 보정하는 것이 충분하지 않을 수 있다.
-  \item 여러 orbital occupation과 magnetic order에 대응하는 metastable
-  자체 일관 solution이 존재할 수 있다. 서로 다른 초기 occupation과
+  의존한다.
+  \item 여러 orbital occupation과 magnetic order에 대응하는 metastable solution이 존재할 수 있다. 서로 다른 초기 occupation과
   spin configuration을 시험해야 한다.
   \item DFT+$U$가 여는 Kohn--Sham gap을 곧바로 정확한 fundamental gap 또는
-  optical gap과 동일시할 수 없다. Total-energy difference, derivative
-  discontinuity와 excitonic effect는 별도의 문제이다.
+  optical gap과 동일시할 수 없다.
   \item 정적 DFT+$U$는 quasiparticle mass enhancement, incoherent Hubbard
   band, 온도에 따른 spectral-weight transfer와 paramagnetic local-moment
-  dynamics를 일반적으로 재현하지 못한다.
+  dynamics 등의 correlated physics를 일반적으로 재현하지 못한다.
   \item 구조 최적화, force 또는 phonon을 계산할 때에는 점유 행렬와
   projector의 원자 위치 의존성을 포함한 일관된 DFT+$U$ force를 사용해야
   하며, 구조가 크게 변하면 적절한 $U$도 다시 검토해야 한다.
 \end{enum}
+\section{실습 3: NiO의 DFT+\texorpdfstring{$U$}{U} 계산}
 
-요약하면, 일차원 수소 사슬의 half-filled band는 독립전자 이론에서 임의의
-유한한 hopping에 대해 금속으로 남는다. On-site Coulomb 반발은 double
-occupation에 비용을 부과하여 charge fluctuation을 억제하고 Mott gap을
-만든다. 같은 물리는 해리된 $\mathrm{H}_2$에서 ionic configuration과
-fractional-spin occupation을 억제한다. Hubbard 모형은 이 $t$와 $U$의
-경쟁을 최소 다체 해밀토니안으로 표현하고, DFT+$U$는 그 정적
-orbital-dependent 효과를 선택된 Kohn--Sham subspace에 실용적으로
-도입한다.
+이 실습에서는 rock-salt NiO의 type-II antiferromagnetic (AFM-II) 상태를
+PBE와 PBE+$U$로 각각 계산하고, total density of states (DOS)와 projected
+density of states (PDOS)를 비교한다. AFM-II 상태에서는 (111) Ni plane의
+자화 방향이 번갈아 바뀌므로, 최소 magnetic cell에는 서로 반대 방향의
+자기모멘트를 갖는 Ni 원자 두 개와 O 원자 두 개가 들어 있다.
+
+실습 파일은 다음과 같이 구성하였다.
+\begin{lstlisting}[style=terminaloutput]
+exercises/chapter7/exercise1/
++-- U0/       (PBE)
++-- U4/       (PBE+U)
++-- pseudo/
++-- run_nio.sh
++-- plot_nio_pdos.py
+\end{lstlisting}
+각 계산 directory에는 {\small\ttfamily NiO.scf.in},
+{\small\ttfamily NiO.nscf.in}, {\small\ttfamily NiO.dos.in}과
+{\small\ttfamily NiO.projwfc.in}이 있다. 두 Ni은 같은 pseudopotential을
+사용하지만 서로 다른 species인 {\small\ttfamily Ni1}과
+{\small\ttfamily Ni2}로 정의하여
+\begin{lstlisting}
+starting_magnetization(1) =  0.1
+starting_magnetization(2) = -0.1
+\end{lstlisting}
+처럼 반대 방향의 초기 자화를 준다. 하나의 Ni species만 사용하면 두 Ni에
+서로 다른 초기 자화를 줄 수 없어 원하는 AFM 해를 찾기 어렵다.
+
+{\small\ttfamily U4}의 SCF와 NSCF 입력에서는
+\begin{lstlisting}
+HUBBARD (atomic)
+  U  Ni1-3d  4.0
+  U  Ni2-3d  4.0
+\end{lstlisting}
+를 사용한다. 따라서 이 실습의 $U=4$ eV는 Ni $3d$ orbital과 atomic
+projector에 대응한다. Projector나 pseudopotential을 바꾸면 같은 $U$가
+동등한 보정을 뜻하지 않는다. {\small\ttfamily U0}에는 Hubbard card를
+넣지 않아 PBE 기준을 얻는다.
+
+각 경우 $4\times4\times4$ grid의 SCF, $8\times8\times8$ grid의 NSCF,
+{\small\ttfamily dos.x}, {\small\ttfamily projwfc.x}를 차례로 수행한다.
+{\small\ttfamily plot\_nio\_pdos.py}는 total DOS, 전체 Ni $3d$ PDOS 및
+전체 O $2p$ PDOS를 합하여 {\small\ttfamily NiO\_DOS\_PDOS.pdf}를 만든다.
+
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[width=0.88\textwidth]{chapter7/NiO_DOS_PDOS.pdf}
+  \caption{AFM-II NiO의 total DOS와 orbital-projected DOS.}
+  \label{fig:nio-dos-pdos}
+\end{figure}
+
+그림~\ref{fig:nio-dos-pdos}에서 PBE도 AFM symmetry breaking에 의해 작은
+gap을 열지만, Ni $3d$ state의 occupied--unoccupied splitting을 충분히
+크게 만들지 못한다. DOS가 최대값의 $10^{-3}$보다 커지는 지점을 band
+edge로 잡으면 PBE gap은 약 $0.6$ eV이고, threshold를 $10^{-2}$로 높이면
+약 $0.8$ eV이다. 반면 $U=4$ eV에서는 같은 두 기준으로 약 $2.0$ 및
+$2.2$ eV의 gap을 얻는다. 이 수치는 DOS broadening과 edge를 정하는
+threshold에 의존하므로, 정밀한 gap은 band structure에서 직접 읽어야 한다.
+
+PDOS의 변화는 gap 증가의 orbital origin을 보여 준다. $U=4$ eV에서
+occupied Ni $3d$ spectral weight는 더 낮은 에너지로 이동하고 unoccupied
+Ni $3d$ state는 더 높은 에너지로 이동한다. 그 결과 valence-band edge에서는
+O $2p$ contribution이 Ni $3d$보다 크지만, conduction-band edge는 주로
+Ni $3d$ character를 갖는다. 따라서 NiO를 ligand state가 중요하지 않은
+단순한 single-band Mott insulator로 해석해서는 안 되며, Ni $3d$와 O $2p$
+사이의 charge-transfer 성격을 함께 보아야 한다.
