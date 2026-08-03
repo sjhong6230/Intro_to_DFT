@@ -1,0 +1,1752 @@
+\chapter{Berry phase와 고체의 기하학적 물성}
+\label{chap:berry-physics}
+
+\section{왜 Berry physics가 필요한가?}
+
+앞 장들에서 전자구조는 주로 Kohn--Sham eigenvalue $\varepsilon_{n\vb k}$와 전자 밀도의
+관점에서 기술하였다. 그러나 에너지 spectrum만으로 결정되지 않는 물성도 있다. 두 물질이
+유사한 band dispersion을 가지더라도 Bloch eigenstate가 parameter space에서 어떻게
+변하는지에 따라 electric polarization, orbital magnetization, anomalous Hall conductivity와
+spin Hall conductivity가 크게 달라질 수 있다. 이러한 물성은 파동함수의 절댓값뿐 아니라
+서로 이웃한 state 사이의 상대적인 phase와 Hilbert space 안에서의 방향 변화에 민감하다.
+Berry connection과 Berry curvature는 바로 이 기하학적 정보를 정량화한다
+\cite{Berry1984,XiaoChangNiu2010}.
+
+고체에서 자연스러운 parameter space는 Brillouin 영역이다. Cell-periodic Bloch state
+$\ket{u_{n\vb k}}$는 각 $\vb k$에서 하나의 vector이지만, 그 phase는 임의적이다. 따라서
+$\ket{u_{n\vb k}}$ 자체보다 phase choice에 따라 변하는 connection과, 그 변화가 상쇄되어
+gauge invariant가 되는 curvature가 기본적인 대상이다. Berry curvature는 semiclassical
+equation of motion에서 anomalous velocity를 만들고, Brillouin-zone integral을 통해 Hall
+response와 orbital magnetization에 기여한다. 한편 Berry connection의 Brillouin-zone
+적분은 bulk polarization을 정의한다. 즉, polarization은 connection에, Hall response는
+curvature에 직접 연결되며, orbital magnetization에는 orbital moment와 curvature가 함께
+나타난다 \cite{KingSmithVanderbilt1993,ThonhauserEtAl2005,XiaoChangNiu2010}.
+
+이 장에서는 먼저 일반적인 adiabatic Berry phase를 정의한 뒤 이를 Bloch band에 적용한다.
+그 다음 modern theory of polarization과 orbital magnetization을 유도하고, charge Berry
+curvature가 intrinsic anomalous Hall conductivity로 이어지는 과정을 설명한다. 마지막으로
+velocity operator 하나를 spin-current operator로 바꾸어 spin Berry curvature와 intrinsic
+spin Hall conductivity를 정의하고, charge Hall response와 달리 spin nonconservation 때문에
+생기는 개념적 주의를 논한다. 다음 장의 Wannier 함수와 Wannier interpolation은 여기서
+정의한 Berry quantity를 fine $\vb k$-격자에서 효율적으로 계산하는 실공간 도구를 제공한다.
+
+\section{Adiabatic evolution과 Berry phase}
+\label{sec:adiabatic-berry-phase}
+
+\subsection{Dynamical phase와 geometric phase}
+
+Parameter $\boldsymbol\lambda=(\lambda_1,\lambda_2,\ldots)$에 매끄럽게 의존하는 Hamiltonian
+$\hat H(\boldsymbol\lambda)$을 생각하자.
+\begin{equation}
+  \hat H(\boldsymbol\lambda)
+  \ket{n(\boldsymbol\lambda)}
+  =E_n(\boldsymbol\lambda)
+   \ket{n(\boldsymbol\lambda)}
+  \label{eq:parameter-dependent-eigenproblem}
+\end{equation}
+이라 하고, 관심 state가 evolution 동안 다른 state와 유한한 gap으로 분리되어 있다고 하자.
+$\boldsymbol\lambda(t)$가 충분히 천천히 변하면 adiabatic theorem에 따라 처음
+$\ket{n(\boldsymbol\lambda(0))}$에 있던 계는 instantaneous eigenstate를 따라가며
+\begin{equation}
+  \ket{\Psi_n(t)}
+  =e^{i\gamma_n(t)}
+   \exp\left[-\frac{i}{\hbar}\int_0^t\dd t'\,
+   E_n(\boldsymbol\lambda(t'))\right]
+   \ket{n(\boldsymbol\lambda(t))}
+  \label{eq:adiabatic-state-with-berry-phase}
+\end{equation}
+으로 쓸 수 있다. 둘째 exponential은 energy가 만드는 dynamical phase이고,
+$\gamma_n$은 eigenstate가 parameter space에서 이동하기 때문에 생기는 geometric phase이다.
+식~\eqref{eq:adiabatic-state-with-berry-phase}을 time-dependent Schr\"odinger equation에
+대입하면
+\begin{equation}
+  \gamma_n(t)
+  =\int_{\boldsymbol\lambda(0)}^{\boldsymbol\lambda(t)}
+   \dd\boldsymbol\lambda\cdot
+   \boldsymbol{\mathcal A}_n(\boldsymbol\lambda),
+  \qquad
+  \boldsymbol{\mathcal A}_n
+  =i\braket{n(\boldsymbol\lambda)}
+             {\grad_{\boldsymbol\lambda}n(\boldsymbol\lambda)}
+  \label{eq:berry-connection-general}
+\end{equation}
+을 얻는다. $\boldsymbol{\mathcal A}_n$을 Berry connection이라 한다 \cite{Berry1984}.
+
+Eigenstate의 phase는 물리적으로 정해지지 않으므로
+\begin{equation}
+  \ket{n(\boldsymbol\lambda)}
+  \longrightarrow
+  e^{i\chi_n(\boldsymbol\lambda)}
+  \ket{n(\boldsymbol\lambda)}
+  \label{eq:berry-gauge-transformation}
+\end{equation}
+이 가능하다. 이 gauge transformation 아래에서
+\begin{equation}
+  \boldsymbol{\mathcal A}_n
+  \longrightarrow
+  \boldsymbol{\mathcal A}_n
+  -\grad_{\boldsymbol\lambda}\chi_n
+  \label{eq:berry-connection-gauge-transformation}
+\end{equation}
+이므로 open path의 $\gamma_n$은 gauge dependent이다. 그러나 parameter가 closed loop
+$C$를 따라 처음으로 돌아오면
+\begin{equation}
+  \gamma_n[C]
+  =\oint_C\dd\boldsymbol\lambda\cdot
+   \boldsymbol{\mathcal A}_n
+  \quad (\mathrm{mod}\ 2\pi)
+  \label{eq:berry-phase-closed-loop}
+\end{equation}
+는 single-valued gauge transformation에 대해 $2\pi$를 modulo로 불변이다. Berry phase는
+local phase convention에 의존하는 connection으로부터 얻지만, closed-loop 적분은
+observable한 geometric information을 담는다.
+
+\subsection{Berry curvature와 quantum geometric tensor}
+
+Berry connection의 curl에 해당하는 antisymmetric tensor를
+\begin{equation}
+  \mathcal F_{n,\mu\nu}
+  =\partial_{\lambda_\mu}\mathcal A_{n,\nu}
+   -\partial_{\lambda_\nu}\mathcal A_{n,\mu}
+  =-2\Im
+   \braket{\partial_{\lambda_\mu}n}
+           {\partial_{\lambda_\nu}n}
+  \label{eq:berry-curvature-general}
+\end{equation}
+으로 정의한다. Berry curvature는 gauge invariant이며, Stokes theorem에 의해
+\begin{equation}
+  \gamma_n[C]
+  =\int_S\dd S_{\mu\nu}\,
+   \mathcal F_{n,\mu\nu}
+  \quad (\mathrm{mod}\ 2\pi),
+  \qquad \partial S=C
+  \label{eq:berry-stokes-theorem}
+\end{equation}
+이다. Connection을 vector potential에 비유하면 curvature는 parameter space의 magnetic
+field에 해당한다.
+
+State의 기하학은 Berry curvature만으로 끝나지 않는다. Projector
+$\hat P_n=\ket n\bra n$을 사용하여 quantum geometric tensor를
+\begin{equation}
+  Q_{n,\mu\nu}
+  =\mel{\partial_{\lambda_\mu}n}
+        {1-\hat P_n}
+        {\partial_{\lambda_\nu}n}
+  \equiv g_{n,\mu\nu}
+  -\frac{i}{2}\mathcal F_{n,\mu\nu}
+  \label{eq:quantum-geometric-tensor}
+\end{equation}
+로 정의할 수 있다. 실수부 $g_{\mu\nu}$는 quantum metric으로서 가까운 두 state 사이의
+Hilbert-space distance를 측정하고, 허수부는 Berry curvature를 준다. 따라서 metric과
+curvature는 각각 state variation의 symmetric part와 antisymmetric part이다
+\cite{XiaoChangNiu2010}.
+
+\subsection{Degenerate subspace와 non-Abelian connection}
+
+서로 축퇴하거나 crossing하는 $J$개의 state는 개별 phase가 아니라 $U(J)$ rotation의
+자유도를 갖는다. Orthonormal frame $\ket{u_{n}}$, $n=1,\ldots,J$에 대해
+\begin{equation}
+  \mathcal A_{\mu,mn}
+  =i\braket{u_m}{\partial_{\lambda_\mu}u_n}
+  \label{eq:nonabelian-berry-connection}
+\end{equation}
+은 matrix-valued non-Abelian connection이다. Frame transformation
+$\ket{u_n}\rightarrow\sum_m\ket{u_m}U_{mn}$ 아래에서
+\begin{equation}
+  \mathcal A_\mu
+  \longrightarrow
+  U^\dagger\mathcal A_\mu U
+  +iU^\dagger\partial_{\lambda_\mu}U
+  \label{eq:nonabelian-connection-transformation}
+\end{equation}
+이고, curvature는
+\begin{equation}
+  \mathcal F_{\mu\nu}
+  =\partial_\mu\mathcal A_\nu
+   -\partial_\nu\mathcal A_\mu
+   -i[\mathcal A_\mu,\mathcal A_\nu]
+  \label{eq:nonabelian-berry-curvature}
+\end{equation}
+이다. Commutator term은 Abelian $U(1)$ 문제에는 없으며,
+$\mathcal F_{\mu\nu}\rightarrow U^\dagger\mathcal F_{\mu\nu}U$로 변환된다. 따라서 Spin degeneracy나 occupied-band manifold를 다룰 때에는 개별 band보다 이러한
+projector 또는 non-Abelian formulation이 안전하다.
+
+\section{Bloch band의 Berry connection과 curvature}
+\label{sec:bloch-band-berry-geometry}
+
+\subsection{Cell-periodic Hamiltonian}
+
+Bloch state를
+\begin{equation}
+  \ket{\psi_{n\vb k}}
+  =e^{i\vb k\cdot\vb r}\ket{u_{n\vb k}}
+  \label{eq:berry-bloch-state}
+\end{equation}
+로 쓰면 cell-periodic Hamiltonian은
+\begin{equation}
+  \hat H_{\vb k}
+  =e^{-i\vb k\cdot\vb r}\hat H
+   e^{i\vb k\cdot\vb r},
+  \qquad
+  \hat H_{\vb k}\ket{u_{n\vb k}}
+  =\varepsilon_{n\vb k}\ket{u_{n\vb k}}
+  \label{eq:cell-periodic-hamiltonian-berry}
+\end{equation}
+이다. Brillouin 영역에서 band $n$의 Berry connection과 curvature를
+\begin{align}
+  A_{n,\alpha}(\vb k)
+  &=i\braket{u_{n\vb k}}
+             {\partial_{k_\alpha}u_{n\vb k}},
+  \label{eq:bloch-berry-connection}\\
+  \Omega_{n,\alpha\beta}(\vb k)
+  &=\partial_{k_\alpha}A_{n,\beta}
+   -\partial_{k_\beta}A_{n,\alpha}
+   =-2\Im\braket{\partial_{k_\alpha}u_{n\vb k}}
+                   {\partial_{k_\beta}u_{n\vb k}}
+  \label{eq:bloch-berry-curvature}
+\end{align}
+으로 정의한다. 삼차원에서는
+$\Omega_{n,\gamma}=\epsilon_{\alpha\beta\gamma}
+\Omega_{n,\alpha\beta}/2$를 사용하여 curvature를 pseudovector로 나타내기도 한다.
+
+\subsection{Interband 또는 Kubo 표현}
+
+$\ket{u_{n\vb k}}$를 직접 미분하지 않고 curvature를 계산할 수 있다.
+식~\eqref{eq:cell-periodic-hamiltonian-berry}을 $k_\alpha$에 대해 미분하고 $m\neq n$인
+state와 inner product를 취하면
+\begin{equation}
+  \braket{u_{m\vb k}}{\partial_{k_\alpha}u_{n\vb k}}
+  =\frac{\mel{u_{m\vb k}}
+                  {\partial_{k_\alpha}\hat H_{\vb k}}
+                  {u_{n\vb k}}}
+         {\varepsilon_{n\vb k}-\varepsilon_{m\vb k}}
+  \label{eq:wavefunction-derivative-perturbation}
+\end{equation}
+을 얻는다. 이를 식~\eqref{eq:bloch-berry-curvature}에 대입하면
+\begin{equation}
+  \Omega_{n,\alpha\beta}(\vb k)
+  =-2\Im\sum_{m\neq n}
+   \frac{\mel{u_{n\vb k}}
+                  {\partial_{k_\alpha}\hat H_{\vb k}}
+                  {u_{m\vb k}}
+         \mel{u_{m\vb k}}
+                  {\partial_{k_\beta}\hat H_{\vb k}}
+                  {u_{n\vb k}}}
+        {(\varepsilon_{n\vb k}-\varepsilon_{m\vb k})^2}
+  \label{eq:berry-curvature-interband}
+\end{equation}
+이다. Local Hamiltonian에서
+$\partial_{k_\alpha}\hat H_{\vb k}=\hbar\hat v_\alpha$이므로
+\begin{equation}
+  \Omega_{n,\alpha\beta}(\vb k)
+  =-2\hbar^2\Im\sum_{m\neq n}
+   \frac{\mel{u_{n\vb k}}{\hat v_\alpha}{u_{m\vb k}}
+         \mel{u_{m\vb k}}{\hat v_\beta}{u_{n\vb k}}}
+        {(\varepsilon_{n\vb k}-\varepsilon_{m\vb k})^2}
+  \label{eq:berry-curvature-velocity}
+\end{equation}
+로 쓸 수 있다. Nonlocal pseudopotential이나 spin--orbit Hamiltonian에서는 velocity를 단순한
+$\hat p/m$로 대체하지 말고 $\partial_{\vb k}H_{\vb k}/\hbar$를 일관되게 사용해야 한다.
+
+식~\eqref{eq:berry-curvature-velocity}는 curvature가 avoided crossing 근처에서 커지는 이유를
+보여 준다. 두 band의 energy denominator가 작고 velocity matrix element가 크면 curvature가
+날카로운 hot spot을 만든다. 따라서 Hall conductivity는 coarse $\vb k$-격자에 매우 민감하며,
+Chapter~\ref{chap:wannier}에서 다룰 Wannier interpolation이 특히 유용하다
+\cite{XiaoChangNiu2010,YatesEtAl2007}.
+
+\subsection{Symmetry와 Chern number}
+
+Time-reversal symmetry $\mathcal T$는 curvature를
+\begin{equation}
+  \Omega_{n,\alpha\beta}(\vb k)
+  \xrightarrow{\mathcal T}
+  -\Omega_{\bar n,\alpha\beta}(-\vb k)
+  \label{eq:berry-curvature-time-reversal}
+\end{equation}
+로 제한한다. 여기서 $\bar n$은 time-reversed partner이다. Inversion symmetry $\mathcal I$는
+\begin{equation}
+  \Omega_{n,\alpha\beta}(\vb k)
+  \xrightarrow{\mathcal I}
+  \Omega_{n,\alpha\beta}(-\vb k)
+  \label{eq:berry-curvature-inversion}
+\end{equation}
+을 준다. 두 symmetry가 모두 있고 nondegenerate band로 기술할 수 있다면 curvature는 점별로 0이다.
+
+이차원 isolated band 또는 occupied manifold의 first Chern number는
+\begin{equation}
+  C
+  =\frac{1}{2\pi}\sum_{n\in\mathrm{occ}}
+   \int_{\mathrm{BZ}}\dd^2\vb k\,
+   \Omega_{n,xy}(\vb k)
+  \in\mathbb Z
+  \label{eq:first-chern-number}
+\end{equation}
+이다. Curvature는 local geometric quantity이지만 그 Brillouin-zone flux는 integer topological
+invariant가 된다. Gap이 유지되는 연속 변형으로는 $C$가 바뀔 수 없으며, $C\neq0$이면
+quantized anomalous Hall conductivity와 chiral edge state가 나타난다.
+
+\section{Modern theory of polarization}
+\label{sec:modern-theory-polarization}
+
+\subsection{왜 unit-cell dipole만으로는 부족한가?}
+
+유한한 분자에서는 dipole moment를 charge density의 first moment로 정의할 수 있다. 그러나
+무한한 주기 결정에서 $\vb r$은 bounded periodic operator가 아니며, 어떤 원자와 전자를 어느
+cell에 배정하는지에 따라 unit-cell dipole이 달라진다. 더구나 periodic charge density만
+알아서는 서로 다른 polarization branch를 구별할 수 없다. Modern theory of polarization은
+absolute dipole density 대신 adiabatic evolution 동안 이동한 bulk charge, 즉 polarization
+change를 Berry phase로 정의한다 \cite{KingSmithVanderbilt1993,Resta1994}.
+
+\subsection{유한 결정의 dipole에서 bulk Berry-phase 공식으로}
+
+먼저 $N$개의 primitive cell로 이루어진 부피
+$\mathcal V=N V_{\mathrm{cell}}$의 유한한 절연체를 생각하자. 전체 charge density를
+$\rho(\vb r)$라 하면 polarization은 보통의 dipole density
+\begin{equation}
+  \vb P
+  =\frac{1}{\mathcal V}
+   \int_{\mathcal V}\dd^3\vb r\,\vb r\rho(\vb r)
+  =\vb P_{\mathrm{ion}}+\vb P_{\mathrm{el}}
+  \label{eq:finite-crystal-polarization}
+\end{equation}
+로 정의된다. Primitive cell마다 ion $\kappa$가
+$\boldsymbol\tau_\kappa$에 있고 그 valence charge가 $Z_\kappa e$라면, bulk limit에서
+ionic contribution은
+\begin{equation}
+  \vb P_{\mathrm{ion}}
+  =\frac{e}{V_{\mathrm{cell}}}
+   \sum_\kappa Z_\kappa\boldsymbol\tau_\kappa
+  \label{eq:ionic-polarization}
+\end{equation}
+이다. 반면 independent-electron ground state의 electronic contribution은 occupied
+one-particle states $\ket{\phi_j}$를 사용하여
+\begin{equation}
+  \vb P_{\mathrm{el}}
+  =-\frac{e}{\mathcal V}
+   \sum_{j\in\mathrm{occ}}
+   \mel{\phi_j}{\vb r}{\phi_j}
+  =-\frac{e}{\mathcal V}
+   \operatorname{Tr}_{\mathrm{occ}}\vb r
+  \label{eq:finite-electronic-polarization-trace}
+\end{equation}
+로 쓸 수 있다. 이 trace는 occupied subspace 안의 unitary transformation에 불변이다. 따라서
+extended Bloch eigenstate 대신, 같은 occupied subspace를 span하는 localized Wannier basis를
+선택할 수 있다. Cell $\vb R$에 속한 Wannier orbital을 $\ket{\vb R n}$이라 하면
+translation symmetry로부터
+\begin{equation}
+  \mel{\vb R n}{\vb r}{\vb R n}
+  =\vb R+\mel{\vb 0 n}{\vb r}{\vb 0 n}
+  \equiv \vb R+\overline{\vb r}_n
+  \label{eq:wannier-center-translation-polarization}
+\end{equation}
+이다. 결정의 중심을 원점으로 잡아 $\sum_{\vb R}\vb R=0$으로 두면
+식~\eqref{eq:finite-electronic-polarization-trace}의 thermodynamic limit은
+\begin{equation}
+  \vb P_{\mathrm{el}}
+  =-\frac{e}{V_{\mathrm{cell}}}
+   \sum_{n\in\mathrm{occ}}\overline{\vb r}_n
+  \label{eq:electronic-polarization-wannier-derivation}
+\end{equation}
+이 된다. 즉, bulk electronic polarization은 한 primitive cell에 속한 occupied Wannier
+center들의 first moment이다 \cite{KingSmithVanderbilt1993,Resta1994}.
+
+이제 이 실공간 표현을 reciprocal-space Berry phase로 변환하자. Bloch state를
+$\ket{\psi_{n\vb k}}=e^{i\vb k\cdot\vb r}\ket{u_{n\vb k}}$라 쓰면, home-cell
+Wannier state는
+\begin{equation}
+  \ket{\vb 0 n}
+  =\frac{V_{\mathrm{cell}}}{(2\pi)^3}
+   \int_{\mathrm{BZ}}\dd^3\vb k\,
+   \ket{\psi_{n\vb k}}
+  \label{eq:home-wannier-inverse-bloch-polarization}
+\end{equation}
+로 얻어진다. 여기서 Bloch state의 normalization은 식
+\eqref{eq:home-wannier-inverse-bloch-polarization}과 일관되게 택한 것으로 이해한다. 위치
+연산자가 plane-wave factor에 작용할 때
+\begin{equation}
+  \vb r e^{i\vb k\cdot\vb r}
+  =-i\grad_{\vb k}e^{i\vb k\cdot\vb r}
+  \label{eq:position-plane-wave-k-derivative}
+\end{equation}
+이므로, 식~\eqref{eq:home-wannier-inverse-bloch-polarization}을
+$\overline{\vb r}_n=\mel{\vb 0n}{\vb r}{\vb 0n}$에 대입하고 $\vb k$에 대해 부분적분하면
+\begin{align}
+  \overline{\vb r}_n
+  &=\frac{V_{\mathrm{cell}}}{(2\pi)^3}
+    \int_{\mathrm{BZ}}\dd^3\vb k\,
+    i\braket{u_{n\vb k}}{\grad_{\vb k}u_{n\vb k}}
+    +\vb R_n \notag\\
+  &=\frac{V_{\mathrm{cell}}}{(2\pi)^3}
+    \int_{\mathrm{BZ}}\dd^3\vb k\,
+    \vb A_n(\vb k)+\vb R_n .
+  \label{eq:wannier-center-from-berry-connection-derivation}
+\end{align}
+$\vb R_n$은 Brillouin-zone 경계에서 gauge를 이어 붙일 때 생길 수 있는 lattice vector이다.
+Periodic gauge에서는 이를 $\vb R_n=0$인 branch로 잡을 수 있지만, winding을 갖는 허용된
+gauge transformation은 Wannier center를 lattice vector만큼 옮긴다.
+
+식~\eqref{eq:wannier-center-from-berry-connection-derivation}을
+식~\eqref{eq:electronic-polarization-wannier-derivation}에 넣으면 마침내
+\begin{equation}
+  \boxed{
+  \vb P_{\mathrm{el}}
+  =-e\sum_{n\in\mathrm{occ}}
+   \int_{\mathrm{BZ}}\frac{\dd^3\vb k}{(2\pi)^3}\,
+   \vb A_n(\vb k)
+  }
+  \quad
+  \left(\mathrm{mod}\ \frac{e\vb R}{V_{\mathrm{cell}}}\right)
+  \label{eq:electronic-polarization-berry-connection}
+\end{equation}
+을 얻는다. 서로 교차하는 occupied bands에 대해서는 개별 band connection 대신
+$\operatorname{Tr}\boldsymbol{\mathcal A}$, 즉 occupied non-Abelian Berry connection의 trace를
+사용해야 한다. Spin degeneracy를 band sum에 명시적으로 포함하지 않았다면 해당 degeneracy
+factor를 곱해야 한다.
+
+\subsection{Adiabatic perturbation theory를 이용한 독립적인 유도}
+
+위의 Wannier-center 유도는 polarization의 정적인 표현을 직접 보여 준다. 같은 결과는
+시간에 따라 천천히 변하는 Hamiltonian에 대한 일차 adiabatic perturbation theory에서
+bulk current를 계산하여 얻을 수도 있다. 이 유도는 실공간 위치 연산자를 직접 사용하지 않으며,
+modern theory가 본질적으로 ``polarization 자체''보다 ``단열 과정에서 운반된 전하''를
+정의한다는 점을 명확히 한다 \cite{KingSmithVanderbilt1993,Resta1994,XiaoChangNiu2010}.
+
+균일한 구조 매개변수 $\lambda(t)$에 의존하는 cell-periodic Hamiltonian을
+$\hat H_{\vb k}[\lambda(t)]$라 하고, 순간 고유상태를
+\begin{equation}
+  \hat H_{\vb k}(\lambda)\ket{u_{n\vb k}(\lambda)}
+  =\varepsilon_{n\vb k}(\lambda)\ket{u_{n\vb k}(\lambda)}
+  \label{eq:instantaneous-bloch-eigenproblem-polarization}
+\end{equation}
+로 정의하자. Dynamical phase와 Berry phase를 분리한 뒤, $\dot\lambda$의 일차까지 순간
+eigenbasis에서 파동함수를 전개하면
+\begin{equation}
+  \ket{\widetilde u_{n\vb k}}
+  =\ket{u_{n\vb k}}
+   +i\hbar\dot\lambda
+    \sum_{m\neq n}
+    \ket{u_{m\vb k}}
+    \frac{\braket{u_{m\vb k}}
+                   {\partial_\lambda u_{n\vb k}}}
+         {\varepsilon_{m\vb k}-\varepsilon_{n\vb k}}
+   +\mathcal O(\dot\lambda^2)
+  \label{eq:adiabatic-first-order-state-polarization}
+\end{equation}
+을 얻는다. 두 번째 항은 변화가 무한히 느린 극한에도 current에 유한한 일차 보정을 만드는
+virtual interband mixing이다. 이 전개가 유효하려면 과정 전체에서 occupied manifold와
+unoccupied manifold 사이의 energy gap이 닫히지 않아야 한다.
+
+Velocity operator는
+$\hat v_\alpha=\partial_{k_\alpha}\hat H_{\vb k}/\hbar$이고,
+Hellmann--Feynman relation으로부터 $m\neq n$에 대해
+\begin{equation}
+  \mel{u_{n\vb k}}{\hat v_\alpha}{u_{m\vb k}}
+  =\frac{\varepsilon_{n\vb k}-\varepsilon_{m\vb k}}{\hbar}
+   \braket{\partial_{k_\alpha}u_{n\vb k}}{u_{m\vb k}}
+  \label{eq:offdiagonal-velocity-polarization-derivation}
+\end{equation}
+이다. 식~\eqref{eq:adiabatic-first-order-state-polarization}과
+식~\eqref{eq:offdiagonal-velocity-polarization-derivation}을 velocity expectation value에
+대입하면
+\begin{align}
+  \mel{\widetilde u_{n\vb k}}{\hat v_\alpha}
+       {\widetilde u_{n\vb k}}
+  &=\frac{1}{\hbar}\partial_{k_\alpha}\varepsilon_{n\vb k}
+    +2\dot\lambda\Im\sum_{m\neq n}
+      \braket{\partial_{k_\alpha}u_{n\vb k}}{u_{m\vb k}}
+      \braket{u_{m\vb k}}{\partial_\lambda u_{n\vb k}}
+      \notag\\
+  &=\frac{1}{\hbar}\partial_{k_\alpha}\varepsilon_{n\vb k}
+    -\dot\lambda\,\Omega_{n,k_\alpha\lambda}(\vb k,\lambda).
+  \label{eq:adiabatic-anomalous-velocity-polarization}
+\end{align}
+마지막 등식에서는 completeness를 사용하였다. 빠진 $m=n$ 항은 orthogonality에 의해 순허수 connection들의
+곱이므로 imaginary part에 기여하지 않는다. 따라서 두 번째 항은 $(\vb k,\lambda)$라는
+확장된 parameter space의 mixed Berry curvature이다. 같은
+curvature를 명시적인 perturbation-theory matrix element로 쓰면
+\begin{equation}
+  \Omega_{n,k_\alpha\lambda}
+  =-2\Im\sum_{m\neq n}
+   \frac{
+    \mel{u_{n\vb k}}{\partial_{k_\alpha}\hat H_{\vb k}}
+                     {u_{m\vb k}}
+    \mel{u_{m\vb k}}{\partial_\lambda\hat H_{\vb k}}
+                     {u_{n\vb k}}}
+   {(\varepsilon_{n\vb k}-\varepsilon_{m\vb k})^2}.
+  \label{eq:mixed-curvature-interband-polarization}
+\end{equation}
+
+채워진 band가 만드는 macroscopic charge current는 전자의 charge가 $-e$임을 고려하여
+\begin{equation}
+  j_\alpha(t)
+  =-e\sum_{n\in\mathrm{occ}}
+    \int_{\mathrm{BZ}}\frac{\dd^3\vb k}{(2\pi)^3}\,
+    \mel{\widetilde u_{n\vb k}}{\hat v_\alpha}
+         {\widetilde u_{n\vb k}}
+  \label{eq:bulk-current-adiabatic-polarization}
+\end{equation}
+이다. 식~\eqref{eq:adiabatic-anomalous-velocity-polarization}의 group-velocity 항은 완전히
+채워진 band에 대해 Brillouin-zone integral of a total derivative이므로 0이 된다. 그러므로
+\begin{equation}
+  j_\alpha(t)
+  =e\dot\lambda
+   \sum_{n\in\mathrm{occ}}
+   \int_{\mathrm{BZ}}\frac{\dd^3\vb k}{(2\pi)^3}\,
+   \Omega_{n,k_\alpha\lambda}(\vb k,\lambda)
+  =\frac{\dd P_\alpha}{\dd t}.
+  \label{eq:adiabatic-current-mixed-curvature-polarization}
+\end{equation}
+$j_\alpha=\dd P_\alpha/\dd t$를 시간에 대해 적분하면
+\begin{equation}
+  \Delta P_\alpha
+  =e\sum_{n\in\mathrm{occ}}
+   \int_{\lambda_i}^{\lambda_f}\dd\lambda
+   \int_{\mathrm{BZ}}\frac{\dd^3\vb k}{(2\pi)^3}\,
+   \Omega_{n,k_\alpha\lambda}.
+  \label{eq:polarization-change-adiabatic-perturbation}
+\end{equation}
+한편
+$\Omega_{k_\alpha\lambda}=\partial_{k_\alpha}A_\lambda
+-\partial_\lambda A_{k_\alpha}$를 대입하면 첫 번째 항은 Brillouin-zone 경계항으로
+사라지고,
+\begin{equation}
+  \Delta P_\alpha
+  =-e\sum_{n\in\mathrm{occ}}
+   \int_{\mathrm{BZ}}\frac{\dd^3\vb k}{(2\pi)^3}
+   \left[A_{n,k_\alpha}(\vb k,\lambda_f)
+        -A_{n,k_\alpha}(\vb k,\lambda_i)\right]
+  \label{eq:perturbation-to-berry-polarization-difference}
+\end{equation}
+을 얻는다. 이것은 식~\eqref{eq:electronic-polarization-berry-connection}의 두 insulating
+state 사이의 차이와 정확히 같다. 따라서 Wannier-center 접근과 adiabatic perturbation
+theory는 각각 static charge center와 dynamical charge transport라는 서로 다른 출발점에서
+동일한 Berry-phase polarization을 준다.
+
+\subsection{Polarization quantum과 Wannier-center 해석}
+
+Gauge transformation이 occupied Wannier center 하나를 lattice vector $\vb R$만큼 옮기면
+polarization은
+\begin{equation}
+  \vb P
+  \longrightarrow
+  \vb P+\frac{e\vb R}{V_{\mathrm{cell}}}
+  \label{eq:polarization-quantum}
+\end{equation}
+만큼 변한다. 따라서 bulk polarization은 하나의 vector가 아니라
+\begin{equation}
+  \vb P\equiv
+  \vb P+\frac{e\vb R}{V_{\mathrm{cell}}}
+  \label{eq:polarization-lattice}
+\end{equation}
+로 정의되는 polarization lattice이다. Ferroelectric spontaneous polarization을 계산할 때에는
+두 구조의 값을 principal branch에서 기계적으로 빼는 것이 아니라, insulating adiabatic path를
+따라 branch를 연속적으로 연결해야 한다.
+
+Wannier center
+\begin{equation}
+  \overline{\vb r}_n
+  =\frac{V_{\mathrm{cell}}}{(2\pi)^3}
+   \int_{\mathrm{BZ}}\dd^3\vb k\,\vb A_n(\vb k)
+  \label{eq:polarization-wannier-center}
+\end{equation}
+를 사용하면 total polarization은
+\begin{equation}
+  \vb P
+  =\frac{e}{V_{\mathrm{cell}}}
+   \left(
+    \sum_\kappa Z_\kappa\boldsymbol\tau_\kappa
+    -\sum_{n\in\mathrm{occ}}\overline{\vb r}_n
+   \right)
+  \quad
+  \left(\mathrm{mod}\ \frac{e\vb R}{V_{\mathrm{cell}}}\right)
+  \label{eq:polarization-wannier-centers}
+\end{equation}
+이 된다. 즉, occupied Wannier 함수 하나는 charge $-e$를 그 center에 둔 classical point charge와
+같은 방식으로 polarization에 기여한다. 이것은 Berry-phase formulation과 localized-charge
+picture가 정확히 동등함을 보여 준다 \cite{KingSmithVanderbilt1993,MarzariEtAl2012}.
+
+\subsection{Discrete Berry phase와 polarization change}
+
+수치 계산에서는 Brillouin 영역의 $\vb k$-string을 따라 neighboring occupied subspace의
+overlap matrix
+\begin{equation}
+  M_{mn}^{(j,j+1)}
+  =\braket{u_{m\vb k_j}}{u_{n\vb k_{j+1}}}
+  \label{eq:polarization-overlap-matrix}
+\end{equation}
+를 만든다. Closed string의 gauge-invariant Berry phase는
+\begin{equation}
+  \gamma
+  =-\Im\ln\prod_{j=0}^{N_k-1}
+   \det M^{(j,j+1)},
+  \qquad \vb k_{N_k}\equiv\vb k_0+\vb G
+  \label{eq:discrete-polarization-berry-phase}
+\end{equation}
+이다. Determinant는 occupied manifold 내부의 임의의 unitary mixing을 제거한다. 삼차원에서는
+polarization 방향과 평행한 string의 phase를 transverse $\vb k$에 대해 평균한다.
+
+구조 parameter $\lambda$가 adiabatically 변할 때 polarization change는 mixed Berry curvature로
+\begin{equation}
+  \frac{\partial P_\alpha}{\partial\lambda}
+  =e\sum_{n\in\mathrm{occ}}
+   \int_{\mathrm{BZ}}\frac{\dd^3\vb k}{(2\pi)^3}\,
+   \Omega_{n,k_\alpha\lambda}(\vb k,\lambda)
+  \label{eq:polarization-change-mixed-curvature}
+\end{equation}
+라고 쓸 수 있다. 여기서는 앞의 정의와 동일하게
+$\Omega_{n,k_\alpha\lambda}=\partial_{k_\alpha}A_{n,\lambda}
+-\partial_\lambda A_{n,k_\alpha}$를 사용하였다. 실제로
+$P_\alpha=-e\sum_n\int[\dd\vb k]A_{n,k_\alpha}$를 $\lambda$로 미분하면
+\begin{align}
+  \frac{\partial P_\alpha}{\partial\lambda}
+  &=-e\sum_n\int[\dd\vb k]\,
+    \partial_\lambda A_{n,k_\alpha} \notag\\
+  &=e\sum_n\int[\dd\vb k]\,
+    \Omega_{n,k_\alpha\lambda},
+  \label{eq:polarization-change-curvature-derivation}
+\end{align}
+을 얻는다. 두 번째 등식에서 $\int_{\mathrm{BZ}}[\dd\vb k]\,
+\partial_{k_\alpha}A_{n,\lambda}$는 periodic gauge에서 경계항으로 사라진다. 따라서 경로
+$\lambda_i\to\lambda_f$를 따라 측정 가능한 polarization difference는
+\begin{equation}
+  \Delta P_\alpha
+  =e\sum_{n\in\mathrm{occ}}
+   \int_{\lambda_i}^{\lambda_f}\dd\lambda
+   \int_{\mathrm{BZ}}\frac{\dd^3\vb k}{(2\pi)^3}\,
+   \Omega_{n,k_\alpha\lambda}
+  \label{eq:adiabatic-polarization-difference}
+\end{equation}
+이다. 이는 polarization change가 adiabatic current의 time integral이라는 사실과
+동일하다. 경로 전체에서 energy gap이 열려 있어야 occupied manifold와 polarization branch를
+연속적으로 추적할 수 있다. 원자 변위에 대한 derivative는 Born effective charge
+\begin{equation}
+  Z^*_{\kappa,\alpha\beta}
+  =\frac{V_{\mathrm{cell}}}{e}
+   \frac{\partial P_\alpha}
+        {\partial\tau_{\kappa\beta}}
+  \label{eq:born-effective-charge-polarization}
+\end{equation}
+를 주며, lattice dynamics와 dielectric response를 연결한다.
+
+\section{Modern theory of orbital magnetization}
+\label{sec:modern-theory-orbital-magnetization}
+
+\subsection{Periodic system에서의 문제}
+
+유한한 계의 orbital magnetic moment는
+\begin{equation}
+  \vb m_{\mathrm{orb}}
+  =-\frac{e}{2}\mel{\Psi}{\vb r\cross\vb v}{\Psi}
+  \label{eq:finite-orbital-moment}
+\end{equation}
+로 쓸 수 있다. 그러나 periodic crystal에서 $\vb r$은 잘 정의된 lattice-periodic operator가
+아니며, Bloch state는 결정 전체에 퍼져 있다. 또한 bulk 내부의 local circulation뿐 아니라
+sample boundary를 따라 흐르는 itinerant current도 thermodynamic-limit magnetization에
+유한하게 기여한다. Modern theory는 이 두 기여의 gauge-invariant 합을 bulk Bloch function으로
+표현한다 \cite{ThonhauserEtAl2005,CeresoliEtAl2006}.
+
+\subsection{유한 crystallite에서의 Wannier 분해}
+
+Wannier-based derivation의 출발점은 먼저 open boundary를 갖는 유한한 crystallite를
+고려하는 것이다. Independent-electron ground state의 occupied subspace를 span하는
+orthonormal localized orbitals를 $\ket{w_i}$라 하면, orbital magnetization은 one-particle
+trace로
+\begin{equation}
+  \vb M
+  =-\frac{e}{2\mathcal V}
+   \sum_{i\in\mathrm{occ}}
+   \mel{w_i}{\vb r\cross\vb v}{w_i}
+  \label{eq:finite-wannier-orbital-magnetization}
+\end{equation}
+라고 쓸 수 있다. 여기서 $e>0$이고 전자의 charge는 $-e$이다. 각 orbital의 center와
+center velocity를
+\begin{equation}
+  \overline{\vb r}_i=\mel{w_i}{\vb r}{w_i},
+  \qquad
+  \overline{\vb v}_i=\mel{w_i}{\vb v}{w_i}
+  \label{eq:wannier-center-velocity-orbital-magnetization}
+\end{equation}
+로 정의하고 $\vb r=(\vb r-\overline{\vb r}_i)+\overline{\vb r}_i$를 대입하면
+\begin{align}
+  \vb M&=\vb M_{\mathrm{LC}}+\vb M_{\mathrm{IC}},
+  \label{eq:orbital-magnetization-lc-ic-split}\\
+  \vb M_{\mathrm{LC}}
+  &=-\frac{e}{2\mathcal V}
+    \sum_i\mel{w_i}
+    {(\vb r-\overline{\vb r}_i)\cross\vb v}{w_i},
+  \label{eq:wannier-local-circulation-finite}\\
+  \vb M_{\mathrm{IC}}
+  &=-\frac{e}{2\mathcal V}
+    \sum_i\overline{\vb r}_i\cross\overline{\vb v}_i
+  \label{eq:wannier-itinerant-circulation-finite}
+\end{align}
+을 얻는다. $\vb M_{\mathrm{LC}}$는 각 Wannier orbital이 자신의 center 주위에서 회전하는
+local circulation이고, $\vb M_{\mathrm{IC}}$는 Wannier center 자체가 운반하는 itinerant
+circulation이다. Interior Wannier functions의 center current는 cell들을 합하면 상쇄되지만,
+표면에 놓인 Wannier functions의 net current는 surface의 개수가 부피보다 느리게 증가함에도
+lever arm $|\overline{\vb r}_i|\sim L$을 가지므로 thermodynamic limit에서 유한한
+magnetization을 남긴다. 이것이 단순히 bulk orbital의 self-rotation만 합해서는 안 되는
+이유이다 \cite{ThonhauserEtAl2005,CeresoliEtAl2006,SouzaVanderbilt2008}.
+
+여기서 ``Wannier center가 움직인다''는 표현은 localized orbital이 고전적인 입자처럼 결정
+밖으로 흘러나간다는 뜻이 아니다. Wannier functions는 일반적으로 energy eigenstate가 아니며,
+Hamiltonian은 서로 다른 cell의 Wannier functions를 coherent하게 섞는다. 따라서 정상상태에서도
+개별 Wannier function에는
+\begin{equation}
+  \overline{\vb v}_i
+  =\frac{i}{\hbar}\mel{w_i}{[\hat H,\vb r]}{w_i}
+  =-\frac{2}{\hbar}\sum_j
+   \Im\!\left[H_{ij}\vb r_{ji}\right],
+  \qquad
+  H_{ij}=\mel{w_i}{\hat H}{w_j},
+  \quad
+  \vb r_{ji}=\mel{w_j}{\vb r}{w_i}
+  \label{eq:wannier-center-velocity-hopping}
+\end{equation}
+와 같은 center velocity가 존재할 수 있다. 두 번째 등식은 occupied subspace 안에
+completeness relation을 삽입하여 얻는다. $i$와 $j$를 교환하면
+$\Im(H_{ji}\vb r_{ij})=-\Im(H_{ij}\vb r_{ji})$이므로, 각 항은 두 Wannier orbital 사이의
+방향성을 가진 bond-current contribution으로 해석할 수 있다. 모든 occupied orbitals를
+합한 transport current는
+$-e\sum_i\overline{\vb v}_i=-e\operatorname{Tr}_{\mathrm{occ}}\vb v=0$이지만,
+magnetization은 위치로 가중된 first moment이므로 영일 필요가 없다.
+
+실제로 식~\eqref{eq:wannier-center-velocity-hopping}을
+식~\eqref{eq:wannier-itinerant-circulation-finite}에 넣고 $(i,j)$와 $(j,i)$를 짝지으면
+\begin{equation}
+  \vb M_{\mathrm{IC}}
+  =\frac{e}{2\hbar\mathcal V}
+   \sum_{ij}
+   (\overline{\vb r}_i-\overline{\vb r}_j)
+   \cross
+   \Im\!\left[H_{ij}\vb r_{ji}\right]
+  \label{eq:itinerant-circulation-bond-current}
+\end{equation}
+을 얻는다. 이 식은 net current가 0이어도 서로 다른 위치를 잇는 순환 bond currents가 유한한
+magnetic moment를 만든다는 것을 직접 보여 준다. 고전적으로도 닫힌 경계를 따라 흐르는
+current $I$는 내부를 통과하는 total transport current가 0이지만
+$\vb m=I\mathcal A\hat{\vb n}$의 magnetic moment를 갖는다. Wannier surface current는 바로
+이 closed-loop current의 양자역학적 표현이다.
+
+Linear size가 $L$인 $d$차원 시료에서 current-carrying surface Wannier functions의 수는
+$L^{d-1}$에 비례하고, 식~\eqref{eq:wannier-itinerant-circulation-finite}의 lever arm은
+$L$에 비례한다. 따라서 전체 itinerant moment는 $L^d$에 비례하며, 이를 부피
+$\mathcal V\sim L^d$로 나눈 $\vb M_{\mathrm{IC}}$는 thermodynamic limit에서도 유한하다.
+이 전류는 평형 상태의 bound surface current이며 전극 사이로 흐르는 transport current가
+아니다. 연속체 자기정역학의 $\vb K_{\mathrm{bound}}=\vb M\cross\hat{\vb n}$ 관계가 이러한
+표면 전류와 bulk magnetization의 대응을 잘 나타낸다.
+
+\subsection{Isolated single band의 Wannier 증명}
+
+먼저 Chern number가 0인 isolated occupied band 하나를 생각하자. 이 조건에서는 lattice
+translation으로 연결되는 exponentially localized Wannier functions
+\begin{equation}
+  \ket{\vb R}
+  =\frac{V_{\mathrm{cell}}}{(2\pi)^3}
+   \int_{\mathrm{BZ}}\dd^3\vb k\,
+   e^{-i\vb k\cdot\vb R}\ket{\psi_{\vb k}}
+  \label{eq:single-band-wannier-orbital-magnetization}
+\end{equation}
+을 만들 수 있다. 식~\eqref{eq:wannier-local-circulation-finite}에서 interior의 bulk-like
+Wannier functions를 cell당 하나씩 합하고 thermodynamic limit를 취하면
+\begin{equation}
+  \vb M_{\mathrm{LC}}
+  =-\frac{e}{2V_{\mathrm{cell}}}
+   \mel{\vb 0}{(\vb r-\overline{\vb r})\cross\vb v}{\vb 0}
+  \label{eq:single-band-lc-real-space}
+\end{equation}
+이다. $\vb v=i[\hat H,\vb r]/\hbar$와 inverse Bloch transform을 대입하고,
+$\vb r e^{i\vb k\cdot\vb r}=-i\grad_{\vb k}e^{i\vb k\cdot\vb r}$를 사용하여
+$\vb k$에 대해 부분적분하면
+\begin{equation}
+  \vb M_{\mathrm{LC}}
+  =\frac{e}{2\hbar}\Im
+   \int_{\mathrm{BZ}}\frac{\dd^3\vb k}{(2\pi)^3}
+   \mel{\grad_{\vb k}u_{\vb k}}
+        {\cross\hat H_{\vb k}}
+        {\grad_{\vb k}u_{\vb k}}
+  \label{eq:single-band-lc-k-space}
+\end{equation}
+을 얻는다. 이 표기에서 cross product는 양쪽 $k$-derivative의 Cartesian index를
+antisymmetrize한다.
+
+이제 식~\eqref{eq:itinerant-circulation-bond-current}이 bulk Berry expression으로 바뀌는
+과정을 살펴보자. $i=(\vb R,n)$로 쓰면 translation symmetry에 의해
+$H_{\vb R,\vb R'}=H(\vb R'-\vb R)$이고, 깊은 interior에서 한 bond와 반대 방향 bond의
+기여는 상쇄된다. 유한 시료에서는 경계를 가로질렀을 partner가 빠져 있으므로 surface에
+unpaired bond current가 남는다. 반대편 surface의 unpaired bonds와 짝지으면 두 center의
+차이가 sample 크기를 포함하는 lattice translation을 주며, surface sum은 thermodynamic
+limit에서 bulk hopping 및 position matrix elements의 cell당 first moment로 바뀐다.
+
+Single band에서는 real-space matrices의 Fourier transform이
+\begin{equation}
+  \varepsilon_{\vb k}
+  =\sum_{\vb R}e^{i\vb k\cdot\vb R}H(\vb R),
+  \qquad
+  \vb A(\vb k)
+  =\sum_{\vb R}e^{i\vb k\cdot\vb R}
+   \mel{\vb 0}{\vb r}{\vb R}
+  \label{eq:hopping-position-fourier-itinerant-circulation}
+\end{equation}
+을 만족한다. 식~\eqref{eq:itinerant-circulation-bond-current}에 이 관계를 대입하고 lattice
+vector가 $k$-derivative로 변환됨을 이용하여 부분적분하면
+\begin{equation}
+  \vb M_{\mathrm{IC}}
+  =\frac{e}{2\hbar}\Im
+   \int_{\mathrm{BZ}}\frac{\dd^3\vb k}{(2\pi)^3}\,
+   \varepsilon_{\vb k}
+   \braket{\grad_{\vb k}u_{\vb k}}
+           {\cross\grad_{\vb k}u_{\vb k}}
+  \label{eq:single-band-ic-k-space}
+\end{equation}
+이 된다. 따라서 표면 Wannier current로 정의된 양이 모든 bulk $\vb k$에서의
+energy-weighted Berry curvature로 정확히 다시 표현된다. 즉, ``itinerant''라는 명칭은
+최종 공식이 Fermi-surface transport quantity라는 뜻이 아니라 그 실공간 기원이 Wannier
+center의 circulation, 특히 surface current에 있음을 나타낸다.
+식~\eqref{eq:single-band-lc-k-space}과
+식~\eqref{eq:single-band-ic-k-space}을 더하면
+\begin{equation}
+  \boxed{
+  \vb M
+  =\frac{e}{2\hbar}\Im
+   \int_{\mathrm{BZ}}\frac{\dd^3\vb k}{(2\pi)^3}
+   \mel{\grad_{\vb k}u_{\vb k}}
+        {\cross(\hat H_{\vb k}+\varepsilon_{\vb k})}
+        {\grad_{\vb k}u_{\vb k}}
+  }
+  \label{eq:single-band-wannier-orbital-magnetization-result}
+\end{equation}
+을 얻는다 \cite{ThonhauserEtAl2005}. Single trivial band에서는 LC와 IC가 각각 gauge
+invariant이다. 또한 Brillouin-zone integral of Berry curvature가 0이므로 gap 안의 임의의
+$\mu$에 대해 괄호에 $-2\mu$를 더해도 결과는 변하지 않는다.
+
+\subsection{Composite multiband insulator의 Wannier 증명}
+
+$J$개의 occupied bands가 서로 얽혀 있거나 degeneracy를 가지면 band-by-band Wannier
+function보다 occupied subspace 전체가 기본 대상이다. Smooth frame
+$\ket{u_{n\vb k}^{(W)}}$와 이에 대응하는 composite Wannier functions를
+\begin{equation}
+  \ket{\vb R n}
+  =\frac{V_{\mathrm{cell}}}{(2\pi)^3}
+   \int_{\mathrm{BZ}}\dd^3\vb k\,
+   e^{-i\vb k\cdot\vb R}
+   \ket{\psi_{n\vb k}^{(W)}},
+  \qquad n=1,\ldots,J
+  \label{eq:composite-wannier-orbital-magnetization}
+\end{equation}
+로 정의한다. Occupied frame에는
+$\ket{u_n^{(W)}}\rightarrow\sum_m\ket{u_m^{(W)}}U_{mn}(\vb k)$라는 자유도가 있다.
+유한 crystallite의 식~\eqref{eq:orbital-magnetization-lc-ic-split}에 composite Wannier
+basis를 넣고 single-band 때와 동일하게 position matrix elements와 hopping matrix elements를
+Fourier transform하면, Chern invariant가 0인 normal insulator에 대해
+\begin{align}
+  \vb M_{\mathrm{LC}}
+  &=\frac{e}{2\hbar}\Im
+    \int_{\mathrm{BZ}}\frac{\dd^3\vb k}{(2\pi)^3}
+    \sum_{n=1}^{J}
+    \mel{\grad_{\vb k}u_n^{(W)}}
+         {\cross\hat H_{\vb k}}
+         {\grad_{\vb k}u_n^{(W)}},
+  \label{eq:multiband-lc-wannier-gauge}\\
+  \vb M_{\mathrm{IC}}
+  &=\frac{e}{2\hbar}\Im
+    \int_{\mathrm{BZ}}\frac{\dd^3\vb k}{(2\pi)^3}
+    \sum_{mn}H_{mn}^{(W)}(\vb k)
+    \braket{\grad_{\vb k}u_n^{(W)}}
+            {\cross\grad_{\vb k}u_m^{(W)}}
+  \label{eq:multiband-ic-wannier-gauge}
+\end{align}
+을 얻는다. 여기서
+$H_{mn}^{(W)}=\mel{u_m^{(W)}}{\hat H_{\vb k}}{u_n^{(W)}}$이다. Multiband에서는
+$\vb M_{\mathrm{LC}}$와 $\vb M_{\mathrm{IC}}$가 일반적으로 각각 gauge invariant가 아니다.
+$\vb k$-dependent unitary rotation에서 생기는 inhomogeneous derivative 항은 두 식 사이에서만
+상쇄되므로, 물리적인 것은 그 합이다 \cite{CeresoliEtAl2006}.
+
+매 $\vb k$에서 $H^{(W)}$를 diagonalize한 Hamiltonian gauge에서는
+$H_{mn}=\varepsilon_n\delta_{mn}$이고, 두 항의 gauge-dependent 재배열을 거친 합은 간단히
+\begin{equation}
+  \boxed{
+  \vb M
+  =\frac{e}{2\hbar}\Im
+   \sum_{n\in\mathrm{occ}}
+   \int_{\mathrm{BZ}}\frac{\dd^3\vb k}{(2\pi)^3}
+   \mel{\grad_{\vb k}u_{n\vb k}}
+        {\cross(\hat H_{\vb k}+\varepsilon_{n\vb k}-2\mu)}
+        {\grad_{\vb k}u_{n\vb k}}
+  }
+  \label{eq:multiband-wannier-orbital-magnetization-result}
+\end{equation}
+가 된다. Normal insulator에서는 total Chern vector가 0이어서 $\mu$ 항의 적분이 사라진다.
+
+\subsection{Metal: Wannier window와 Fermi operator}
+
+Metal에서는 occupied projector
+$\hat P_{\mathrm{occ}}=\Theta(\mu-\hat H)$가 Fermi surface에서 불연속이므로, occupied
+states만으로 만든 Wannier functions는 일반적으로 exponentially localized되지 않는다.
+따라서 metallic Wannier formulation은 occupied Wannier basis를 가정하지 않고, Fermi level
+주변의 occupied 및 low-lying unoccupied bands를 함께 포함하는 smooth $J$-dimensional
+Wannier window를 만든다. 점유 정보는 그 basis 위의 Fermi operator
+\begin{equation}
+  \hat f_{\vb k}=f(\hat H_{\vb k}-\mu),
+  \qquad
+  f_{n\vb k}=f(\varepsilon_{n\vb k}-\mu)
+  \label{eq:fermi-operator-wannier-metal}
+\end{equation}
+에 따로 담긴다. 즉 localization을 담당하는 smooth Wannier frame과 점유를 담당하는
+density matrix를 분리하는 것이 핵심이다 \cite{CeresoliEtAl2006,LopezEtAl2012}.
+
+Grand-canonical one-particle density operator를 사용하면 유한 시료의 출발식은
+\begin{equation}
+  \vb M
+  =-\frac{e}{2\mathcal V}
+   \operatorname{Tr}
+   \left[f(\hat H-\mu)\,\vb r\cross\vb v\right].
+  \label{eq:metal-orbital-magnetization-density-matrix}
+\end{equation}
+Wannier window 안에서 $H_{mn}(\vb R)$, position matrix
+$\mel{\vb 0m}{\vb r}{\vb Rn}$, 그리고 occupation matrix를 Fourier transform하고
+식~\eqref{eq:metal-orbital-magnetization-density-matrix}의 trace를 thermodynamic limit로
+보내면, Hamiltonian gauge에서 영온 결과
+\begin{equation}
+  \boxed{
+  \vb M
+  =\frac{e}{2\hbar}\Im
+   \sum_n\int_{\mathrm{BZ}}
+   \frac{\dd^3\vb k}{(2\pi)^3},f_{n\vb k}
+   \mel{\grad_{\vb k}u_{n\vb k}}
+        {\cross(\hat H_{\vb k}+\varepsilon_{n\vb k}-2\mu)}
+        {\grad_{\vb k}u_{n\vb k}}
+  }
+  \label{eq:metal-wannier-orbital-magnetization-result}
+\end{equation}
+을 얻는다. 여기서 $f_{n\vb k}=\Theta(\mu-\varepsilon_{n\vb k})$이다. 이 식은
+식~\eqref{eq:multiband-wannier-orbital-magnetization-result}과 모양이 같지만, metal에서는
+integration domain이 Fermi sea에 의해 잘리고 $\mu$를 움직이면 Fermi surface도 함께
+변한다. 따라서 insulator와 달리 $\mu$ 항을 버릴 수 없다.
+
+식~\eqref{eq:metal-wannier-orbital-magnetization-result}을 orbital moment와 Berry curvature로
+분리하면
+\begin{equation}
+  \vb M
+  =\sum_n\int_{\mathrm{BZ}}\frac{\dd^3\vb k}{(2\pi)^3},
+   f_{n\vb k}
+   \left[
+    \vb m_n(\vb k)
+    +\frac{e}{\hbar}(\mu-\varepsilon_{n\vb k})
+     \vb\Omega_n(\vb k)
+   \right],
+  \label{eq:metal-wannier-orbital-magnetization-m-omega}
+\end{equation}
+이 된다. 유한 온도에서는 두 번째 항의
+$(\mu-\varepsilon)f$가
+\begin{equation}
+  (\mu-\varepsilon)f
+  \longrightarrow
+  \frac{1}{\beta}
+   \ln\!\left[1+e^{-\beta(\varepsilon-\mu)}\right]
+  \label{eq:finite-temperature-orbital-magnetization-replacement}
+\end{equation}
+으로 일반화된다 \cite{ShiEtAl2007,XiaoChangNiu2010}. 실제 계산에서는 smooth Wannier
+Hamiltonian과 position matrices를 coarse $\vb k$-grid에서 구성한 뒤 fine grid로
+interpolate하고, 마지막에 $H(\vb k)$를 diagonalize하여 $f_{n\vb k}$와 Fermi surface를
+평가한다. Gauge-covariant matrix trace를 사용하면 Wannier gauge와 Hamiltonian gauge 사이의
+회전에 무관한 결과를 얻을 수 있다 \cite{LopezEtAl2012}.
+
+\subsection{Quantum perturbation theory를 이용한 증명}
+
+앞의 Wannier 유도와 독립적으로, orbital magnetization은 약한 자기장에 대한 grand
+potential의 일차 응답으로 구할 수 있다. 절대 영도에서 grand-potential density를
+\begin{equation}
+  \mathcal G(\vb B)
+  =\frac{1}{\mathcal V}
+   \operatorname{Tr}
+   \left[(\hat H_{\vb B}-\mu)
+   \Theta(\mu-\hat H_{\vb B})\right]
+  \label{eq:grand-potential-orbital-magnetization}
+\end{equation}
+라고 하면
+\begin{equation}
+  M_\gamma
+  =-\left.\frac{\partial\mathcal G}
+                  {\partial B_\gamma}\right|_{\vb B=0}
+  \label{eq:magnetization-grand-potential-derivative}
+\end{equation}
+이다. 그러나 uniform vector potential은 위치에 선형으로 의존하여 lattice periodicity를
+깨뜨린다. 이를 피하기 위해 먼저 transverse long-wavelength field
+\begin{equation}
+  \vb B(\vb r)=\vb B_{\vb q}e^{i\vb q\cdot\vb r},
+  \qquad
+  \vb A(\vb r)=\vb A_{\vb q}e^{i\vb q\cdot\vb r},
+  \qquad
+  \vb A_{\vb q}=\frac{i\vb q\cross\vb B_{\vb q}}{q^2}
+  \label{eq:long-wavelength-magnetic-field-orbmag}
+\end{equation}
+를 도입하고 계산 마지막에 $\vb q\to0$을 취한다. 이 순서는 uniform magnetic field와
+periodic boundary condition 사이의 충돌을 제거한다 \cite{ShiEtAl2007}.
+
+자기장에 대한 Hamiltonian의 일차 perturbation은 ordinary minimal coupling의 경우
+\begin{equation}
+  \delta\hat H_{\vb q}
+  =\frac{e}{2}
+   \left\{\hat{\vb v},
+   \vb A_{\vb q}e^{i\vb q\cdot\vb r}\right\}
+  \label{eq:magnetic-perturbation-long-wavelength}
+\end{equation}
+이다. 전자의 charge가 $-e$이므로 kinetic momentum은
+$\hat{\vb p}+e\vb A$이다. Nonlocal pseudopotential을 사용할 때는 gauge-covariant magnetic
+coupling을 사용해야 하지만, 최종 bulk 식은 같은 형태를 갖는다. 식
+\eqref{eq:magnetic-perturbation-long-wavelength}은 Bloch states
+$\ket{\psi_{n\vb k}}$와 $\ket{\psi_{m,\vb k+\vb q}}$를 연결한다. Spatially varying
+field에서는 전체 grand potential이 아니라 그 Fourier component를 먼저 계산해야 한다.
+이를 위해 symmetrized grand-energy density operator를
+\begin{equation}
+  \hat g_{-\vb q}
+  =\frac{1}{2}
+   \left\{\hat H-\mu,e^{-i\vb q\cdot\vb r}\right\}
+  \label{eq:grand-energy-density-operator-orbmag}
+\end{equation}
+로 정의한다. Magnetic perturbation이 만드는 일차 상태 보정은
+\begin{equation}
+  \ket{\delta\psi_{n\vb k}}
+  =\sum_m
+   \ket{\psi_{m,\vb k+\vb q}}
+   \frac{\mel{\psi_{m,\vb k+\vb q}}
+              {\delta\hat H_{\vb q}}
+              {\psi_{n\vb k}}}
+        {\varepsilon_{n\vb k}-\varepsilon_{m,\vb k+\vb q}}
+  \label{eq:first-order-state-magnetic-perturbation-orbmag}
+\end{equation}
+이며, degeneracy가 있으면 해당 subspace 안에서 degenerate perturbation theory를 사용한다.
+Grand-energy density의 Fourier component는
+\begin{align}
+  \delta\mathcal G(-\vb q)
+  =\frac{1}{\mathcal V}\sum_{n\vb k}f_{n\vb k}
+   \bigl[
+    \mel{\psi_{n\vb k}}{\hat g_{-\vb q}}
+         {\delta\psi_{n\vb k}}
+    +\mathrm{c.c.}
+   \bigr]
+   +\delta\mathcal G_{\mathrm{occ}}
+  \label{eq:first-order-grand-energy-density-response}
+\end{align}
+로 얻어진다. $\delta\mathcal G_{\mathrm{occ}}$는 magnetic field에 따른 occupation의
+변화를 나타내며 metal에서 Fermi-surface contribution을 만든다. 이 표현에서는 momentum
+$\vb k+\vb q$인 일차 상태 보정이 $e^{-i\vb q\cdot\vb r}$를 통해 원래 momentum
+$\vb k$와 결합하므로 momentum conservation이 명시적으로 유지된다.
+
+$\vb A_{\vb q}\sim q^{-1}$이므로 matrix element를 $q$의 일차까지 전개해야 유한한
+$\vb q\to0$ limit를 얻는다. 필요한 전개는
+\begin{align}
+  \ket{u_{n,\vb k+\vb q}}
+  &=\ket{u_{n\vb k}}
+    +q_\alpha\ket{\partial_{k_\alpha}u_{n\vb k}}
+    +\mathcal O(q^2),
+  \label{eq:q-expansion-bloch-state-orbmag}\\
+  \varepsilon_{n,\vb k+\vb q}
+  &=\varepsilon_{n\vb k}
+    +q_\alpha\partial_{k_\alpha}\varepsilon_{n\vb k}
+    +\mathcal O(q^2),
+  \label{eq:q-expansion-energy-orbmag}\\
+  f_{n,\vb k+\vb q}
+  &=f_{n\vb k}
+    +q_\alpha\partial_{k_\alpha}f_{n\vb k}
+    +\mathcal O(q^2)
+  \label{eq:q-expansion-occupation-orbmag}
+\end{align}
+이다. $q^0$ 항은 equilibrium transport current이므로 Brillouin-zone integral에서
+사라진다. $q^1$ 항을 antisymmetric tensor
+$B_\gamma=i\epsilon_{\alpha\beta\gamma}q_\alpha A_\beta$로 모으고, energy 및 occupation
+derivative를 $\vb k$에 대해 부분적분하면
+\begin{equation}
+  \boxed{
+  M_\gamma
+  =\frac{e}{2\hbar}\epsilon_{\alpha\beta\gamma}\Im
+   \sum_n\int_{\mathrm{BZ}}
+   \frac{\dd^3\vb k}{(2\pi)^3}\,f_{n\vb k}
+   \mel{\partial_{k_\alpha}u_{n\vb k}}
+        {\hat H_{\vb k}+\varepsilon_{n\vb k}-2\mu}
+        {\partial_{k_\beta}u_{n\vb k}}
+  }
+  \label{eq:compact-orbital-magnetization}
+\end{equation}
+을 얻는다 \cite{CeresoliEtAl2006,ShiEtAl2007}. Metal에서는
+$\partial_{\vb k}f=-\delta(\mu-\varepsilon)\partial_{\vb k}\varepsilon$에서 생기는
+Fermi-surface 항이 부분적분 과정에 반드시 포함되어야 한다. 이 항을 누락하면
+$-2\mu$ contribution과 chemical-potential dependence를 올바르게 얻지 못한다.
+
+\section{Anomalous Hall conductivity}
+\label{sec:anomalous-hall-conductivity}
+
+\subsection{Semiclassical anomalous velocity}
+
+\subsubsection{Bloch wave packet과 유효 Lagrangian}
+
+외부장이 lattice constant보다 훨씬 긴 길이 척도에서 변하고, interband transition을 무시할
+수 있다고 하자. Band $n$ 안에서 normalized wave packet을
+\begin{equation}
+  \ket{W_n}
+  =\int_{\mathrm{BZ}}\dd^3\vb k\,
+   a(\vb k,t)\ket{\psi_{n\vb k}},
+  \qquad
+  \int_{\mathrm{BZ}}\dd^3\vb k\,|a(\vb k,t)|^2=1
+  \label{eq:semiclassical-bloch-wave-packet}
+\end{equation}
+로 구성한다. $a(\vb k,t)$는 $\vb k_c$ 주위에 충분히 좁게 모여 있으며, wave-packet center는
+\begin{equation}
+  \vb r_c=\mel{W_n}{\vb r}{W_n},
+  \qquad
+  \vb k_c=\int\dd^3\vb k\,|a(\vb k,t)|^2\vb k
+  \label{eq:wave-packet-centers-semiclassical}
+\end{equation}
+로 정의한다. 이하에서는 식을 간단히 하기 위해 subscript $c$를 생략한다.
+
+Time-dependent variational principle의 Lagrangian
+\begin{equation}
+  L=\mel{W_n}{i\hbar\frac{\dd}{\dd t}-\hat H}{W_n}
+  \label{eq:wave-packet-variational-lagrangian}
+\end{equation}
+을 $\vb r$과 $\vb k$의 함수로 평가한다. 첫째 항의 geometric part는
+\begin{equation}
+  i\hbar\braket{W_n}{\dot W_n}
+  =\hbar\vb k\cdot\dot{\vb r}
+   +\hbar\vb A_n(\vb k)\cdot\dot{\vb k}
+   +\frac{\dd}{\dd t}(\text{gauge-dependent phase})
+  \label{eq:wave-packet-geometric-action}
+\end{equation}
+가 된다. 첫째 항은 $(\vb r,\hbar\vb k)$의 canonical symplectic term이고, 둘째 항은
+Bloch eigenstate의 $\vb k$-dependence가 만드는 Berry term이다. Total time derivative는
+Euler--Lagrange equation에 영향을 주지 않는다.
+
+전자기 potential을
+$\vb E=-\grad_{\vb r}\phi-\partial_t\vb A^{\mathrm{em}}$,
+$\vb B=\grad_{\vb r}\cross\vb A^{\mathrm{em}}$로 쓰자. 전자의 charge가 $-e$이므로 유효
+wave-packet Lagrangian은
+\begin{equation}
+  L=
+  \left[\hbar\vb k-e\vb A^{\mathrm{em}}(\vb r,t)\right]
+  \cdot\dot{\vb r}
+  +\hbar\vb A_n(\vb k)\cdot\dot{\vb k}
+  -\mathcal E_n(\vb k,\vb r)+e\phi(\vb r,t)
+  \label{eq:semiclassical-wave-packet-lagrangian}
+\end{equation}
+이다.
+
+\subsubsection{Wave-packet orbital magnetic moment와 energy correction}
+
+Orbital moment correction은 별도로 가정할 필요 없이 wave-packet Lagrangian에서 Hamiltonian을
+packet center 주위로 gradient expansion하면 나타난다. Internal coordinate를
+\begin{equation}
+  \boldsymbol\rho=\vb r-\vb r_c,
+  \qquad
+  \mel{W_n}{\boldsymbol\rho}{W_n}=0
+  \label{eq:wave-packet-internal-coordinate}
+\end{equation}
+로 정의하자. 외부장이 packet 크기에 걸쳐 천천히 변하면 Hermiticity를 보존하는 일차
+expansion은
+\begin{align}
+  \hat H(\vb r)
+  &=\hat H_c+\Delta\hat H+\mathcal O(\grad_{\vb r}^2),
+  \label{eq:hamiltonian-position-gradient-expansion}\\
+  \hat H_c
+  &\equiv\hat H(\vb r_c), \notag\\
+  \Delta\hat H
+  &=\frac{1}{2}
+    \left\{\rho_\alpha,
+    \left.\partial_{r_\alpha}\hat H\right|_{\vb r_c}
+    \right\}
+  \label{eq:first-order-hamiltonian-position-gradient}
+\end{align}
+로 쓸 수 있다. 따라서 variational Lagrangian의 first-gradient correction은 곧
+\begin{equation}
+  \Delta L^{(1)}
+  =-\mel{W_n}{\Delta\hat H}{W_n}
+  \label{eq:first-gradient-lagrangian-correction}
+\end{equation}
+이다. 즉 orbital magnetic moment는 Hamiltonian의 spatial inhomogeneity에 대한 wave-packet
+energy의 일차 응답으로 Lagrangian 안에서 직접 정의된다.
+
+이를 electromagnetic Hamiltonian에 적용하자. Packet center에서 vector potential을 일차
+전개하면
+\begin{equation}
+  A_\beta^{\mathrm{em}}(\vb r_c+\boldsymbol\rho)
+  =A_\beta^{\mathrm{em}}(\vb r_c)
+   +\rho_\alpha\partial_{r_\alpha}
+    A_\beta^{\mathrm{em}}(\vb r_c)
+   +\mathcal O(\rho^2\grad^2).
+  \label{eq:vector-potential-position-expansion}
+\end{equation}
+Minimal coupling을 $\vb A^{\mathrm{em}}$에 대해 일차까지 전개하면 식
+\eqref{eq:first-order-hamiltonian-position-gradient}은
+\begin{equation}
+  \Delta\hat H
+  =\frac{e}{2}
+   \left\{\hat v_\beta,
+   \rho_\alpha\partial_{r_\alpha}A_\beta^{\mathrm{em}}
+   \right\}
+   -e\rho_\alpha\partial_{r_\alpha}\phi
+  \label{eq:first-gradient-electromagnetic-hamiltonian}
+\end{equation}
+가 된다. Vector-potential gradient를 symmetric part와 antisymmetric part로 나누면
+\begin{equation}
+  \partial_{r_\alpha}A_\beta
+  =\frac{1}{2}
+   (\partial_{r_\alpha}A_\beta+\partial_{r_\beta}A_\alpha)
+  +\frac{1}{2}
+   (\partial_{r_\alpha}A_\beta-\partial_{r_\beta}A_\alpha).
+  \label{eq:vector-potential-gradient-decomposition}
+\end{equation}
+첫째 항은 local electromagnetic gauge choice에 따라 바뀌며 wave-packet phase와 canonical
+term 사이에서 상쇄된다. 둘째 항만 gauge-invariant magnetic field를 포함하고,
+$\vb B=\grad\cross\vb A^{\mathrm{em}}$를 사용하면
+\begin{equation}
+  \Delta\hat H_B
+  =\frac{e}{4}
+   \left\{\hat{\vb v},
+   \vb B\cross\boldsymbol\rho\right\}
+  \label{eq:first-gradient-magnetic-hamiltonian}
+\end{equation}
+을 얻는다. Scalar-potential gradient 항의 wave-packet 내부 기대값은
+$\mel{W_n}{\boldsymbol\rho}{W_n}=0$ 때문에 이 차수에서 사라지고, electric field는
+center-of-mass equation에 남는다.
+
+Wave packet은 center-of-mass motion뿐 아니라 center 주위의 internal self-rotation도 가질
+수 있다. 전하 $-e$인 localized current distribution의 magnetic moment 정의를 wave packet에
+적용하면
+\begin{equation}
+  \vb m_n(\vb k)
+  =-\frac{e}{2}
+   \mel{W_n}
+   {(\vb r-\vb r_c)\cross\hat{\vb v}}
+   {W_n}
+  \label{eq:wave-packet-orbital-moment-definition}
+\end{equation}
+이다. 이 양은 wave-packet center가 이동하여 생기는 moment가 아니라 packet 내부의 순환
+전류가 만드는 intrinsic moment이다.
+
+Narrow-packet limit에서 $(\vb r-\vb r_c)$의 internal part는 cell-periodic Bloch state의
+gauge-covariant derivative에 대응한다. Projector
+$\hat Q_n=1-\ket{u_{n\vb k}}\bra{u_{n\vb k}}$와
+$\ket{D_{k_\alpha}u_n}=\hat Q_n\ket{\partial_{k_\alpha}u_n}$를 정의하면
+\begin{equation}
+  \mel{W_n}
+  {(r_\alpha-r_{c,\alpha})
+   (\hat H-\varepsilon_{n\vb k})
+   (r_\beta-r_{c,\beta})}
+  {W_n}
+  =\mel{D_{k_\alpha}u_{n\vb k}}
+        {\hat H_{\vb k}-\varepsilon_{n\vb k}}
+        {D_{k_\beta}u_{n\vb k}}
+  \label{eq:internal-position-covariant-derivative}
+\end{equation}
+을 얻는다. 한편
+$\hat{\vb v}=i[\hat H,\vb r]/\hbar$를 식
+\eqref{eq:wave-packet-orbital-moment-definition}에 넣으면, 위치 연산자 두 개가 대칭적으로
+곱해진 항은 cross product에서 사라진다. 그 결과
+\begin{equation}
+  \boxed{
+  \vb m_n(\vb k)
+  =\frac{e}{2\hbar}\Im
+   \mel{\grad_{\vb k}u_{n\vb k}}
+        {\cross\left(\hat H_{\vb k}-\varepsilon_{n\vb k}\right)}
+        {\grad_{\vb k}u_{n\vb k}}
+  }
+  \label{eq:wave-packet-orbital-moment-bloch}
+\end{equation}
+을 얻는다. $(\hat H_{\vb k}-\varepsilon_n)\ket{u_n}=0$이므로 ordinary derivative를
+covariant derivative로 바꾸어도 결과는 같고, 따라서 이 식은 Bloch-state phase choice에
+불변이다 \cite{SundaramNiu1999,XiaoChangNiu2010}.
+
+이제 식~\eqref{eq:first-gradient-magnetic-hamiltonian}을 Lagrangian correction
+식~\eqref{eq:first-gradient-lagrangian-correction}에 직접 대입하자. Vector triple-product
+identity와 식~\eqref{eq:wave-packet-orbital-moment-definition}을 사용하면
+\begin{align}
+  \mel{W_n}{\Delta\hat H_B}{W_n}
+  &=\frac{e}{2}\vb B\cdot
+    \mel{W_n}{(\vb r-\vb r_c)\cross\hat{\vb v}}{W_n}
+   =-\vb m_n(\vb k)\cdot\vb B,
+  \label{eq:orbital-moment-energy-correction}
+  \\
+  \Delta L_B^{(1)}
+  &=-\mel{W_n}{\Delta\hat H_B}{W_n}
+   =+\vb m_n(\vb k)\cdot\vb B.
+  \label{eq:orbital-moment-lagrangian-correction}
+\end{align}
+따라서 first-gradient wave-packet Lagrangian은
+\begin{equation}
+  L=L^{(0)}+\vb m_n(\vb k)\cdot\vb B
+   +\mathcal O(\grad_{\vb r}^2),
+  \label{eq:wave-packet-lagrangian-with-orbital-moment}
+\end{equation}
+이며, $L=$ kinetic/Berry terms $-\mathcal E_n$이라는 구조와 비교하면 Lagrangian에 들어가는
+band energy가 자기장의 일차까지
+\begin{equation}
+  \boxed{
+  \mathcal E_n(\vb k,\vb r)
+  =\varepsilon_{n\vb k}
+   -\vb m_n(\vb k)\cdot\vb B(\vb r)
+  }
+  \label{eq:magnetic-corrected-band-energy}
+\end{equation}
+이다. 이 correction은 atomic Zeeman energy와 같은 구조를 가지지만, $\vb m_n$은 Bloch
+wave packet의 self-rotation과 interband mixing에서 생기는 orbital quantity이다.
+
+식
+\eqref{eq:semiclassical-wave-packet-lagrangian}은 electromagnetic gauge transformation과
+Bloch-state gauge transformation에서 각각 total derivative만큼 변하므로 운동방정식은
+두 gauge choice에 무관하다 \cite{SundaramNiu1999,XiaoChangNiu2010}.
+
+\subsubsection{Euler--Lagrange equation의 계산}
+
+먼저 $r_\alpha$에 대한 Euler--Lagrange equation을 계산하면
+\begin{align}
+  0
+  &=\frac{\dd}{\dd t}\frac{\partial L}{\partial\dot r_\alpha}
+    -\frac{\partial L}{\partial r_\alpha} \notag\\
+  &=\hbar\dot k_\alpha
+    +eE_\alpha
+    +e\left(\dot{\vb r}\cross\vb B\right)_\alpha
+    +\partial_{r_\alpha}\mathcal E_n
+  \label{eq:euler-lagrange-real-space-semiclassical}
+\end{align}
+을 얻는다. 균일한 결정에서 $\partial_{\vb r}\mathcal E_n=0$이면
+\begin{equation}
+  \hbar\dot{\vb k}
+  =-e\left(\vb E+\dot{\vb r}\cross\vb B\right)
+  \label{eq:semiclassical-force-general}
+\end{equation}
+이다. 이는 crystal momentum에 대한 Lorentz-force equation이다.
+
+다음으로 $k_\alpha$에 대해 변분하면
+\begin{align}
+  0
+  &=\frac{\dd}{\dd t}\frac{\partial L}{\partial\dot k_\alpha}
+    -\frac{\partial L}{\partial k_\alpha} \notag\\
+  &=\hbar\partial_{k_\beta}A_{n,\alpha}\dot k_\beta
+    -\hbar\dot r_\alpha
+    -\hbar\partial_{k_\alpha}A_{n,\beta}\dot k_\beta
+    +\partial_{k_\alpha}\mathcal E_n
+  \label{eq:euler-lagrange-momentum-space-semiclassical}
+\end{align}
+을 얻는다. Berry-curvature tensor
+$\Omega_{n,\alpha\beta}=\partial_{k_\alpha}A_{n,\beta}
+-\partial_{k_\beta}A_{n,\alpha}$를 사용하면
+\begin{equation}
+  \dot r_\alpha
+  =\frac{1}{\hbar}\partial_{k_\alpha}\mathcal E_n
+   -\Omega_{n,\alpha\beta}\dot k_\beta,
+  \qquad
+  \dot{\vb r}
+  =\frac{1}{\hbar}\grad_{\vb k}\mathcal E_n
+   -\dot{\vb k}\cross\vb\Omega_n
+  \label{eq:semiclassical-velocity-general}
+\end{equation}
+을 얻는다. 식~\eqref{eq:magnetic-corrected-band-energy}를 명시적으로 대입하면 orbital moment
+correction까지 포함한 coupled equations는
+\begin{align}
+  \hbar\dot{\vb k}
+  &=-e\left(\vb E+\dot{\vb r}\cross\vb B\right)
+    +\grad_{\vb r}\left[\vb m_n(\vb k)\cdot\vb B(\vb r)\right],
+  \label{eq:semiclassical-force-with-orbital-moment}\\
+  \dot{\vb r}
+  &=\frac{1}{\hbar}\grad_{\vb k}
+    \left[\varepsilon_{n\vb k}-\vb m_n(\vb k)\cdot\vb B(\vb r)\right]
+    -\dot{\vb k}\cross\vb\Omega_n(\vb k)
+  \label{eq:semiclassical-velocity-with-orbital-moment}
+\end{align}
+이다. Inhomogeneous magnetic field의 첫 번째 추가항은 orbital Stern--Gerlach force이고,
+두 번째 식의 $-\grad_{\vb k}(\vb m_n\cdot\vb B)/\hbar$는 magnetic moment가 band
+dispersion과 group velocity를 보정함을 나타낸다.
+
+식~\eqref{eq:semiclassical-velocity-general}의 첫째 항은 ordinary band velocity이고, 둘째 항은
+$\vb k$-space Berry curvature가
+symplectic structure를 수정하여 생기는 anomalous velocity이다. 즉 anomalous term은 별도의
+phenomenological force를 가정한 것이 아니라 wave-packet action의 Berry term에서 직접 나온다.
+
+\subsubsection{전기장만 있는 경우와 anomalous Hall velocity}
+
+$\vb B=0$, $\partial_{\vb r}\mathcal E_n=0$, 그리고
+$\mathcal E_n=\varepsilon_{n\vb k}$로 두면 위의 일반식은
+\begin{align}
+  \hbar\dot{\vb k}&=-e\vb E,
+  \label{eq:semiclassical-kdot}\\
+  \dot{\vb r}
+  &=\frac{1}{\hbar}\grad_{\vb k}\varepsilon_{n\vb k}
+    -\dot{\vb k}\cross\vb\Omega_n(\vb k)
+   =\frac{1}{\hbar}\grad_{\vb k}\varepsilon_{n\vb k}
+    +\frac{e}{\hbar}\vb E\cross\vb\Omega_n(\vb k)
+  \label{eq:semiclassical-anomalous-velocity}
+\end{align}
+로 줄어든다. 두 번째 등식에서는 첫 번째 등식을 대입하였다. 따라서 anomalous velocity는
+electric field와 Berry curvature 모두에 수직이며, 이를 occupied states에 대해 합하면
+intrinsic Hall current가 발생한다. 이 유도는 external field가 wave packet의 크기에 비해
+천천히 변하고, band gap에 비해 field-induced interband transition이 약하며, disorder
+scattering 사이에서 band dynamics가 잘 정의되는 semiclassical regime을 전제로 한다
+\cite{SundaramNiu1999,XiaoChangNiu2010}.
+
+\subsection{Intrinsic AHC의 Berry-curvature 식}
+
+Intrinsic anomalous Hall conductivity tensor는
+\begin{equation}
+  \sigma_{\alpha\beta}^{\mathrm{int}}
+  =-\frac{e^2}{\hbar}
+   \sum_n\int_{\mathrm{BZ}}
+   \frac{\dd^3\vb k}{(2\pi)^3}\,
+   f_{n\vb k}\,
+   \Omega_{n,\alpha\beta}(\vb k)
+  \label{eq:intrinsic-anomalous-hall-conductivity}
+\end{equation}
+이다. 식~\eqref{eq:berry-curvature-velocity}을 대입하면 이는 clean-limit interband Kubo
+formula와 동일하다. SOC는 spin-polarized band의 avoided crossing을 만들고 complex velocity
+matrix element를 허용하므로 많은 ferromagnet에서 intrinsic AHC의 핵심 원인이다
+\cite{KarplusLuttinger1954,NagaosaEtAl2010}.
+
+이차원 insulator에서 모든 occupied band의 Chern number가 $C$이면
+\begin{equation}
+  \sigma_{xy}=-C\frac{e^2}{h}
+  \label{eq:quantized-anomalous-hall-conductivity}
+\end{equation}
+로 양자화된다. 부호는 식~\eqref{eq:bloch-berry-connection}의 convention과 electron charge
+$-e$의 선택에 따른다. Metal에서는 Fermi sea 일부만 점유되므로 일반적으로 양자화되지 않지만,
+Fermi level 근처의 Berry-curvature hot spot이 큰 AHC를 만들 수 있다.
+
+\subsection{Intrinsic와 extrinsic mechanism}
+
+실험에서 측정되는 anomalous Hall effect에는 식~\eqref{eq:intrinsic-anomalous-hall-conductivity}의
+intrinsic contribution 외에도 disorder scattering에 의한 skew scattering과 side jump가
+존재한다. Skew scattering은 scattering probability의 좌우 비대칭에서 오며 longitudinal
+scattering time에 비례하는 regime을 만들 수 있다. Side jump는 scattering event 중 wave-packet
+center의 coordinate shift에서 오며, 단순한 relaxation-time scaling을 따르지 않는다.
+Intrinsic, skew와 side-jump의 분리는 disorder model과 transport regime에 의존하므로,
+perfect-crystal Berry-curvature 계산은 측정된 total AHC의 intrinsic part를 제공한다고 해석해야
+한다 \cite{NagaosaEtAl2010}.
+
+Time-reversal symmetry가 있으면 식~\eqref{eq:berry-curvature-time-reversal}에 의해 charge AHC가
+0이다. 그러나 단순한 net magnetization의 존재가 필요충분조건은 아니다. 중요한 것은 magnetic
+space-group symmetry가 Hall pseudovector를 허용하는가이다. 이렇게 net magnetization이 0인데, magnetic space-group symmetry가 Hall pseudovector를 포함하는 collinear antiferromagnet을 요즘 altermagnet이라고 부른다.
+
+\section{Kubo formula와 optical conductivity}
+
+\subsection{Density-matrix linear response}
+
+Semi-classical EOM은 Berry curvature가 Hall velocity를 만드는 과정을 직관적으로 보여 준다.
+같은 conductivity는 equilibrium many-body state의 current fluctuation에 대한 quantum linear
+response로도 얻을 수 있다. 시간에 의존하는 약한 perturbation 아래 Hamiltonian과 density
+matrix를
+\begin{equation}
+  \hat H(t)=\hat H_0+\hat H'(t),
+  \qquad
+  \hat\rho(t)=\hat\rho_0+\delta\hat\rho(t)
+  \label{eq:kubo-hamiltonian-density-matrix-expansion}
+\end{equation}
+으로 쓰자. Liouville equation을 $H'$의 일차까지 전개하면 interaction picture에서
+\begin{equation}
+  i\hbar\frac{\dd}{\dd t}\delta\hat\rho_I(t)
+  =\left[\hat H'_I(t),\hat\rho_0\right]
+  \label{eq:linearized-liouville-kubo}
+\end{equation}
+이다. Perturbation을 먼 과거부터 adiabatically 켠다는 boundary condition을 사용하면
+\begin{equation}
+  \delta\hat\rho_I(t)
+  =-\frac{i}{\hbar}
+   \int_{-\infty}^{t}\dd t'\,
+   e^{\eta t'}
+   \left[\hat H'_I(t'),\hat\rho_0\right],
+  \qquad \eta\to0^+
+  \label{eq:first-order-density-matrix-kubo}
+\end{equation}
+을 얻는다. 따라서 observable $\hat A$의 response는
+\begin{equation}
+  \delta\langle\hat A(t)\rangle
+  =-\frac{i}{\hbar}
+   \int_{-\infty}^{t}\dd t'\,
+   \left\langle
+    \left[\hat A_I(t),\hat H'_I(t')\right]
+   \right\rangle_0
+  \label{eq:general-kubo-response}
+\end{equation}
+가 된다. 이것이 Kubo formula의 기본 형태이며, response coefficient가 equilibrium
+commutator 또는 retarded correlation function으로 주어진다는 fluctuation--dissipation
+구조를 보여 준다 \cite{Kubo1957}.
+
+균일한 electromagnetic vector potential에 대해 perturbation은
+$\hat H'(t)=-\hat{\vb J}\cdot\vb A(t)$로 쓸 수 있다. 여기서 $\hat{\vb J}$는 total
+paramagnetic current operator이고, $\vb E(\omega)=i(\omega+i0^+)\vb A(\omega)$ convention을
+사용한다. Retarded current--current correlator를
+\begin{equation}
+  \Pi_{\alpha\beta}^{R}(\omega)
+  =-\frac{i}{\hbar\mathcal V}
+   \int_0^\infty\dd t\,
+   e^{i(\omega+i0^+)t}
+   \left\langle
+    \left[\hat J_\alpha(t),\hat J_\beta(0)\right]
+   \right\rangle_0
+  \label{eq:retarded-current-current-correlator}
+\end{equation}
+로 정의하면 conductivity tensor는
+\begin{equation}
+  \sigma_{\alpha\beta}(\omega)
+  =\frac{i}{\omega+i0^+}
+   \left[D_{\alpha\beta}
+         +\Pi_{\alpha\beta}^{R}(\omega)\right].
+  \label{eq:kubo-conductivity-contact-term}
+\end{equation}
+$D_{\alpha\beta}$는 Hamiltonian을 vector potential에 대해 두 번 미분할 때 생기는
+diamagnetic 또는 contact term이다. 이 항은 gauge invariance와 charge conservation에
+필수적이다. 이를 생략하면 static pure-gauge vector potential에도 가짜 current가 생길 수
+있다. Insulating regular part에서는 (Ward identity를 사용하여) 동등하게
+\begin{equation}
+  \sigma_{\alpha\beta}(\omega)
+  =\frac{
+    \Pi_{\alpha\beta}^{R}(\omega)
+    -\Pi_{\alpha\beta}^{R}(0)}
+   {-i(\omega+i0^+)}
+  \label{eq:gauge-invariant-subtracted-kubo}
+\end{equation}
+처럼 static part를 subtract한 형태로 쓸 수 있다.
+
+\subsection{Bloch eigenstate와 Kubo--Greenwood 표현}
+
+Independent-electron crystal에서 band 및 momentum index를
+명시하면, finite-frequency interband conductivity는
+\begin{equation}
+  \sigma_{\alpha\beta}^{\mathrm{inter}}(\omega)
+  =-i e^2\hbar
+   \sum_{nm}\int_{\mathrm{BZ}}
+   \frac{\dd^3\vb k}{(2\pi)^3}
+   \frac{f_{n\vb k}-f_{m\vb k}}
+        {\varepsilon_{n\vb k}-\varepsilon_{m\vb k}}
+   \frac{
+    v_{nm}^{\alpha}(\vb k)v_{mn}^{\beta}(\vb k)}
+   {\varepsilon_{n\vb k}-\varepsilon_{m\vb k}
+    +\hbar(\omega+i\eta)}
+  \label{eq:kubo-greenwood-optical-conductivity}
+\end{equation}
+로 쓸 수 있다. 여기서
+$v_{nm}^{\alpha}=\mel{u_{n\vb k}}{\hat v_\alpha}{u_{m\vb k}}$이고,
+$\eta>0$는 causality를 정하는 infinitesimal이다. 실제 계산에서는 disorder, phonon 및
+finite lifetime을 모사하는 broadening으로 사용되기도 하지만, 물리적인 self-energy와
+수치 broadening은 구분해야 한다 \cite{Greenwood1958}.
+
+식~\eqref{eq:kubo-greenwood-optical-conductivity}은 두 가지 정보를 동시에 포함한다.
+Hermitian part
+\begin{equation}
+  \sigma_{\alpha\beta}^{H}(\omega)
+  =\frac{1}{2}
+   \left[\sigma_{\alpha\beta}(\omega)
+        +\sigma_{\beta\alpha}^{*}(\omega)\right]
+  \label{eq:hermitian-optical-conductivity}
+\end{equation}
+는 electromagnetic energy absorption을 나타내고, anti-Hermitian part는 reactive response를
+나타낸다. 특히 $\omega>0$에서 diagonal absorptive conductivity는 clean limit에서
+\begin{equation}
+  \Re\sigma_{\alpha\alpha}^{\mathrm{inter}}(\omega)
+  =\frac{\pi e^2}{\omega}
+   \sum_{nm}\int_{\mathrm{BZ}}
+   \frac{\dd^3\vb k}{(2\pi)^3}
+   \left(f_{n\vb k}-f_{m\vb k}\right)
+   |v_{nm}^{\alpha}(\vb k)|^2
+   \delta\!\left(
+    \varepsilon_{m\vb k}-\varepsilon_{n\vb k}-\hbar\omega
+   \right)
+  \label{eq:absorptive-kubo-greenwood}
+\end{equation}
+로 주어진다. Delta function은 photon energy와 vertical interband transition energy의
+일치를 나타내며, velocity matrix element는 polarization-dependent optical selection rule을
+결정한다.
+
+\subsection{Optical Hall conductivity에서 anomalous Hall conductivity로}
+
+Finite frequency에서 optical Hall conductivity는 conductivity tensor의 antisymmetric part
+\begin{equation}
+  \sigma_{\alpha\beta}^{A}(\omega)
+  =\frac{1}{2}
+   \left[\sigma_{\alpha\beta}(\omega)
+        -\sigma_{\beta\alpha}(\omega)\right]
+  \label{eq:antisymmetric-optical-hall-conductivity}
+\end{equation}
+로 정의된다. 이는 left- 및 right-circularly polarized light에 대한 서로 다른 response를
+만들며, magnetic circular dichroism과 magneto-optical rotation의 microscopic origin이다.
+Anomalous Hall conductivity는 이 optical Hall response의 zero-frequency limit
+\begin{equation}
+  \sigma_{\alpha\beta}^{\mathrm{AH}}
+  =\lim_{\omega\to0}\sigma_{\alpha\beta}^{A}(\omega)
+  \label{eq:ahc-as-zero-frequency-optical-hall}
+\end{equation}
+로 얻을 수 있다. 식~\eqref{eq:kubo-greenwood-optical-conductivity}에서 이 limit를 취한 뒤
+$n,m$ pair를 합치면
+\begin{equation}
+  \sigma_{\alpha\beta}^{\mathrm{dc},A}
+  =2e^2\hbar
+   \sum_n\int_{\mathrm{BZ}}
+   \frac{\dd^3\vb k}{(2\pi)^3}\,
+   f_{n\vb k}
+   \Im\sum_{m\neq n}
+   \frac{
+    v_{nm}^{\alpha}v_{mn}^{\beta}}
+   {(\varepsilon_{n\vb k}-\varepsilon_{m\vb k})^2}
+  \label{eq:dc-hall-kubo-interband}
+\end{equation}
+을 얻는다. 식~\eqref{eq:berry-curvature-velocity}을 사용하면 바로
+\begin{equation}
+  \sigma_{\alpha\beta}^{\mathrm{dc},A}
+  =-\frac{e^2}{\hbar}
+   \sum_n\int_{\mathrm{BZ}}
+   \frac{\dd^3\vb k}{(2\pi)^3}\,
+   f_{n\vb k}\Omega_{n,\alpha\beta}(\vb k)
+  \label{eq:kubo-to-berry-hall-conductivity}
+\end{equation}
+가 된다. 따라서 semi-classical anomalous velocity와 quantum Kubo response는 서로 다른
+근사가 아니라 clean intrinsic Hall conductivity의 동일한 두 표현이다. Kubo 식의 virtual
+interband transition이 Berry curvature라는 band-geometric quantity로 재구성된 것이다
+\cite{XiaoChangNiu2010,NagaosaEtAl2010}.
+
+DC limit에는 주의가 필요하다. Clean metal에서 $\omega\to0$, scattering rate
+$\eta\to0$, system size $L\to\infty$의 순서는 서로 교환되지 않을 수 있다. Intrinsic Hall
+part는 위의 Fermi-sea interband 식으로 잘 정의되지만, longitudinal dc conductivity와
+extrinsic Hall contribution은 조심해야 한다.
+
+\subsection{Intraband Drude response와 optical sum rule}
+
+Metal에서는 같은 band 안의 Fermi-surface acceleration이 intraband response를 만든다.
+Relaxation-rate approximation에서
+\begin{equation}
+  \sigma_{\alpha\beta}^{\mathrm{intra}}(\omega)
+  =\frac{\mathcal D_{\alpha\beta}}
+         {\Gamma-i\omega},
+  \qquad
+  \mathcal D_{\alpha\beta}
+  =e^2\sum_n\int_{\mathrm{BZ}}
+   \frac{\dd^3\vb k}{(2\pi)^3}
+   \left(-\frac{\partial f}{\partial\varepsilon}\right)
+   v_{n\alpha}v_{n\beta}
+  \label{eq:drude-optical-conductivity}
+\end{equation}
+이다. $\Gamma=1/\tau$는 transport relaxation rate이다. Clean limit에서는
+$\Re\sigma^{\mathrm{intra}}\to\pi\mathcal D\delta(\omega)$이고, 영온 band insulator에서는
+$-\partial f/\partial\varepsilon$가 gap 안에서 0이므로 Drude weight가 사라진다.
+
+Causality 때문에 real 및 imaginary parts는 독립적이지 않고 Kramers--Kronig relation
+\begin{equation}
+  \Re\sigma_{\alpha\beta}(\omega)
+  =\frac{1}{\pi}\mathcal P
+   \int_{-\infty}^{\infty}\dd\omega'\,
+   \frac{\Im\sigma_{\alpha\beta}(\omega')}
+        {\omega'-\omega}
+  \label{eq:kramers-kronig-conductivity}
+\end{equation}
+을 만족한다. 또한 continuum electron system의 longitudinal $f$-sum rule은
+\begin{equation}
+  \int_0^\infty\dd\omega\,
+  \Re\sigma_{\alpha\alpha}(\omega)
+  =\frac{\pi n e^2}{2m}
+  \label{eq:optical-f-sum-rule}
+\end{equation}
+이다. Lattice에서는 우변이 해당 방향 kinetic-energy 또는 band-curvature expectation으로
+일반화된다. Sum rule은 Drude spectral weight와 finite-frequency interband spectral weight
+사이의 이동을 정량화한다 \cite{BasovEtAl2011}.
+
+SI unit에서 optical dielectric tensor와 conductivity의 관계는
+\begin{equation}
+  \epsilon_{\alpha\beta}(\omega)
+  =\delta_{\alpha\beta}
+   +\frac{i}{\epsilon_0\omega}
+    \sigma_{\alpha\beta}(\omega)
+  \label{eq:dielectric-tensor-optical-conductivity}
+\end{equation}
+이다. Diagonal component는 absorption과 reflectivity를, complex off-diagonal component는
+magnetic circular dichroism 및 Kerr/Faraday rotation을 결정한다. 따라서 optical Hall
+conductivity $\sigma_{xy}(\omega)$는 dc AHC의 단순한 고주파 확장이면서 동시에
+band-resolved Berry physics와 interband selection rule을 분광학적으로 탐색하는 수단이다.
+
+
+\section{Spin Berry curvature와 spin Hall conductivity}
+\label{sec:spin-hall-conductivity}
+
+\subsection{Charge current와 spin current}
+
+Spin Hall effect에서는 longitudinal electric field가 transverse spin current를 만든다. Spin
+component $s_\gamma=\hbar\sigma_\gamma/2$가 $\alpha$ 방향으로 운반되는 conventional spin-current
+operator를
+\begin{equation}
+  \hat J_\alpha^{s_\gamma}
+  =\frac{1}{2}
+   \left\{\hat v_\alpha,\hat s_\gamma\right\}
+  \label{eq:conventional-spin-current-operator}
+\end{equation}
+로 정의한다. Charge Hall Kubo formula의 첫 velocity operator를
+$\hat J_\alpha^{s_\gamma}$로 바꾸면 spin-current response를 얻는다.
+
+Band-resolved spin Berry curvature를
+\begin{equation}
+  \Omega_{n,\alpha\beta}^{s_\gamma}(\vb k)
+  =-2\hbar^2\Im\sum_{m\neq n}
+   \frac{\mel{u_{n\vb k}}
+                  {\hat J_\alpha^{s_\gamma}}
+                  {u_{m\vb k}}
+         \mel{u_{m\vb k}}
+                  {\hat v_\beta}
+                  {u_{n\vb k}}}
+        {(\varepsilon_{n\vb k}-\varepsilon_{m\vb k})^2}
+  \label{eq:spin-berry-curvature}
+\end{equation}
+로 정의하면, physical spin current가 electric field에 응답하는 intrinsic spin Hall
+conductivity는
+\begin{equation}
+  \sigma_{\alpha\beta}^{s_\gamma}
+  =\frac{e}{\hbar}
+   \sum_n\int_{\mathrm{BZ}}
+   \frac{\dd^3\vb k}{(2\pi)^3}\,
+   f_{n\vb k}\,
+   \Omega_{n,\alpha\beta}^{s_\gamma}(\vb k)
+  \label{eq:intrinsic-spin-hall-conductivity}
+\end{equation}
+이다. 문헌에 따라 spin operator에서 $\hbar/2$를 분리하거나 spin current를 charge-current
+unit으로 표시하므로 prefactor가 다르게 보일 수 있다. 따라서 SHC 값을 비교할 때에는
+$\hat s_\gamma$, $\hat J_\alpha^{s_\gamma}$와 conductivity unit의 convention을 함께 확인해야
+한다 \cite{SinovaEtAl2004,GuoYaoNiu2005,SinovaEtAl2015}.
+
+\subsection{Spin Berry curvature의 의미와 주의점}
+
+식~\eqref{eq:spin-berry-curvature}는 charge Berry curvature와 동일한 energy denominator를
+가지므로 SOC-induced avoided crossing에서 큰 값을 갖는다. 그러나 이름과 달리 일반적인
+spin Berry curvature는 반드시 geometric
+curvature는 아니다. $s_\gamma$가 정확히 보존되어 Hamiltonian을 두 spin sector로 분리할 수
+있는 특별한 경우에만
+\begin{equation}
+  \Omega_{n,\alpha\beta}^{s_\gamma}
+  \sim s_{n\gamma}\Omega_{n,\alpha\beta}
+  \label{eq:spin-conserved-curvature-limit}
+\end{equation}
+처럼 spin-weighted ordinary Berry curvature로 단순화된다.
+
+SOC가 있으면 일반적으로
+\begin{equation}
+  \frac{\dd\hat s_\gamma}{\dd t}
+  =\frac{i}{\hbar}[\hat H,\hat s_\gamma]
+  \neq0
+  \label{eq:spin-nonconservation-soc}
+\end{equation}
+이므로 conventional spin current는 conserved current가 아니다. 따라서 spin current의 정의는 유일하지 않지만, first-principles 문헌에서 널리 보고되는 intrinsic SHC는 대개
+식~\eqref{eq:conventional-spin-current-operator}의 conventional definition을 사용한다
+\cite{SinovaEtAl2015}.
+
+\subsection{Symmetry와 physical interpretation}
+
+Charge AHC와 달리 time-reversal symmetry는 intrinsic SHC를 반드시 0으로 만들지 않는다.
+Time reversal 아래에서 velocity와 spin은 모두 부호가 바뀌므로 spin current
+$\{v_\alpha,s_\gamma\}/2$는 even이고, electric field도 even이다. 따라서 Pt, W와 같은
+nonmagnetic time-reversal-symmetric metal에서도 큰 spin Hall response가 허용된다. 반면
+inversion과 crystal point-group symmetry는 허용되는
+$\sigma_{\alpha\beta}^{s_\gamma}$ tensor component를 강하게 제한한다.
+
+Spin Hall effect는 transverse 방향으로 반대 spin polarization을 운반하여 sample edge에 spin
+accumulation을 만들 수 있다. 역과정인 inverse spin Hall effect는 주입된 spin current를
+transverse charge voltage로 변환한다. 실험과 device physics에서는 흔히 spin Hall angle
+\begin{equation}
+  \theta_{\mathrm{SH}}
+  \sim\frac{2e}{\hbar}
+       \frac{\sigma^{s}}{\sigma_{xx}}
+  \label{eq:spin-hall-angle}
+\end{equation}
+로 charge-to-spin conversion efficiency를 나타내지만, tensor orientation과 unit convention을
+명시해야 한다 \cite{SinovaEtAl2015}.

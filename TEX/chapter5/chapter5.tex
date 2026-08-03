@@ -1111,7 +1111,7 @@ $\Delta n$을 만들고, (iii) Hartree--XC kernel을 통해
 $\Delta V_{\rm HXC}$를 갱신한 뒤, (iv) density 또는 potential response가
 수렴할 때까지 반복한다.
 
-\subsubsection{Advanced topic: non-collinear DFPT와 time-reversed perturbation}
+\subsubsection{Advanced topic: Non-collinear DFPT와 time-reversed perturbation}
 
 앞의 유도에서는 Kohn--Sham orbital을 scalar로 쓰고, 식
 \eqref{eq:dfpt-density-response}에서 bra의 변화를
@@ -1128,24 +1128,24 @@ ${\rm c.c.}\,(-\vb q)$ 항은 이미 계산한 $+\vb q$ 응답의 단순한 복�
  =\begin{pmatrix}u_{n\vb k\uparrow}\\u_{n\vb k\downarrow}\end{pmatrix},
  \qquad
  \rho(\vb r)
- =\frac{1}{2}\left[n(\vb r)\sigma_0
+ =\frac{1}{2}\left[n(\vb r)\mathbbm{1}
  +\vb m(\vb r)\cdot\boldsymbol\sigma\right]
  \label{eq:noncollinear-density-matrix}
 \end{equation}
 로 쓰자. 이에 대응하는 Kohn--Sham potential의 spin 구조는
 \begin{equation}
  \hat V_{\rm KS}(\vb r)
- =v_{\rm s}(\vb r)\sigma_0
+ =v_{\rm s}(\vb r)\mathbbm{1}
  -\mu_{\rm B}\vb B_{\rm s}(\vb r)\cdot\boldsymbol\sigma
  \label{eq:noncollinear-ks-potential}
 \end{equation}
-이다. 여기서 $\sigma_0$는 $2\times2$ 단위행렬이고
+이다. 여기서 $\mathbbm{1}$는 $2\times2$ 단위행렬이고
 $\boldsymbol\sigma=(\sigma_x,\sigma_y,\sigma_z)$이다. Spin-$1/2$의
 time-reversal operator는 antiunitary operator
 \begin{equation}
  \hat{\mathcal T}=i\sigma_y\hat K,
  \qquad
- \hat{\mathcal T}\sigma_0\hat{\mathcal T}^{-1}=\sigma_0,
+ \hat{\mathcal T}\mathbbm{1}\hat{\mathcal T}^{-1}=\mathbbm{1},
  \qquad
  \hat{\mathcal T}\boldsymbol\sigma\hat{\mathcal T}^{-1}
  =-\boldsymbol\sigma

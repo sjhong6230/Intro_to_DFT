@@ -1,0 +1,2683 @@
+\chapter{Wannier 함수와 Wannier 보간}
+\label{chap:wannier}
+
+\section{왜 Wannier 함수와 Wannier 보간이 필요한가?}
+\label{sec:why-wannier}
+
+주기적인 고체의 전자구조를 기술하는 자연스러운 언어는 Bloch 상태이다. Bloch 정리에 따라
+Kohn--Sham 고유상태는
+\begin{equation}
+  \psi_{n\vb{k}}(\vb{r})
+  = e^{i\vb{k}\cdot\vb{r}}u_{n\vb{k}}(\vb{r}),
+  \qquad
+  u_{n\vb{k}}(\vb{r}+\vb{R})=u_{n\vb{k}}(\vb{r})
+  \label{eq:wannier-bloch-state}
+\end{equation}
+으로 쓸 수 있다. 여기서 $n$은 band index, $\vb{k}$는 Brillouin 영역 안의 결정 운동량,
+$\vb{R}$은 격자 벡터이다. 이 표현에서는 병진 대칭이 명시적이고 서로 다른 $\vb{k}$에 대한
+Kohn--Sham 방정식을 독립적으로 풀 수 있으므로, 평면파에 기초한 제일원리 계산에 특히 적합하다.
+또한 에너지 고유값 $\varepsilon_{n\vb{k}}$ 자체가 band dispersion을 직접 제공한다. 그러나
+Bloch 표현의 이러한 장점은 전자구조를 \emph{국소적인 오비탈}의 관점에서 이해하거나, coarse
+$\vb{k}$-격자에서 얻은 제일원리 정보를 매우 fine한 격자로 옮기려 할 때에는 오히려 중요한
+한계를 드러낸다. Wannier 함수는 Bloch 표현과 동일한 Hilbert subspace를 실공간에 국소화된
+기저로 다시 표현하며, Wannier 보간은 이 표현의 locality를 이용하여 coarse 격자의 정보를 거의
+제일원리 정확도로 fine 격자에 재구성한다 \cite{Wannier1937,MarzariEtAl2012,MarrazzoEtAl2024}.
+
+\subsection{Fine \texorpdfstring{$\vb{k}$}{k}-격자가 요구되는 이유}
+
+Self-consistent DFT 계산에 필요한 총에너지와 전자 밀도는 대개 유한한 수의 $\vb{k}$점으로
+충분히 수렴시킬 수 있다. 하지만 계산이 끝난 뒤 구하려는 여러 물성은 훨씬 더 fine한
+$\vb{k}$-격자를 요구한다. 금속의 Fermi surface, density of states, Boltzmann transport
+coefficient, anomalous Hall conductivity, orbital magnetization, 광학 응답과
+electron--phonon scattering rate에는 Fermi level 부근의 급격한 구조, band velocity,
+effective-mass tensor, Berry connection 또는 여러 연산자의 band 간 행렬원소가 들어간다.
+예를 들어 band velocity와 inverse effective mass에는 각각
+\begin{equation}
+  v_{n\alpha}(\vb{k})
+  =\frac{1}{\hbar}\frac{\partial\varepsilon_{n\vb{k}}}{\partial k_{\alpha}},
+  \qquad
+  \left(m_n^{-1}\right)_{\alpha\beta}
+  =\frac{1}{\hbar^2}
+   \frac{\partial^2\varepsilon_{n\vb{k}}}
+        {\partial k_{\alpha}\partial k_{\beta}}
+  \label{eq:wannier-band-derivatives}
+\end{equation}
+와 같은 $\vb{k}$-미분이 필요하다. 이러한 양은 작은 interpolation error에도 민감하며,
+Fermi surface 적분은 통상적인 self-consistent calculation보다 몇 자릿수 더 많은 $\vb{k}$점을
+요구할 수 있다. 모든 fine $\vb{k}$점에서 Kohn--Sham Hamiltonian을 다시 구성하고
+대각화하는 것은 가능하지만, 특히 큰 단위세포와 많은 빈 band가 필요한 경우 계산량과
+입출력 비용이 매우 크다. 따라서 coarse 균일 격자에서 얻은 파동함수와 연산자 행렬원소를
+fine 격자로 정확하고 안정적으로 옮기는 보간법이 필요하다
+\cite{YatesEtAl2007,MarzariEtAl2012}.
+
+에너지 고유값만을 band별로 spline 또는 다항식 보간하는 방법은 제한적이다. 고립되어 있고
+서로 잘 떨어진 단순한 band에는 사용할 수 있지만, band crossing이나 avoided crossing
+근처에서는 인접한 $\vb{k}$점의 어떤 고유값이 서로 같은 band에 속하는지 결정하는
+\emph{band connectivity} 문제가 생긴다. 더 근본적으로 에너지 고유값만으로는 파동함수의
+위상, orbital character, Berry quantity 또는 일반적인 연산자 행렬원소를 복원할 수 없다.
+필요한 것은 개별 고유값의 곡선을 맞추는 절차가 아니라, 관심 있는 Bloch subspace 전체를
+$\vb{k}$의 매끄러운 함수로 표현하고 그 안에서 Hamiltonian과 다른 연산자를 보간하는
+절차이다.
+
+\subsection{Bloch 고유상태의 gauge freedom과 비매끄러움}
+
+이 지점에서 중요한 문제가 나타난다. 서로 다른 $\vb{k}$점에서 독립적으로 수행한 수치적
+대각화가 반환하는 Bloch 고유상태는 일반적으로 $\vb{k}$에 대해 매끄럽지 않다. 이는 결정의
+물리량이 실제로 불연속이기 때문이 아니라, 고유벡터가 유일하지 않기 때문이다. 고립된
+비축퇴 band의 경우
+\begin{equation}
+  \ket{\psi_{n\vb{k}}}
+  \longrightarrow
+  e^{i\phi_n(\vb{k})}\ket{\psi_{n\vb{k}}}
+  \label{eq:wannier-abelian-gauge}
+\end{equation}
+의 임의의 $\vb{k}$-의존 위상을 곱해도 에너지와 전자 밀도는 변하지 않는다. 표준
+eigensolver는 서로 이웃한 $\vb{k}$점의 위상을 맞출 이유가 없으므로, $\phi_n(\vb{k})$는
+격자점마다 사실상 불규칙하게 달라질 수 있다. 여러 band로 이루어진 $J$차원 subspace에서는
+자유도가 더 크다. 같은 $\vb{k}$에서 관심 subspace를 생성하는 상태들은
+\begin{equation}
+  \ket{\widetilde{\psi}_{n\vb{k}}}
+  =\sum_{m=1}^{J}\ket{\psi_{m\vb{k}}}U_{mn}(\vb{k}),
+  \qquad U(\vb{k})\in U(J)
+  \label{eq:wannier-nonabelian-gauge}
+\end{equation}
+처럼 임의의 unitary matrix로 회전할 수 있다. 정확한 축퇴점에서는 어떤 선형결합도
+고유상태이고, near-degeneracy나 band crossing을 지날 때에는 수치적으로 붙인 band index가
+급격히 교환될 수도 있다. 따라서 원시적인 Bloch eigenvector를 band index 순서대로 놓고
+그 계수를 직접 보간하는 것은 gauge-dependent하며 안정적이지 않다
+\cite{MarzariVanderbilt1997,MarzariEtAl2012}.
+
+여기서 두 가지를 구별해야 한다. 임의의 위상은
+$\varepsilon_{n\vb{k}}$ 자체에는 영향을 주지 않으므로, 단순한 energy interpolation의 오차를
+모두 ``random phase'' 탓으로 돌릴 수는 없다. 문제는 crossing에서 고유값 가지의 연결성을
+추적해야 한다는 점, 그리고 파동함수와 연산자 행렬원소를 함께 보간하려면 반드시 이웃한
+$\vb{k}$점 사이에서 일관된 gauge가 필요하다는 점이다. 그러므로 Wannierization의 핵심은
+물리적으로 무의미한 gauge freedom을 제거하여, 관심 subspace에 대해 가능한 한 smooth하고
+Brillouin-zone-periodic한 frame을 선택하는 것이다.
+
+\subsection{\texorpdfstring{$\vb{k}$}{k}-공간의 smoothness와 실공간 localization}
+
+Wannier 함수는 Bloch 상태의 Fourier transform으로 정의된다. $N_k$개의 균일한
+$\vb{k}$점으로 이루어진 격자에서는 식~\eqref{eq:wannier-nonabelian-gauge}로 선택한 smooth
+Bloch-like state를 사용하여
+\begin{equation}
+  \ket{\vb{R}n}
+  =\frac{1}{\sqrt{N_k}}\sum_{\vb{k}}
+   e^{-i\vb{k}\cdot\vb{R}}
+   \ket{\widetilde{\psi}_{n\vb{k}}}
+  \label{eq:wannier-definition}
+\end{equation}
+으로 정의할 수 있다. 역변환은
+\begin{equation}
+  \ket{\widetilde{\psi}_{n\vb{k}}}
+  =\frac{1}{\sqrt{N_k}}\sum_{\vb{R}}
+   e^{i\vb{k}\cdot\vb{R}}\ket{\vb{R}n}
+  \label{eq:inverse-wannier-transform}
+\end{equation}
+이다. 즉, Bloch 표현과 Wannier 표현은 근사가 아니라 동일한 band subspace에 대한 서로
+Fourier dual인 두 기저이다. Bloch 상태가 결정 전체에 퍼져 있는 대신
+$\ket{\vb{R}n}$은 격자 벡터 $\vb{R}$ 부근에 중심을 둔 orbital로 해석할 수 있고,
+모든 격자점의 Wannier 함수는 하나의 home-cell 함수로부터 병진하여 얻어진다
+\cite{Wannier1937,Kohn1959}.
+
+Fourier 해석의 일반 원리에 따라 한 공간에서의 regularity는 그 짝공간에서의 decay를
+결정한다. $\ket{\widetilde{\psi}_{n\vb{k}}}$의 gauge가 $\vb{k}$에 따라 불연속적으로 변하면,
+그 Fourier transform에는 큰 $|\vb{R}|$까지 이어지는 긴 tail이 생긴다. 반대로
+$\vb{k}$-공간에서 충분히 smooth한 gauge를 선택하면 Wannier 함수는 실공간에서 빠르게
+감쇠한다. 더 강하게, 복소화한 $\vb{k}$에 대해 analytic한 Bloch frame이 존재하면 Wannier
+함수는 exponential localization을 갖는다. 따라서 ``보간에 적합한 smooth gauge를 찾는
+문제''와 ``실공간에서 localized Wannier orbital을 찾는 문제''는 서로 다른 두 문제가 아니라
+동일한 Fourier-duality 문제의 두 표현이다. Kohn은 일찍이 Bloch 함수의 analytic property와
+Wannier 함수의 localization 사이의 관계를 분석하였고, 이후 이 관계는 composite band와
+다차원 결정으로 확장되었다 \cite{Kohn1959,BrouderEtAl2007,MarzariEtAl2012}.
+
+Gauge 선택은 Wannier 함수의 정의에 부수적으로 붙는 기술적 세부사항이 아니다. 같은 band
+subspace에서도 $U(\vb{k})$를 거칠게 선택하면 매우 delocalized한 Wannier 함수를 얻을 수
+있고, smooth하게 선택하면 원자 궤도와 화학 결합을 닮은 localized orbital을 얻을 수 있다.
+Marzari와 Vanderbilt는 home cell의 Wannier 함수에 대해 quadratic spread
+\begin{equation}
+  \Omega
+  =\sum_{n=1}^{J}
+   \left[
+    \mel{\vb{0}n}{r^2}{\vb{0}n}
+    -\left|\mel{\vb{0}n}{\vb{r}}{\vb{0}n}\right|^2
+   \right]
+  \label{eq:wannier-spread-functional}
+\end{equation}
+를 최소화하여 gauge를 정하는 maximally localized Wannier function (MLWF) 방법을
+제안하였다 \cite{MarzariVanderbilt1997}. 이 방법은 단일 band의 위상만 맞추는 것을 넘어,
+composite band 안의 unitary mixing을 함께 최적화한다. 관심 band들이 Brillouin 영역 전체에서
+다른 band와 energy gap으로 분리되어 있지 않은 금속이나 entangled-band 문제에서는, 먼저
+주어진 energy window 안에서 $\vb{k}$에 따라 가장 매끄럽게 연결되는 $J$차원 subspace를
+선택하는 disentanglement가 필요하다. Souza, Marzari, Vanderbilt의 방법은 이 subspace
+selection과 그 내부의 localization을 분리하여 수행한다 \cite{SouzaMarzariVanderbilt2001}.
+
+\subsection{Localization이 Wannier 보간을 가능하게 하는 방식}
+
+Localized Wannier basis를 얻으면 Hamiltonian의 실공간 행렬원소
+\begin{equation}
+  H_{mn}(\vb{R})
+  =\mel{\vb{0}m}{\hat H}{\vb{R}n}
+  \label{eq:wannier-real-space-hamiltonian}
+\end{equation}
+은 $|\vb{R}|$이 증가함에 따라 빠르게 작아진다. 이는 멀리 떨어진 localized orbital 사이의
+hopping이 짧은 범위에서 사실상 절단될 수 있음을 뜻한다. coarse 균일 $\vb{k}$-격자에서
+$H_{mn}(\vb{R})$을 구한 뒤, 임의의 fine 점 $\vb{k}'$에서
+\begin{equation}
+  H^{(\mathrm W)}_{mn}(\vb{k}')
+  =\sum_{\vb{R}}e^{i\vb{k}'\cdot\vb{R}}H_{mn}(\vb{R})
+  \label{eq:wannier-interpolated-hamiltonian}
+\end{equation}
+을 계산하고 이 작은 $J\times J$ 행렬을 대각화하면 보간된
+$\varepsilon_{n\vb{k}'}$와 고유벡터를 얻는다. 이 절차는 경험적으로 hopping parameter를
+맞추는 tight-binding fit과 다르다. 선택한 coarse 격자와 band subspace 안에서는 제일원리
+Bloch Hamiltonian을 unitary transformation과 discrete Fourier transform으로 옮긴 것이므로,
+종종 ``first-principles tight-binding representation''이라 불린다. 정확도는 fitting ansatz가
+아니라 Wannier 함수의 localization, 원래 $\vb{k}$-격자의 밀도, 포함한 subspace와 energy
+window에 의해 체계적으로 제어된다 \cite{YatesEtAl2007,MarzariEtAl2012}.
+
+이 관점은 왜 smooth gauge가 보간의 전제조건인지도 명확히 보여 준다. Gauge가 불연속이면
+$H_{mn}(\vb{R})$이 먼 격자까지 천천히 감쇠하여, 유한한 coarse 격자가 표현할 수 있는 실공간
+범위 안에 정보가 압축되지 않는다. 반대로 localized Wannier orbital은 Hamiltonian과 다른
+국소 또는 준국소 연산자의 행렬원소를 짧은 범위에 압축한다. 그 결과 임의의 fine
+$\vb{k}$점에서의 행렬과 그 $\vb{k}$-미분을 짧은 Fourier sum으로 값싸고 안정적으로 계산할 수
+있다. 특히 식~\eqref{eq:wannier-interpolated-hamiltonian}을 analytic하게 미분할 수 있으므로,
+crossing 부근에서도 finite difference보다 안정적인 velocity와 effective mass를 얻는다
+\cite{YatesEtAl2007}. 같은 아이디어는 Hamiltonian에 국한되지 않고 position, spin, velocity,
+electron--phonon vertex 등 적절히 변환된 연산자 행렬원소에도 적용되며, transport, optical
+response, Berry-phase physics와 many-body model 구축으로 이어진다
+\cite{MarzariEtAl2012,MarrazzoEtAl2024}.
+
+\subsection{물리적 의미와 적용 범위}
+
+Wannier 함수의 필요성은 계산 가속에만 있지 않다. Bloch state는 결정 전체에 퍼져 있어
+특정 band가 어느 원자와 결합에 기원하는지 직접 읽기 어렵다. 반면 Wannier center, orbital
+symmetry와 spread는 chemical bonding, oxidation state, polarization과 국소 orbital character에
+대한 직관적인 정보를 제공한다. 또한 Wannier basis의 hopping과 on-site matrix element는
+tight-binding model, Hubbard model, DFT+DMFT 또는 양자수송 계산을 위한 저에너지
+Hamiltonian의 출발점이 된다. 그러므로 Wannierization은 제일원리의 reciprocal-space
+band picture와 화학적 모형-Hamiltonian의 real-space orbital picture 사이를 잇는 변환이다.
+
+다만 smooth periodic gauge와 exponentially localized Wannier 함수의 존재는 언제나 자동으로
+보장되는 것은 아니다. 관심 band subspace의 topology가 nontrivial하면 전역적으로 smooth한
+Bloch frame에 obstruction이 생길 수 있다. 대표적으로 nonzero Chern number를 갖는 고립된
+band subspace에는 lattice-translation symmetry를 보존하는 exponentially localized
+orthonormal Wannier basis가 존재하지 않는다 \cite{BrouderEtAl2007}. 이
+예외는 localization과 $\vb{k}$-공간 smoothness의 대응을 약화하는 것이 아니라 오히려 그
+관계가 band topology를 진단하는 원리임을 보여 준다.
+
+요약하면, Wannier 함수와 Wannier 보간이 필요한 논리적 연쇄는 다음과 같다. 첫째, 정밀한
+Fermi-surface/수송/광학/Berry 물성은 직접 DFT 계산에 사용한 것보다 훨씬 fine한
+$\vb{k}$-격자를 요구한다. 둘째, 독립적인 대각화로 얻은 Bloch eigenstate에는 임의의 위상과
+band 간 unitary freedom이 있어 그대로는 $\vb{k}$에 대해 smooth하지 않으며, crossing과
+degeneracy는 단순한 band-by-band interpolation을 불안정하게 만든다. 셋째, 관심 subspace에
+smooth gauge를 선택하는 것은 Fourier duality에 의해 localized Wannier orbital을 찾는 것과
+동일하다. 넷째, localization은 Hamiltonian과 연산자 행렬원소를 짧은 범위의 실공간 정보로
+압축하므로, 이를 다시 Fourier transform하여 임의의 fine $\vb{k}$점에서 빠르고 정확하게
+복원할 수 있다. 이후 절에서는 이 원리에 기초하여 Wannier 함수의 정의, gauge freedom,
+maximal localization과 disentanglement, 그리고 실제 Wannier interpolation 절차를 차례로
+전개한다.
+
+\section{Wannier 함수}
+\label{sec:wannier-functions}
+
+\subsection{Bloch 표현과 Wannier 표현}
+
+Born--von K\'arm\'an boundary condition을 적용하여 $N_k$개의 primitive cell로 이루어진
+유한한 결정을 생각하자. 허용되는 결정 운동량도 $N_k$개이며, Bloch 상태가 결정 전체에서
+\begin{equation}
+  \braket{\psi_{m\vb{k}'}}{\psi_{n\vb{k}}}
+  =\delta_{mn}\delta_{\vb{k}\vb{k}'}
+  \label{eq:wannier-bloch-normalization}
+\end{equation}
+으로 정규화되어 있다고 하자. 우선 다른 band와 모든 $\vb{k}$에서 energy gap으로 분리된
+하나의 band를 생각하면, Wannier 함수는
+\begin{equation}
+  \ket{\vb{R}n}
+  =\frac{1}{\sqrt{N_k}}
+   \sum_{\vb{k}}e^{-i\vb{k}\cdot\vb{R}}
+   \ket{\psi_{n\vb{k}}}
+  \label{eq:single-band-wannier-function}
+\end{equation}
+으로 정의된다. 여기서 $n$은 orbital 또는 band label이고 $\vb{R}$은 Wannier 함수가 속한
+cell을 나타낸다. Thermodynamic limit에서는 discrete sum이 Brillouin 영역 적분으로 바뀌어
+\begin{equation}
+  \ket{\vb{R}n}
+  =\frac{V_{\mathrm{cell}}}{(2\pi)^3}
+   \int_{\mathrm{BZ}}\dd^3\vb{k}\,
+   e^{-i\vb{k}\cdot\vb{R}}\ket{\psi_{n\vb{k}}}
+  \label{eq:continuum-wannier-function}
+\end{equation}
+이 된다. 식~\eqref{eq:single-band-wannier-function}과
+식~\eqref{eq:continuum-wannier-function}의 정규화 계수 차이는 유한한 결정과 무한한 결정에서
+Bloch 상태를 정규화하는 관례의 차이일 뿐이다. Wannier는 이와 같은 localized representation을
+결정에서의 전자 excitation을 연구하기 위해 처음 도입하였다 \cite{Wannier1937}.
+
+Wannier 변환은 unitary Fourier transform이므로 정보의 손실이 없다. 역변환은
+\begin{equation}
+  \ket{\psi_{n\vb{k}}}
+  =\frac{1}{\sqrt{N_k}}
+   \sum_{\vb{R}}e^{i\vb{k}\cdot\vb{R}}\ket{\vb{R}n}
+  \label{eq:wannier-to-bloch-transform}
+\end{equation}
+이며, 식~\eqref{eq:wannier-bloch-normalization}을 이용하면
+\begin{align}
+  \braket{\vb{R}m}{\vb{R}'n}
+  &=\frac{1}{N_k}\sum_{\vb{k}}
+    e^{i\vb{k}\cdot(\vb{R}-\vb{R}')}
+    \delta_{mn}
+   =\delta_{\vb{R}\vb{R}'}\delta_{mn},
+  \label{eq:wannier-orthonormality}\\
+  \sum_{\vb{R},n}\ket{\vb{R}n}\bra{\vb{R}n}
+  &=\sum_{\vb{k},n}
+    \ket{\psi_{n\vb{k}}}\bra{\psi_{n\vb{k}}}
+   \equiv \hat P
+  \label{eq:wannier-completeness}
+\end{align}
+을 얻는다. 따라서 Wannier 함수들은 원래 Bloch band와 정확히 같은 subspace를 생성하는
+orthonormal basis이다. 식~\eqref{eq:wannier-completeness}의 $\hat P$는 전체 Hilbert space가
+아니라 선택한 band manifold 위로의 projector라는 점에 주의해야 한다.
+
+격자 병진 연산자를
+$\hat T_{\vb{R}'}\psi(\vb{r})=\psi(\vb{r}-\vb{R}')$로 정의하면 Bloch 정리에 의해
+$\hat T_{\vb{R}'}\ket{\psi_{n\vb{k}}}
+=e^{-i\vb{k}\cdot\vb{R}'}\ket{\psi_{n\vb{k}}}$이고, 따라서
+\begin{equation}
+  \hat T_{\vb{R}'}\ket{\vb{R}n}
+  =\ket{\vb{R}+\vb{R}',n}
+  \label{eq:wannier-translation}
+\end{equation}
+이다. 모든 cell의 Wannier 함수는 home cell의 $\ket{\vb{0}n}$을 격자 벡터만큼 병진하여
+얻어진다. Bloch 상태가 병진 연산자의 고유상태인 반면, Wannier 함수는 개별 cell에 배정될
+수 있는 localized orbital이라는 상보적인 의미를 갖는다 \cite{Kohn1959,MarzariEtAl2012}.
+
+\subsection{Wannier 함수의 비유일성과 gauge freedom}
+
+Hamiltonian의 고유값 방정식은 Bloch eigenvector의 위상을 결정하지 않는다. 따라서 고립된
+단일 band에서도
+\begin{equation}
+  \ket{\psi_{n\vb{k}}}
+  \longrightarrow
+  e^{i\phi_n(\vb{k})}\ket{\psi_{n\vb{k}}}
+  \label{eq:single-band-wannier-gauge}
+\end{equation}
+와 같은 $U(1)$ gauge transformation이 가능하다. 이 변환은 band energy와 charge density를
+바꾸지 않지만, 식~\eqref{eq:single-band-wannier-function}에 들어가는 서로 다른 $\vb{k}$의
+상대적인 위상을 바꾸므로 Wannier 함수의 모양, 중심과 localization은 달라진다. 예를 들어
+$\phi_n(\vb{k})=-\vb{k}\cdot\vb{R}_0$인 gauge transformation은 Wannier 함수 전체를
+격자 벡터 $\vb{R}_0$만큼 옮긴다. 따라서 Wannier 함수의 중심은 primitive cell을 달리 선택하는
+자유도까지 포함하여 격자 벡터를 modulo로 정의된다.
+
+실제 물질에서는 하나의 band보다 $J$개의 band가 만드는 composite manifold를 다루는 경우가
+일반적이다. 이때 같은 $\vb{k}$에서 $J$개의 Bloch eigenstate를 임의의 unitary matrix로
+혼합하여
+\begin{equation}
+  \ket{\widetilde{\psi}_{n\vb{k}}}
+  =\sum_{m=1}^{J}\ket{\psi_{m\vb{k}}}U_{mn}^{(\vb{k})},
+  \qquad
+  U^{(\vb{k})\dagger}U^{(\vb{k})}=I_J
+  \label{eq:composite-band-gauge}
+\end{equation}
+로 놓을 수 있다. 이에 대응하는 generalized Wannier function은
+\begin{equation}
+  \ket{\vb{R}n}
+  =\frac{1}{\sqrt{N_k}}\sum_{\vb{k}}
+   e^{-i\vb{k}\cdot\vb{R}}
+   \sum_{m=1}^{J}\ket{\psi_{m\vb{k}}}U_{mn}^{(\vb{k})}
+  \label{eq:generalized-wannier-function}
+\end{equation}
+이다. $U^{(\vb{k})}$가 어떻게 선택되더라도 식~\eqref{eq:wannier-completeness}의 projector와
+그 subspace에서 계산한 gauge-invariant observable은 변하지 않는다. 그러나 각 Wannier
+orbital의 spatial character는 크게 달라질 수 있다. 예컨대 서로 축퇴한 $p_x$와 $p_y$ 성분의
+unitary rotation은 동일한 band subspace에서 서로 다른 방향을 향하는 국소 orbital을 만든다.
+Wannier construction은 결국 이 $U(J)$ freedom 가운데 $\vb{k}$에 대해 smooth하며 실공간에서
+잘 국소화된 gauge를 선택하는 문제이다 \cite{MarzariVanderbilt1997,MarzariEtAl2012}.
+
+여기서 eigenstate와 subspace의 smoothness도 구분할 필요가 있다. Band crossing에서는
+energy ordering으로 붙인 개별 eigenvector가 불연속적으로 교환될 수 있지만, crossing하는
+band들을 모두 포함한 projector $\hat P_{\vb{k}}$는 smooth할 수 있다. Wannierization은
+개별 energy eigenvector를 crossing 너머까지 억지로 추적하기보다, smooth한 subspace 안에서
+식~\eqref{eq:composite-band-gauge}의 frame을 구성한다. 이것이 composite-band formulation이
+band crossing과 degeneracy를 안정적으로 처리할 수 있는 이유이다.
+
+\subsection{Wannier center와 Berry connection}
+
+Cell-periodic Bloch 함수 $\ket{u_{n\vb{k}}}$에 대한 non-Abelian Berry connection을
+\begin{equation}
+  \vb{A}_{mn}(\vb{k})
+  =i\braket{u_{m\vb{k}}}{\grad_{\vb{k}}u_{n\vb{k}}}
+  \label{eq:wannier-berry-connection}
+\end{equation}
+으로 정의하자. Wannier center 식을 얻으려면 먼저 position operator가 Bloch--Wannier
+Fourier transform 아래에서 어떻게 표현되는지 살펴보아야 한다. Bloch 함수
+$\psi_{n\vb{k}}(\vb r)=e^{i\vb{k}\cdot\vb r}u_{n\vb{k}}(\vb r)$를 $\vb{k}$에 대해 미분하면
+\begin{equation}
+  \grad_{\vb{k}}\psi_{n\vb{k}}(\vb r)
+  =i\vb r\,\psi_{n\vb{k}}(\vb r)
+   +e^{i\vb{k}\cdot\vb r}
+    \grad_{\vb{k}}u_{n\vb{k}}(\vb r)
+  \label{eq:k-derivative-bloch-function}
+\end{equation}
+을 얻는다. 이 식은 position operator의 작용을 $\vb{k}$-derivative로 바꾸는 기본 항등식이다.
+식~\eqref{eq:continuum-wannier-function}을 bra와 ket에 대입하고,
+식~\eqref{eq:k-derivative-bloch-function}을 사용한 뒤 Brillouin 영역에서 부분적분한다.
+Bloch frame이 Brillouin-zone-periodic하므로 경계항은 서로 상쇄되며, 일반적인 position
+matrix element는
+\begin{equation}
+  \mel{\vb R m}{\vb r}{\vb 0 n}
+  =\frac{V_{\mathrm{cell}}}{(2\pi)^3}
+   \int_{\mathrm{BZ}}\dd^3\vb{k}\,
+   e^{i\vb{k}\cdot\vb R}
+   \vb A_{mn}(\vb{k})
+  \label{eq:position-matrix-fourier-berry-connection}
+\end{equation}
+으로 정리된다. 즉, Wannier basis에서 position operator의 실공간 행렬원소는 Berry
+connection의 Fourier coefficient이다. 같은 방법을 position operator에 두 번 적용하고
+다시 부분적분하면 home-cell orbital의 second moment는
+\begin{equation}
+  \mel{\vb 0 n}{r^2}{\vb 0 n}
+  =\frac{V_{\mathrm{cell}}}{(2\pi)^3}
+   \int_{\mathrm{BZ}}\dd^3\vb{k}\,
+   \braket{\grad_{\vb{k}}u_{n\vb{k}}}
+           {\grad_{\vb{k}}u_{n\vb{k}}}
+  \label{eq:second-moment-k-derivative}
+\end{equation}
+가 된다. 여기서 마지막 inner product에는 Cartesian component의 합이 포함된다.
+이제 식~\eqref{eq:position-matrix-fourier-berry-connection}에서
+$\vb R=\vb 0$과 $m=n$을 택하자. 충분히 smooth하고 BZ-periodic한 gauge에서 home-cell
+Wannier 함수의 중심은
+\begin{equation}
+  \overline{\vb{r}}_n
+  \equiv\mel{\vb{0}n}{\vb{r}}{\vb{0}n}
+  =\frac{V_{\mathrm{cell}}}{(2\pi)^3}
+   \int_{\mathrm{BZ}}\dd^3\vb{k}\,
+   \vb{A}_{nn}(\vb{k})
+  \label{eq:wannier-center-berry-connection}
+\end{equation}
+으로 주어진다 \cite{MarzariVanderbilt1997,MarzariEtAl2012}. 즉, Wannier center는 Berry
+connection의 Brillouin-zone 평균이다. 식~\eqref{eq:second-moment-k-derivative}와 함께 보면
+Wannier spread가 $u_{n\vb{k}}$의 $\vb{k}$-derivative, 즉 reciprocal-space에서 frame이 변하는
+정도를 측정한다는 사실도 알 수 있다. 개별
+$\overline{\vb{r}}_n$은 gauge와 cell 선택에 의존하지만, occupied manifold의 모든 Wannier
+center의 합은 electric polarization의 electronic contribution과 연결된다. 이 관계 때문에
+Wannier 함수는 단순한 interpolation basis를 넘어 modern theory of polarization과
+Berry-phase theory의 실공간 표현이 된다 \cite{MarzariEtAl2012}.
+
+Gauge의 smoothness는 Wannier 함수의 decay와 직접 연결된다. $u_{n\vb{k}}$가 $\vb{k}$에 대해
+$p$번 미분 가능하면 Fourier coefficient인 Wannier 함수의 asymptotic decay도 그 regularity에
+의해 제한된다. 더 나아가 complex $\vb{k}$까지 analytic continuation이 가능한 Bloch frame은
+exponentially localized Wannier 함수를 준다. 반대로 gauge에 jump가 있으면 Wannier 함수에
+긴 algebraic tail이 생긴다. 그러므로 localization을 정량화하여 최적화하는 것은 임의적인
+orbital 모양을 고르는 일이 아니라, 수치적으로 가장 smooth한 Bloch frame을 구성하는
+방법이다 \cite{Kohn1959,BrouderEtAl2007}.
+
+\section{Maximally localized Wannier 함수}
+\label{sec:maximally-localized-wannier-functions}
+
+\subsection{Quadratic spread functional}
+
+Marzari와 Vanderbilt는 $J$개의 home-cell Wannier 함수가 갖는 전체 quadratic spread를
+\begin{equation}
+  \Omega
+  =\sum_{n=1}^{J}
+   \left(
+    \mel{\vb{0}n}{r^2}{\vb{0}n}
+    -\left|\overline{\vb{r}}_n\right|^2
+   \right)
+  \label{eq:mlwf-total-spread}
+\end{equation}
+로 정의하고, 식~\eqref{eq:composite-band-gauge}의 $U^{(\vb{k})}$에 대해 이를 최소화하는
+maximally localized Wannier function (MLWF)을 제안하였다
+\cite{MarzariVanderbilt1997}. 식~\eqref{eq:mlwf-total-spread}은 각 orbital에서 위치의 분산을
+더한 것이므로 길이 제곱의 차원을 갖는다. 최소화는 선택한 band subspace를 바꾸지 않고 그
+안에서 가장 localized한 orthonormal basis를 찾는다.
+
+Spread functional의 구조를 보기 위해 선택한 band manifold의 projector $\hat P$와 그
+여공간 projector $\hat Q=1-\hat P$를 도입하자. Completeness relation을 위치 연산자 사이에
+삽입하면
+\begin{equation}
+  \Omega=\Omega_{\mathrm I}+\widetilde{\Omega}
+  \label{eq:spread-decomposition}
+\end{equation}
+으로 분해할 수 있으며,
+\begin{align}
+  \Omega_{\mathrm I}
+  &=\sum_{n=1}^{J}
+    \mel{\vb{0}n}{\vb{r}\hat Q\vb{r}}{\vb{0}n},
+  \label{eq:gauge-invariant-spread}\\
+  \widetilde{\Omega}
+  &=\sum_n\sum_{\vb{R}m\neq\vb{0}n}
+    \left|\mel{\vb{R}m}{\vb{r}}{\vb{0}n}\right|^2
+   \equiv\Omega_{\mathrm D}+\Omega_{\mathrm{OD}}
+  \label{eq:gauge-dependent-spread}
+\end{align}
+이다. $\Omega_{\mathrm I}$는 선택한 subspace의 projector만으로 정해지므로 그 내부의
+$U(J)$ gauge transformation에 불변이다. 반면 $\widetilde{\Omega}$는 Wannier basis의 선택에
+의존하며 MLWF procedure가 실제로 최소화하는 부분이다. 이를 다시
+\begin{align}
+  \Omega_{\mathrm D}
+  &=\sum_n\sum_{\vb{R}\neq\vb{0}}
+    \left|\mel{\vb{R}n}{\vb{r}}{\vb{0}n}\right|^2,
+  \label{eq:spread-diagonal-part}\\
+  \Omega_{\mathrm{OD}}
+  &=\sum_{m\neq n}\sum_{\vb{R}}
+    \left|\mel{\vb{R}m}{\vb{r}}{\vb{0}n}\right|^2
+  \label{eq:spread-offdiagonal-part}
+\end{align}
+로 나눌 수 있다. $\Omega_{\mathrm D}$는 같은 orbital의 서로 다른 cell 사이에서 position
+operator가 갖는 off-site matrix element를, $\Omega_{\mathrm{OD}}$는 서로 다른 orbital 사이의
+off-diagonal matrix element를 측정한다 \cite{MarzariVanderbilt1997,MarzariEtAl2012}.
+
+단일 isolated band에서는 band 간 mixing이 없으므로 $\Omega_{\mathrm{OD}}=0$이고 phase
+gauge를 조절하여 $\Omega_{\mathrm D}$를 최소화한다. Composite bands에서는 $\Omega_{\mathrm D}$와
+$\Omega_{\mathrm{OD}}$가 모두 gauge-dependent하며, 서로 다른 band를 적절히 혼합하는 것이
+localization에 필수적이다. 일반적으로 $\Omega$의 최소점이 유일할 필요는 없다. Crystal
+symmetry와 대칭적으로 동등한 bonding pattern 때문에 서로 관련된 local minimum들이 있을
+수 있고, 초기 projection에 따라 서로 다른 chemical character의 MLWF에 수렴할 수도 있다.
+
+\subsection{유한한 \texorpdfstring{$\vb{k}$}{k}-격자에서의 overlap matrix}
+
+제일원리 계산에서는 $\vb{k}$가 연속적으로 주어지지 않고 유한한 균일 격자에서만 주어진다.
+MLWF 방법의 중요한 장점은 $\grad_{\vb{k}}u_{n\vb{k}}$를 직접 계산하지 않고 이웃한
+$\vb{k}$점 사이의 overlap만으로 spread를 평가할 수 있다는 것이다. 이 overlap matrix를
+\begin{equation}
+  M_{mn}^{(\vb{k},\vb{b})}
+  =\braket{u_{m\vb{k}}}{u_{n,\vb{k}+\vb{b}}}
+  \label{eq:wannier-neighbor-overlap}
+\end{equation}
+로 정의하자. $\vb{b}$는 $\vb{k}$에서 선택된 neighbor shell로 향하는 벡터이고, finite-difference
+weight $w_{\vb b}$는
+\begin{equation}
+  \sum_{\vb b}w_{\vb b}b_{\alpha}b_{\beta}
+  =\delta_{\alpha\beta}
+  \label{eq:wannier-finite-difference-weights}
+\end{equation}
+를 만족하도록 정한다. 실제 plane-wave code에서는 식~\eqref{eq:wannier-neighbor-overlap}의
+cell-periodic function overlap이 `.mmn` 파일에 저장되며, Wannierization에 필요한 핵심
+정보가 된다 \cite{MarzariEtAl2012,MarrazzoEtAl2024}.
+
+식~\eqref{eq:wannier-neighbor-overlap}이 $\vb{k}$-derivative를 어떻게 포함하는지 보기 위해
+$|\vb b|$가 작다고 하자. Taylor expansion을 하면
+\begin{align}
+  M_{nn}^{(\vb{k},\vb b)}
+  &=1+\vb b\cdot
+    \braket{u_{n\vb{k}}}{\grad_{\vb{k}}u_{n\vb{k}}}
+    +\mathcal O(|\vb b|^2),
+  \label{eq:overlap-taylor-expansion}\\
+  \Im\ln M_{nn}^{(\vb{k},\vb b)}
+  &=\vb b\cdot
+    \Im\braket{u_{n\vb{k}}}{\grad_{\vb{k}}u_{n\vb{k}}}
+    +\mathcal O(|\vb b|^2)
+   =-\vb b\cdot\vb A_{nn}(\vb{k})
+    +\mathcal O(|\vb b|^2)
+  \label{eq:overlap-phase-berry-connection}
+\end{align}
+을 얻는다. 여기서는 정규화 조건을 미분하여 얻는
+\begin{equation}
+  \braket{u_n}{\partial_{k_\alpha}u_n}
+  \in i\mathbb R
+  \label{eq:normalization-pure-imaginary-connection}
+\end{equation}
+을 사용하였다. 따라서 $-\Im\ln M_{nn}$은 이웃한 두 $\vb{k}$점 사이에 축적된 discrete
+Berry phase이다. 식~\eqref{eq:wannier-finite-difference-weights}을 사용하여 이 phase의
+격자 평균을 복원하면
+\begin{equation}
+  \overline{\vb{r}}_n
+  =-\frac{1}{N_k}\sum_{\vb{k},\vb b}
+    w_{\vb b}\vb b\,
+    \Im\ln M_{nn}^{(\vb{k},\vb b)}
+  \label{eq:discrete-wannier-center}
+\end{equation}
+을 얻는다. 이것이 식~\eqref{eq:wannier-center-berry-connection}의 gauge-covariant discrete
+form이다. $\Im\ln M_{nn}$은 $2\pi$를 modulo로 정의되므로 Wannier center 역시 격자 벡터를
+modulo로 정의된다. 이 branch freedom은 polarization quantum 또는 Wannier 함수를 이웃 cell로
+옮기는 자유도와 동일하다.
+
+Second moment의 discrete expression도 overlap의 크기와 위상으로부터 얻을 수 있다.
+식~\eqref{eq:overlap-taylor-expansion}을 2차까지 전개하고 normalization identity를 사용하면
+\begin{align}
+  1-\left|M_{nn}^{(\vb{k},\vb b)}\right|^2
+  =b_\alpha b_\beta
+  \bigg[
+    &\Re\braket{\partial_{k_\alpha}u_{n\vb{k}}}
+                {\partial_{k_\beta}u_{n\vb{k}}}
+    \nonumber\\
+    &-A_{nn,\alpha}(\vb{k})A_{nn,\beta}(\vb{k})
+  \bigg]
+  +\mathcal O(|\vb b|^3),
+  \label{eq:overlap-modulus-quantum-metric}\\
+  \left[\Im\ln M_{nn}^{(\vb{k},\vb b)}\right]^2
+  &=b_\alpha b_\beta
+    A_{nn,\alpha}(\vb{k})A_{nn,\beta}(\vb{k})
+    +\mathcal O(|\vb b|^3)
+  \label{eq:overlap-phase-connection-square}
+\end{align}
+이 된다. 첫째 식은 derivative 가운데 $\ket{u_n}$에 수직인 성분, 즉 quantum metric에 해당하는
+부분을 주고, 둘째 식은 $\ket{u_n}$에 평행한 gauge-connection 성분을 복원한다. 두 식을 더하면
+$A_{nn,\alpha}A_{nn,\beta}$가 상쇄되어
+식~\eqref{eq:second-moment-k-derivative}의 integrand가 얻어진다. 그러므로
+\begin{equation}
+  \mel{\vb 0 n}{r^2}{\vb 0 n}
+  =\frac{1}{N_k}\sum_{\vb{k},\vb b}w_{\vb b}
+   \left\{
+    1-\left|M_{nn}^{(\vb{k},\vb b)}\right|^2
+    +\left[\Im\ln M_{nn}^{(\vb{k},\vb b)}\right]^2
+   \right\}
+  \label{eq:discrete-wannier-second-moment}
+\end{equation}
+을 second moment의 finite-difference expression으로 사용할 수 있다
+\cite{MarzariVanderbilt1997,MarzariEtAl2012}.
+
+이제 식~\eqref{eq:discrete-wannier-second-moment}에서
+$|\overline{\vb r}_n|^2$을 빼고 $n$에 대해 합하면
+\begin{align}
+  \Omega
+  =\frac{1}{N_k}\sum_{\vb{k},\vb b}w_{\vb b}
+   \sum_n\bigg\{
+    1-\left|M_{nn}^{(\vb{k},\vb b)}\right|^2
+    +\left[\Im\ln M_{nn}^{(\vb{k},\vb b)}\right]^2
+   \bigg\}
+   -\sum_n|\overline{\vb r}_n|^2.
+  \label{eq:discrete-total-spread-before-decomposition}
+\end{align}
+여기서 식~\eqref{eq:wannier-finite-difference-weights}와
+식~\eqref{eq:discrete-wannier-center}로부터
+\begin{align}
+  \frac{1}{N_k}\sum_{\vb{k},\vb b}w_{\vb b}
+  (\vb b\cdot\overline{\vb r}_n)^2
+  &=|\overline{\vb r}_n|^2,
+  \label{eq:center-weight-identity-one}\\
+  \frac{1}{N_k}\sum_{\vb{k},\vb b}w_{\vb b}
+  \Im\ln M_{nn}^{(\vb{k},\vb b)}
+  (\vb b\cdot\overline{\vb r}_n)
+  &=-|\overline{\vb r}_n|^2
+  \label{eq:center-weight-identity-two}
+\end{align}
+가 성립한다. 따라서 phase-dependent part는 완전제곱으로 묶여
+\begin{equation}
+  \frac{1}{N_k}\sum_{\vb{k},\vb b}w_{\vb b}
+  \left[
+    -\Im\ln M_{nn}^{(\vb{k},\vb b)}
+    -\vb b\cdot\overline{\vb r}_n
+  \right]^2
+  \label{eq:phase-spread-complete-square}
+\end{equation}
+이 된다. 한편 modulus-dependent part에는
+\begin{equation}
+  J-\sum_n|M_{nn}|^2
+  =\left(J-\sum_{m,n}|M_{mn}|^2\right)
+   +\sum_{m\neq n}|M_{mn}|^2
+  \label{eq:spread-modulus-splitting}
+\end{equation}
+을 적용할 수 있다. 첫째 괄호는 subspace projector만으로 정해지는 gauge-invariant part이고,
+둘째 항은 서로 다른 band 사이의 off-diagonal part이다. 이 두 대수적 분해를 결합하면 spread의
+세 부분은
+\begin{align}
+  \Omega_{\mathrm I}
+  &=\frac{1}{N_k}\sum_{\vb{k},\vb b}w_{\vb b}
+    \left[
+      J-\sum_{m,n=1}^{J}
+      \left|M_{mn}^{(\vb{k},\vb b)}\right|^2
+    \right],
+  \label{eq:discrete-omega-i}\\
+  \Omega_{\mathrm{OD}}
+  &=\frac{1}{N_k}\sum_{\vb{k},\vb b}w_{\vb b}
+    \sum_{m\neq n}
+    \left|M_{mn}^{(\vb{k},\vb b)}\right|^2,
+  \label{eq:discrete-omega-od}\\
+  \Omega_{\mathrm D}
+  &=\frac{1}{N_k}\sum_{\vb{k},\vb b}w_{\vb b}
+    \sum_n
+    \left[
+      -\Im\ln M_{nn}^{(\vb{k},\vb b)}
+      -\vb b\cdot\overline{\vb{r}}_n
+    \right]^2
+  \label{eq:discrete-omega-d}
+\end{align}
+으로 얻어진다. $\ln M_{nn}$의 branch는 이웃한 점 사이에서 일관되게 선택해야 한다.
+식~\eqref{eq:discrete-omega-i}는 이웃한 두 $\vb{k}$점의 subspace가 얼마나 잘 겹치는지를
+측정하고, 식~\eqref{eq:discrete-omega-d}와 식~\eqref{eq:discrete-omega-od}는 선택한 frame의
+phase twist와 band mixing이 얼마나 큰지를 측정한다. 따라서 MLWF optimization은
+$M^{(\vb{k},\vb b)}$를 가능한 한 diagonal하고 그 diagonal phase를 Wannier center에 해당하는
+선형적인 $\vb{k}$-의존성에 가깝게 만드는 과정으로 이해할 수 있다
+\cite{MarzariVanderbilt1997}.
+
+Gauge transformation 아래에서 overlap matrix는
+\begin{equation}
+  M^{(\vb{k},\vb b)}
+  \longrightarrow
+  U^{(\vb{k})\dagger}
+  M^{(\vb{k},\vb b)}
+  U^{(\vb{k}+\vb b)}
+  \label{eq:overlap-gauge-transformation}
+\end{equation}
+으로 변환된다. 이제 spread의 gradient를 구해 보자. 현재의 Bloch frame에 infinitesimal
+unitary rotation을
+\begin{equation}
+  \ket{u_{n\vb{k}}}
+  \longrightarrow
+  \ket{u_{n\vb{k}}}
+  +\sum_m\ket{u_{m\vb{k}}}\dd W_{mn}^{(\vb{k})},
+  \qquad
+  \dd W^{(\vb{k})\dagger}=-\dd W^{(\vb{k})}
+  \label{eq:infinitesimal-wannier-gauge-rotation}
+\end{equation}
+으로 나타내자. $\dd W$가 anti-Hermitian이어야 $I+\dd W$가 1차까지 unitary이다.
+식~\eqref{eq:overlap-gauge-transformation}을 1차까지 전개하면 overlap의 변화는
+\begin{equation}
+  \dd M^{(\vb{k},\vb b)}
+  =-\dd W^{(\vb{k})}M^{(\vb{k},\vb b)}
+   +M^{(\vb{k},\vb b)}\dd W^{(\vb{k}+\vb b)}
+  \label{eq:infinitesimal-overlap-variation}
+\end{equation}
+이다. 첫째 항은 link의 시작점 $\vb{k}$에서의 frame rotation, 둘째 항은 끝점
+$\vb{k}+\vb b$에서의 rotation에서 온다.
+
+Gradient를 간결하게 쓰기 위해
+\begin{equation}
+  q_n^{(\vb{k},\vb b)}
+  =\Im\ln M_{nn}^{(\vb{k},\vb b)}
+   +\vb b\cdot\overline{\vb r}_n
+  \label{eq:wannier-gradient-q}
+\end{equation}
+와 두 행렬
+\begin{align}
+  R_{mn}^{(\vb{k},\vb b)}
+  &=M_{mn}^{(\vb{k},\vb b)}
+    M_{nn}^{(\vb{k},\vb b)*},
+  \label{eq:wannier-gradient-r-matrix}\\
+  T_{mn}^{(\vb{k},\vb b)}
+  &=\frac{M_{mn}^{(\vb{k},\vb b)}}
+          {M_{nn}^{(\vb{k},\vb b)}}
+    q_n^{(\vb{k},\vb b)}
+  \label{eq:wannier-gradient-t-matrix}
+\end{align}
+를 정의한다. 또한 임의의 행렬 $B$에서 anti-Hermitian part를 추출하는 두 연산을
+\begin{equation}
+  \mathcal A[B]=\frac{B-B^\dagger}{2},
+  \qquad
+  \mathcal S[B]=\frac{B+B^\dagger}{2i}
+  \label{eq:wannier-gradient-superoperators}
+\end{equation}
+로 정의하자. $\mathcal A[B]$와 $\mathcal S[B]$는 모두 anti-Hermitian이다. 첫째는 행렬의
+anti-Hermitian part 자체이고, 둘째는 Hermitian part에 $1/i$를 곱한 것이다.
+
+식~\eqref{eq:infinitesimal-overlap-variation}을
+식~\eqref{eq:discrete-omega-od}와 식~\eqref{eq:discrete-omega-d}에 대입하고, 각
+$\vb{k}$점으로 들어오고 나가는 link의 기여를 모으면 Marzari--Vanderbilt gradient는
+\begin{equation}
+  G^{(\vb{k})}
+  \equiv\frac{\dd\Omega}{\dd W^{(\vb{k})}}
+  =4\sum_{\vb b}w_{\vb b}
+   \left\{
+    \mathcal A\left[R^{(\vb{k},\vb b)}\right]
+    -\mathcal S\left[T^{(\vb{k},\vb b)}\right]
+   \right\}
+  \label{eq:marzari-vanderbilt-spread-gradient}
+\end{equation}
+으로 정리된다 \cite{MarzariVanderbilt1997,MarzariEtAl2012}. 여기서는 neighbor set이
+$\vb b$와 $-\vb b$를 대칭적으로 포함하고, anti-Hermitian matrix space에서의 inner product를
+사용하는 Marzari--Vanderbilt convention을 따랐다. 식~\eqref{eq:marzari-vanderbilt-spread-gradient}의
+$G^{(\vb{k})}$ 역시 anti-Hermitian이므로 finite step에서도
+\begin{equation}
+  U^{(\vb{k})}
+  \longrightarrow
+  U^{(\vb{k})}
+  \exp\left[-\alpha G^{(\vb{k})}\right],
+  \qquad \alpha>0
+  \label{eq:wannier-steepest-descent-update}
+\end{equation}
+와 같이 갱신하면 unitarity가 정확히 보존된다. 충분히 작은 $\alpha$에서는 이 방향이
+$\Omega$를 감소시키며, 실제 구현에서는 line search, conjugate gradient 또는 preconditioning을
+사용하여 수렴을 가속할 수 있다. 고정된 isolated 또는 이미 disentangle된 subspace에서는
+$\Omega_{\mathrm I}$가 gauge invariant이므로 gradient에 기여하지 않는다. 따라서 위 식은
+실제로 $\widetilde\Omega=\Omega_{\mathrm D}+\Omega_{\mathrm{OD}}$의 localization gradient이다.
+$G^{(\vb{k})}=0$이 모든 $\vb{k}$에서 성립하면 spread의 stationary point에 도달한 것이다.
+계산이 수렴하면 $\Omega$, 각 $\overline{\vb r}_n$, 그리고 orbital-resolved spread가 함께
+얻어진다.
+
+\subsection{Stengel--Spaldin spread functional}
+
+앞에서 유도한 Marzari--Vanderbilt (MV) functional은 연속적인 Brillouin zone의
+$\langle r^2\rangle-\langle\vb r\rangle^2$을 유한한 $\vb k$ mesh 위에 이산화한 것이다.
+그러나 유한 mesh에서 위치 연산자 $\vb r$ 자체는 Born--von K\'arm\'an (BvK) 주기적 경계조건과
+양립하지 않는다. 또한 같은 물리계를 더 큰 supercell로 기술하여 Brillouin zone을 접었을 때,
+유한 차분으로 정의한 MV spread의 수치는 mesh가 충분히 조밀해지기 전까지 정확히 같을 필요가
+없다. Stengel과 Spaldin은 이 문제를 피하기 위해 주기적 위치 연산자
+$\exp(-i\vb G\cdot\vb r)$의 기댓값으로부터 center와 spread를 동시에 정의하는 대안적
+functional을 제안하였다 \cite{StengelSpaldin2006}. 이 functional은 유한 mesh에서도
+Brillouin-zone folding과 unfolding에 정확히 불변이며, 따라서 서로 상호작용하지 않는 계의
+spread가 가법적으로 분리되는 size consistency를 만족한다.
+
+먼저 BvK supercell의 짧은 reciprocal vector들을 $\{\vb G_i\}$라 하고, finite-difference
+weight $w_i$를
+\begin{equation}
+  \sum_i w_i G_{i\alpha}G_{i\beta}=\delta_{\alpha\beta}
+  \label{eq:ss-metric-completeness}
+\end{equation}
+와 같이 선택하자. 하나의 정규화된 Wannier orbital $\ket{w_{n\vb 0}}$에 대하여 무차원 복소수
+\begin{equation}
+  z_n^{(i)}
+  \equiv
+  \mel{w_{n\vb 0}}{e^{-i\vb G_i\cdot\vb r}}{w_{n\vb 0}}
+  \label{eq:ss-z-definition}
+\end{equation}
+를 정의한다. $z_n^{(i)}$의 phase는 orbital의 위치를, modulus는 orbital이 그 방향으로 얼마나
+퍼져 있는지를 측정한다. 실제로 $\Delta\vb r=\vb r-\overline{\vb r}_n$이라 두고
+$|\vb G_i|$에 대해 전개하면
+\begin{align}
+  z_n^{(i)}
+  &=e^{-i\vb G_i\cdot\overline{\vb r}_n}
+    \left[1-\frac{1}{2}G_{i\alpha}G_{i\beta}
+    \mel{w_{n\vb 0}}{\Delta r_\alpha\Delta r_\beta}{w_{n\vb 0}}
+    +\mathcal O(G_i^3)\right],
+  \label{eq:ss-z-small-g-expansion}\\
+  \Im\ln z_n^{(i)}
+  &=-\vb G_i\cdot\overline{\vb r}_n+\mathcal O(G_i^3),
+  \qquad
+  1-|z_n^{(i)}|
+  =\frac{1}{2}G_{i\alpha}G_{i\beta}
+    \mel{w_{n\vb 0}}{\Delta r_\alpha\Delta r_\beta}{w_{n\vb 0}}
+    +\mathcal O(G_i^4).
+  \label{eq:ss-phase-modulus-expansion}
+\end{align}
+반복되는 Cartesian index에는 합을 취하였다. 식~\eqref{eq:ss-metric-completeness}를 사용하면
+다음의 주기적 center와 spread가 자연스럽게 얻어진다.
+\begin{align}
+  \overline{\vb r}_n^{\mathrm{SS}}
+  &=-\sum_i w_i\vb G_i\,\Im\ln z_n^{(i)},
+  \label{eq:ss-wannier-center}\\
+  \Omega_{\mathrm{SS}}
+  &=2\sum_n\sum_i w_i\left(1-|z_n^{(i)}|\right).
+  \label{eq:ss-spread-functional}
+\end{align}
+Center는 logarithm의 branch 때문에 BvK supercell의 lattice vector를 modulo로 하여 정의된다.
+반면 spread는 $|z_n^{(i)}|$에만 의존하므로 branch-independent이다. 식
+~\eqref{eq:ss-phase-modulus-expansion}을 식~\eqref{eq:ss-spread-functional}에 대입하면
+\begin{equation}
+  \Omega_{\mathrm{SS}}
+  =\sum_n\mel{w_{n\vb 0}}
+  {(\vb r-\overline{\vb r}_n)^2}{w_{n\vb 0}}
+  +\mathcal O(G^2),
+  \label{eq:ss-continuum-limit}
+\end{equation}
+이므로 supercell이 커지거나 $\vb k$ mesh가 조밀해지는 극한에서 통상적인 quadratic spread와
+일치한다. 즉 식~\eqref{eq:ss-spread-functional}은 임의로 다른 localization 척도를 도입한 것이
+아니라, 같은 이차 모멘트의 주기적이고 size-consistent한 유한-size 표현이다.
+
+이제 식~\eqref{eq:ss-z-definition}을 primitive cell의 Bloch 상태로 unfolding하자. $\vb G_i$를
+$\vb k$ mesh의 이웃 vector $\vb b_i$와 동일시하면 Wannier--Bloch Fourier transform으로부터
+\begin{equation}
+  z_n^{(i)}
+  =\frac{1}{N_k}\sum_{\vb k}
+    \braket{u_{n\vb k}}{u_{n,\vb k+\vb b_i}}
+  =\frac{1}{N_k}\sum_{\vb k}M_{nn}^{(\vb k,\vb b_i)}
+  \label{eq:ss-z-bz-unfolding}
+\end{equation}
+을 얻는다. 따라서 $\vb k$-space에서 직접 사용할 수 있는 Stengel--Spaldin 식은
+\begin{align}
+  \overline{\vb r}_n^{\mathrm{SS}}
+  &=-\sum_i w_i\vb b_i\,
+  \Im\ln\left[
+    \frac{1}{N_k}\sum_{\vb k}M_{nn}^{(\vb k,\vb b_i)}
+  \right],
+  \label{eq:ss-center-kspace}\\
+  \Omega_{\mathrm{SS}}
+  &=2\sum_{n,i}w_i
+  \left\{1-
+  \left|\frac{1}{N_k}\sum_{\vb k}
+  M_{nn}^{(\vb k,\vb b_i)}\right|\right\}.
+  \label{eq:ss-spread-kspace}
+\end{align}
+여기에서도 $w_i$는 식~\eqref{eq:ss-metric-completeness}에서 $\vb G_i$를 $\vb b_i$로 바꾼
+metric completeness relation을 만족한다.
+
+MV functional과 Stengel--Spaldin functional의 유한-mesh 차이는 ``평균''과 ``비선형 함수''를
+취하는 순서에 가장 분명하게 나타난다. 한 방향의 diagonal link만 표시하면
+\begin{equation}
+  \text{MV:}\quad
+  \frac{1}{N_k}\sum_{\vb k}\Im\ln M_{nn}^{(\vb k,\vb b)},
+  \qquad
+  \text{SS:}\quad
+  \Im\ln\left[
+    \frac{1}{N_k}\sum_{\vb k}M_{nn}^{(\vb k,\vb b)}
+  \right].
+  \label{eq:mv-ss-order-comparison}
+\end{equation}
+두 양은 일반적으로 유한 mesh에서 같지 않지만, smooth gauge에서 $\vb b\to0$이면 같은 Berry
+connection과 같은 quadratic spread로 수렴한다. MV 식은 각 link의 국소적인 phase와 modulus를
+먼저 평가한 뒤 $\vb k$에 대해 평균하는 반면, Stengel--Spaldin 식은 BvK supercell에서 정의된
+하나의 주기적 행렬원소를 먼저 구성한다. 바로 이 global average가 Brillouin-zone folding에
+대한 정확한 불변성과 size consistency를 보장한다 \cite{StengelSpaldin2006}. 다만
+$z_n^{(i)}\simeq0$이면 center의 phase가 ill-defined가 되므로, 실제 최소화에서도 충분히 조밀한
+mesh와 연속적인 초기 gauge가 유리하다.
+
+최소화는 앞 절과 같은 anti-Hermitian gauge rotation으로 수행할 수 있다. 식
+~\eqref{eq:ss-z-bz-unfolding}과 식~\eqref{eq:infinitesimal-overlap-variation}으로부터
+\begin{equation}
+  \dd z_n^{(i)}
+  =\frac{1}{N_k}\sum_{\vb k}\dd M_{nn}^{(\vb k,\vb b_i)},
+  \qquad
+  \dd\Omega_{\mathrm{SS}}
+  =-2\sum_{n,i}w_i
+  \Re\left[
+    \frac{z_n^{(i)*}}{|z_n^{(i)}|}\dd z_n^{(i)}
+  \right]
+  \label{eq:ss-spread-variation}
+\end{equation}
+을 얻는다. 따라서 식~\eqref{eq:infinitesimal-overlap-variation}을 마지막 식에 대입하고 각
+$\dd W^{(\vb k)}$의 계수를 모으면 Stengel--Spaldin gradient가 얻어진다. MV gradient가 개별
+link의 국소 정보로 구성되는 것과 달리, 이 gradient는 $z_n^{(i)}$, 즉 한 방향의 모든
+$\vb k$-link에 대한 평균을 통해 서로 결합된다. Stengel과 Spaldin은 localization 뒤에 BvK
+supercell의 Wigner--Seitz cell을 이용하여 center와 spread를 real-space에서 다시 평가하는
+refinement도 제안하였다. Exponentially localized Wannier orbital에서는 이 refinement가
+supercell 크기에 대해 지수적으로 빠른 수렴을 회복한다 \cite{StengelSpaldin2006}.
+
+결국 두 functional은 조밀한 mesh의 thermodynamic limit에서는 같은 MLWF를 주지만, 유한
+mesh의 크기 일관성이 특히 중요한 계산에서는 Stengel--Spaldin functional이 유용한 대안이다.
+예를 들어 Wannier90에서는 {\small\ttfamily use\_ss\_functional = true}로 이 선택을 활성화할 수 있다.
+어느 functional을 쓰더라도 비선형 최소화가 도달하는 국소 minimum과 수렴 속도는 시작
+Bloch frame에 의존하므로, 다음 절에서 다룰 초기 projection의 역할은 그대로 중요하다.
+
+\subsection{초기 projection과 gauge의 선택}
+
+Spread minimization은 비선형 최적화이므로 좋은 initial gauge가 중요하다. 원자 orbital이나
+결합 중심에 놓인 trial orbital을 $\ket{g_n}$이라 하고
+\begin{equation}
+  A_{mn}^{(\vb{k})}
+  =\braket{\psi_{m\vb{k}}}{g_n}
+  \label{eq:wannier-projection-matrix}
+\end{equation}
+를 계산한다. Trial orbital을 Bloch manifold로 projection한 상태는 일반적으로 서로
+직교하지 않으므로
+\begin{equation}
+  S^{(\vb{k})}=A^{(\vb{k})\dagger}A^{(\vb{k})}
+  \label{eq:wannier-projected-overlap}
+\end{equation}
+을 만들고 L\"owdin orthonormalization을 적용하여
+\begin{equation}
+  \ket{\widetilde{\psi}_{n\vb{k}}^{(0)}}
+  =\sum_m\ket{\psi_{m\vb{k}}}
+    \left[A^{(\vb{k})}S^{(\vb{k})-1/2}\right]_{mn}
+  \label{eq:wannier-initial-gauge}
+\end{equation}
+을 초기 frame으로 사용한다. $S^{(\vb{k})}$에 매우 작은 eigenvalue가 존재하면 trial
+orbital이 선택한 Bloch manifold에 충분히 포함되지 않았다는 뜻이며, 불안정한 초기 gauge와
+poor localization의 원인이 된다. 따라서 projection orbital의 원자 위치, angular momentum,
+local axis와 hybridization을 물리적으로 선택하는 것이 중요하다. 다만 MLWF는 initial
+projection과 정확히 같은 모양을 유지하도록 강제되는 orbital이 아니라, 그것을 출발점으로
+spread functional의 local minimum을 찾은 결과이다 \cite{MarzariEtAl2012,MarrazzoEtAl2024}.
+
+\section{Entangled band와 disentanglement}
+\label{sec:wannier-disentanglement}
+
+\subsection{Isolated manifold의 한계}
+
+지금까지는 모든 $\vb{k}$에서 관심 있는 $J$개 band가 그 위와 아래의 다른 band들로부터
+energy gap에 의해 분리된 isolated manifold라고 가정하였다. Semiconductor의 모든 valence
+bands처럼 이러한 조건을 만족하는 경우에는 각 $\vb{k}$의 $J$차원 subspace가 이미
+Hamiltonian에 의해 정해져 있고, 남은 문제는 그 내부의 $U(J)$ gauge를 최적화하는 것이다.
+그러나 금속의 partially occupied $d$ bands, conduction bands, 또는 넓은 에너지 범위의
+저에너지 모형을 만들 때에는 관심 band가 다른 band와 crossing하고 hybridize한다. 그러면
+주어진 band index 범위가 Brillouin 영역 전체에서 동일한 orbital character와 차원을 유지하지
+않으며, 단순히 $J$개 eigenstate를 energy ordering으로 선택해서는 smooth subspace를 만들 수
+없다.
+
+Souza, Marzari와 Vanderbilt는 이러한 entangled bands에 대해 먼저 큰 energy window 안에서
+가장 smooth한 $J$차원 subspace를 선택하고, 그 다음 이 subspace 내부에서 MLWF gauge를 찾는
+두 단계 절차를 제안하였다 \cite{SouzaMarzariVanderbilt2001}. 첫 단계를 disentanglement,
+두 번째 단계를 localization이라 한다. Disentanglement는 band를 서로 섞이지 않게 물리적으로
+분리한다는 뜻이 아니라, 관심 있는 orbital character를 유지하면서 $\vb{k}$에 따라 가장 잘
+연결되는 저차원 subspace를 추출한다는 뜻이다.
+
+\subsection{Outer window와 rectangular transformation}
+
+각 $\vb{k}$에서 outer energy window
+\begin{equation}
+  E_{\mathrm{win}}^{\min}
+  \leq\varepsilon_{m\vb{k}}
+  \leq E_{\mathrm{win}}^{\max}
+  \label{eq:wannier-outer-window}
+\end{equation}
+안에 $N_{\vb{k}}$개의 Bloch eigenstate가 있다고 하자. $N_{\vb{k}}$는 $\vb{k}$에 따라 달라도
+되지만 모든 점에서 목표 Wannier 함수의 수 $J$보다 크거나 같아야 한다. Outer-window
+Hilbert space를 $\mathcal F(\vb{k})$라 쓰면, 그 안에서 $J$차원 optimal subspace
+$\mathcal S(\vb{k})\subseteq\mathcal F(\vb{k})$를 선택하는 변환은
+\begin{equation}
+  \ket{\phi_{n\vb{k}}}
+  =\sum_{m=1}^{N_{\vb{k}}}
+   \ket{\psi_{m\vb{k}}}V_{mn}^{(\vb{k})},
+  \qquad
+  V^{(\vb{k})\dagger}V^{(\vb{k})}=I_J
+  \label{eq:disentanglement-semiunitary-transform}
+\end{equation}
+으로 쓸 수 있다. $V^{(\vb{k})}$는 일반적으로 square unitary matrix가 아니라
+$N_{\vb{k}}\times J$ rectangular semiunitary matrix이다. 따라서 이 변환은 outer-window
+space 전체의 단순한 basis rotation이 아니라 그 안에서 $J$차원 부분공간을 선택하는
+projection이다.
+
+선택된 subspace의 projector는
+\begin{equation}
+  \hat P_{\vb{k}}
+  =\sum_{n=1}^{J}\ket{\phi_{n\vb{k}}}\bra{\phi_{n\vb{k}}}
+  \label{eq:disentangled-subspace-projector}
+\end{equation}
+이다. 이웃한 두 subspace 사이의 overlap 또는 spillage는
+\begin{equation}
+  \operatorname{Tr}
+  \left(\hat P_{\vb{k}}\hat P_{\vb{k}+\vb b}\right)
+  =\sum_{m,n=1}^{J}
+   \left|
+    \braket{\phi_{m\vb{k}}}{\phi_{n,\vb{k}+\vb b}}
+   \right|^2
+  \label{eq:disentanglement-projector-overlap}
+\end{equation}
+으로 측정할 수 있다. 두 subspace가 같으면 이 값은 $J$이고, 서로 어긋날수록 작아진다.
+따라서 disentanglement에서 최소화하는 gauge-invariant functional은
+\begin{equation}
+  \Omega_{\mathrm I}
+  =\frac{1}{N_k}\sum_{\vb{k},\vb b}w_{\vb b}
+   \left[
+    J-\operatorname{Tr}
+    \left(\hat P_{\vb{k}}\hat P_{\vb{k}+\vb b}\right)
+   \right]
+  \label{eq:disentanglement-omega-i}
+\end{equation}
+이다. 이는 식~\eqref{eq:discrete-omega-i}와 같은 양이지만, isolated manifold에서는 고정되어
+있던 $\hat P_{\vb{k}}$ 자체가 이제 변분 대상이라는 차이가 있다. $\Omega_{\mathrm I}$를
+최소화한다는 것은 이웃한 $\vb{k}$점에서 선택한 subspace 사이의 spillage를 최소화하고,
+결과적으로 reciprocal space에서 가장 smooth하게 연결되는 manifold를 찾는다는 뜻이다
+\cite{SouzaMarzariVanderbilt2001,MarzariEtAl2012}.
+
+Outer-window eigenstate 사이의 원래 overlap을
+$M^{(\vb{k},\vb b)}_{mn}
+=\braket{u_{m\vb{k}}}{u_{n,\vb{k}+\vb b}}$라 하면, 선택된 subspace에서의 overlap은
+\begin{equation}
+  M_{\mathrm{sub}}^{(\vb{k},\vb b)}
+  =V^{(\vb{k})\dagger}
+   M^{(\vb{k},\vb b)}
+   V^{(\vb{k}+\vb b)}
+  \label{eq:disentangled-overlap-matrix}
+\end{equation}
+이다. Disentanglement가 끝난 뒤에는 $J\times J$ unitary matrix
+$U^{(\vb{k})}$를 추가로 적용하여 $\widetilde\Omega$를 최소화한다. 전체 변환은
+\begin{equation}
+  W^{(\vb{k})}
+  =V^{(\vb{k})}U^{(\vb{k})},
+  \qquad
+  W^{(\vb{k})\dagger}W^{(\vb{k})}=I_J
+  \label{eq:total-disentanglement-transformation}
+\end{equation}
+이며, 최종 Wannier 함수는
+\begin{equation}
+  \ket{\vb{R}n}
+  =\frac{1}{\sqrt{N_k}}\sum_{\vb{k}}
+   e^{-i\vb{k}\cdot\vb{R}}
+   \sum_{m=1}^{N_{\vb{k}}}
+   \ket{\psi_{m\vb{k}}}W_{mn}^{(\vb{k})}
+  \label{eq:disentangled-wannier-functions}
+\end{equation}
+으로 주어진다. $V$는 \emph{어떤 subspace를 선택할 것인가}를, $U$는 \emph{그 subspace
+안에서 어떤 localized basis를 선택할 것인가}를 결정한다.
+
+\subsection{Subspace optimization}
+
+식~\eqref{eq:disentanglement-omega-i}의 최소화가 어떻게 이루어지는지 보기 위해, 이웃한
+subspace projector의 가중합을
+\begin{equation}
+  \hat Z_{\vb{k}}
+  =\sum_{\vb b}w_{\vb b}\hat P_{\vb{k}+\vb b}
+  \label{eq:disentanglement-z-operator}
+\end{equation}
+로 정의하자. 이웃의 projector들을 고정했을 때 $\vb{k}$점에서의 local optimization은
+\begin{equation}
+  \max_{\mathcal S(\vb{k})\subseteq\mathcal F(\vb{k})}
+  \operatorname{Tr}
+  \left(\hat P_{\vb{k}}\hat Z_{\vb{k}}\right),
+  \qquad \operatorname{rank}\hat P_{\vb{k}}=J
+  \label{eq:disentanglement-local-optimization}
+\end{equation}
+으로 쓸 수 있다. Outer-window space $\mathcal F(\vb{k})$ 위로의 projector를
+$\hat P_{\mathcal F,\vb{k}}$라 하고
+\begin{equation}
+  \hat Z_{\vb{k}}^{\mathcal F}
+  =\hat P_{\mathcal F,\vb{k}}
+   \hat Z_{\vb{k}}
+   \hat P_{\mathcal F,\vb{k}}
+  \label{eq:outer-window-projected-z}
+\end{equation}
+로 정의하면, 해는 $\hat Z_{\vb{k}}^{\mathcal F}$의 eigenvector 가운데 가장 큰 $J$개의
+eigenvalue에 대응하는 subspace이다. 직관적으로 이 상태들은 이웃한 $\vb{k}$점에서 이미
+선택된 subspace와 가장 큰 overlap을 갖는다. 모든 $\vb{k}$점에서 이 갱신을 반복하고
+self-consistency에 도달하면 $\Omega_{\mathrm I}$의 local minimum을 얻는다
+\cite{SouzaMarzariVanderbilt2001}.
+
+실제 반복은 보통 trial orbital projection으로 초기화한다. 식~\eqref{eq:wannier-projection-matrix}의
+$A^{(\vb{k})}$가 $N_{\vb{k}}\times J$ 행렬이 되며, 그 column space를 orthonormalize하여
+초기 $V^{(\vb{k})}$를 만든다. 따라서 projection의 역할은 최종 Wannier 함수의 모양을
+지정하는 것뿐 아니라, 여러 local minimum 중 관심 있는 orbital character를 가진 smooth
+subspace로 optimization을 유도하는 것이다.
+
+\subsection{Inner 또는 frozen window}
+
+Smoothness만 최소화하면 관심 에너지 영역의 실제 eigenstate가 더 smooth한 다른 상태와
+섞이면서, 특히 Fermi level 부근의 band가 정확히 재현되지 않을 수 있다. 이를 막기 위해
+outer window 안에 더 작은 inner window 또는 frozen window
+\begin{equation}
+  E_{\mathrm{froz}}^{\min}
+  \leq\varepsilon_{m\vb{k}}
+  \leq E_{\mathrm{froz}}^{\max}
+  \label{eq:wannier-frozen-window}
+\end{equation}
+를 지정한다. Frozen window 안의 모든 Bloch eigenstate는 선택된 $J$차원 subspace에 정확히
+포함되어야 한다. 이 상태들이 만드는 projector를 $\hat P_{\vb{k}}^{\mathrm f}$, 그 차원을
+$J_{\vb{k}}^{\mathrm f}$라 하면
+\begin{equation}
+  \hat P_{\vb{k}}
+  =\hat P_{\vb{k}}^{\mathrm f}
+   +\hat P_{\vb{k}}^{\mathrm{var}},
+  \qquad
+  \operatorname{rank}\hat P_{\vb{k}}^{\mathrm{var}}
+  =J-J_{\vb{k}}^{\mathrm f}
+  \label{eq:frozen-subspace-decomposition}
+\end{equation}
+으로 쓸 수 있다. Optimization은 frozen subspace에 직교하는 outer-window complement에서
+$\hat P_{\vb{k}}^{\mathrm{var}}$만 선택한다. 당연히 모든 $\vb{k}$에서
+$J_{\vb{k}}^{\mathrm f}\leq J\leq N_{\vb{k}}$를 만족해야 하며, 어떤 점에서 frozen band의
+수가 $J$를 넘으면 주어진 window와 Wannier 함수 수는 양립할 수 없다.
+
+Frozen window의 의미는 interpolation에서 특히 중요하다. 그 안의 original eigenstate가
+disentangled subspace에 완전히 포함되므로, 충분히 수렴한 Wannier transformation은 원래
+calculation의 band를 해당 영역에서 정확히 재현한다. Frozen window 밖이지만 outer window
+안에 있는 상태들은 smoothness를 위해 선택적으로 혼합되므로, 그 영역의 모든 band를 정확히
+재현할 필요는 없다. 따라서 Fermi-surface나 저에너지 transport가 목적이면 관심 에너지
+범위를 frozen window에 포함시키고, smooth orbital을 구성하기에 충분한 여유를 outer window로
+제공하는 것이 일반적인 전략이다 \cite{SouzaMarzariVanderbilt2001,MarzariEtAl2012}.
+
+\subsection{Window 선택과 disentanglement의 해석}
+
+Energy window는 순수한 수치 parameter가 아니라 최종 low-energy model의 Hilbert space를
+정의한다. Outer window가 너무 좁으면 필요한 orbital character가 어떤 $\vb{k}$에서 window
+밖으로 빠져 smooth subspace를 만들 수 없고, Wannier 함수가 delocalize되거나 interpolation
+error가 커진다. 반대로 지나치게 넓은 window는 불필요한 high-energy states를 포함하여
+projection과 subspace optimization을 어렵게 만들 수 있다. Frozen window가 너무 넓으면
+서로 양립하기 어려운 많은 eigenstate를 $J$개의 Wannier orbital로 재현하도록 강제하게 되고,
+너무 좁으면 관심 energy range에서 band fidelity를 잃을 수 있다.
+
+따라서 disentanglement의 품질은 단일한 최종 spread 값만으로 판단해서는 안 된다. 적어도
+다음 사항을 함께 확인해야 한다. 첫째, projection character와 최종 Wannier orbital의 center,
+symmetry와 spread가 물리적으로 타당한가. 둘째, original coarse-grid eigenvalue와 Wannier
+Hamiltonian의 eigenvalue가 frozen window에서 일치하는가. 셋째, 독립적인 high-symmetry path와
+fine grid에서 interpolated band가 original calculation을 재현하는가. 넷째, real-space
+Hamiltonian matrix element가 $|\vb R|$에 따라 충분히 빠르게 감쇠하는가. Disentanglement와
+localization은 각각 smooth subspace와 smooth frame을 선택하며, 이 두 smoothness가 함께
+확보되어야 짧은 범위의 Wannier Hamiltonian과 정확한 Wannier interpolation을 얻을 수 있다
+\cite{MarzariEtAl2012,MarrazzoEtAl2024}.
+
+\section{Wannier interpolation}
+\label{sec:wannier-interpolation}
+
+Wannierization의 최종 목적은 localized orbital 자체를 얻는 데 그치지 않는다. Coarse
+$\vb q$-mesh에서 계산한 ab-initio Hamiltonian과 여러 연산자의 행렬원소를 localized Wannier
+basis로 옮기면, 이 행렬원소들은 lattice vector $\vb R$에 따라 빠르게 감쇠한다. 따라서
+유한한 수의 실공간 행렬원소만으로도 임의의 fine-grid 점 $\vb k$에서 작은 행렬을 재구성할
+수 있다. 이 과정이 Wannier interpolation이다. 직접적인 plane-wave diagonalization을
+fine grid의 모든 점에서 반복하는 대신, 계산 비용이 작은 Fourier sum과 $J\times J$ 행렬의
+diagonalization만 수행한다 \cite{YatesEtAl2007,MarzariEtAl2012}.
+
+이 절에서는 ab-initio 계산을 수행한 coarse-grid 점을 $\vb q$, 보간하려는 임의의 점을
+$\vb k$로 구별한다. 또한 Wannier orbital의 Bloch sum으로 정의되는 smooth basis를
+\emph{Wannier gauge}라 하고, 보간된 Hamiltonian을 매 $\vb k$에서 대각화하여 얻는 energy
+eigenstate basis를 \emph{Hamiltonian gauge}라 한다. Band energy는 Hamiltonian gauge에서
+읽어야 하지만, Fourier interpolation은 smooth한 Wannier gauge에서 수행해야 한다. 이 두
+gauge의 역할을 구별하는 것이 energy뿐 아니라 Berry connection, velocity 및 optical matrix
+element를 일관되게 보간하는 핵심이다
+\cite{WangEtAl2006,YatesEtAl2007,MarrazzoEtAl2024}.
+
+\subsection{Wannier gauge와 Hamiltonian gauge}
+
+원점 cell의 $n$번째 Wannier orbital을 $\ket{\vb 0 n}$이라 하고
+$\ket{\vb R n}=\hat T_{\vb R}\ket{\vb 0n}$으로 정의하자. 이들의 Bloch sum
+\begin{equation}
+  \ket{\psi_{n\vb k}^{\mathrm W}}
+  =\frac{1}{\sqrt{N_k}}\sum_{\vb R}
+   e^{i\vb k\cdot\vb R}\ket{\vb R n},
+  \qquad
+  \ket{u_{n\vb k}^{\mathrm W}}
+  =e^{-i\vb k\cdot\vb r}\ket{\psi_{n\vb k}^{\mathrm W}}
+  \label{eq:wannier-gauge-bloch-sum}
+\end{equation}
+은 $\vb k$에 대해 smooth한 Wannier-gauge basis를 이룬다. 위 식은 phase factor에 Wannier
+center를 따로 포함하지 않는 Wannier90 convention이다. 이 basis에서 Hamiltonian matrix를
+\begin{equation}
+  H_{mn}^{\mathrm W}(\vb k)
+  =\mel{\psi_{m\vb k}^{\mathrm W}}{\hat H}
+       {\psi_{n\vb k}^{\mathrm W}}
+  =\sum_{\vb R}e^{i\vb k\cdot\vb R}
+   H_{mn}(\vb R),
+  \qquad
+  H_{mn}(\vb R)
+  \equiv\mel{\vb 0m}{\hat H}{\vb Rn}
+  \label{eq:wannier-gauge-hamiltonian-fourier}
+\end{equation}
+로 정의한다. Wannier orbital이 localized되어 있으면
+$H_{mn}(\vb R)$은 $|\vb R|$에 따라 빠르게 감소하므로
+$H^{\mathrm W}(\vb k)$는 적은 수의 hopping만으로 정확하게 복원된다.
+
+Wannier gauge의 basis state는 일반적으로 Hamiltonian eigenstate가 아니다. 따라서 각
+$\vb k$에서
+\begin{equation}
+  V^{\dagger}(\vb k)H^{\mathrm W}(\vb k)V(\vb k)
+  =E^{\mathrm H}(\vb k),
+  \qquad
+  E_{mn}^{\mathrm H}(\vb k)
+  =\varepsilon_{n\vb k}^{\mathrm H}\delta_{mn}
+  \label{eq:wannier-hamiltonian-diagonalization}
+\end{equation}
+과 같이 대각화한다. Hamiltonian-gauge state는
+\begin{equation}
+  \ket{u_{n\vb k}^{\mathrm H}}
+  =\sum_m\ket{u_{m\vb k}^{\mathrm W}}V_{mn}(\vb k)
+  \label{eq:wannier-to-hamiltonian-gauge}
+\end{equation}
+이다. 여기서 $V(\vb k)$는 interpolation mesh에서 새로 계산하는 diagonalizing matrix이며,
+앞 절의 coarse-grid wannierization matrix $W(\vb q)$와는 다른 양이다. $W(\vb q)$는
+ab-initio eigenstate로부터 smooth Wannier frame을 구성하고, $V(\vb k)$는 그 frame에서
+Hamiltonian eigenstate를 복원한다.
+
+\subsection{Band interpolation}
+\label{subsec:wannier-band-interpolation}
+
+Coarse-grid의 ab-initio eigenvalue를 모은 diagonal matrix를
+$E_{mn}^{\mathrm{KS}}(\vb q)=\varepsilon_{n\vb q}^{\mathrm{KS}}\delta_{mn}$이라 하자.
+Wannierization이 끝나면 이 Hamiltonian을 smooth frame으로 회전하여
+\begin{equation}
+  H^{\mathrm W}(\vb q)
+  =W^\dagger(\vb q)E^{\mathrm{KS}}(\vb q)W(\vb q)
+  \label{eq:coarse-wannier-hamiltonian}
+\end{equation}
+을 만든다. Isolated manifold에서는 $W$가 square unitary이고, disentanglement가 필요한
+경우에는 식~\eqref{eq:total-disentanglement-transformation}의 rectangular semiunitary
+matrix이다. 후자의 경우 식~\eqref{eq:coarse-wannier-hamiltonian}은 outer-window
+Hamiltonian을 선택된 $J$차원 smooth subspace로 projection한 것이다.
+
+이제 discrete inverse Fourier transform으로 실공간 hopping을 계산한다.
+\begin{equation}
+  H_{mn}(\vb R)
+  =\frac{1}{N_q}\sum_{\vb q}
+   e^{-i\vb q\cdot\vb R}H_{mn}^{\mathrm W}(\vb q).
+  \label{eq:wannier-hamiltonian-inverse-fourier}
+\end{equation}
+유한한 $N_q$ mesh는 하나의 BvK supercell을 정의하므로, 식
+~\eqref{eq:wannier-hamiltonian-inverse-fourier}에서 서로 superlattice vector만큼 다른
+$\vb R$은 aliasing되어 있다. 실제 구현에서는 경계의 등가 lattice vector들을 BvK
+supercell의 Wigner--Seitz cell에 배치하고 degeneracy factor로 나누어 결정격자의 대칭을
+최대한 보존한다 \cite{YatesEtAl2007,MarzariEtAl2012}.
+
+Fine-grid의 임의의 $\vb k$에서는
+\begin{equation}
+  H_{mn}^{\mathrm W}(\vb k)
+  =\sum_{\vb R}^{\mathrm{WS}}
+   e^{i\vb k\cdot\vb R}H_{mn}(\vb R)
+  \label{eq:wannier-band-fourier-interpolation}
+\end{equation}
+을 계산하고 식~\eqref{eq:wannier-hamiltonian-diagonalization}을 대각화한다. 얻어진
+$\varepsilon_{n\vb k}^{\mathrm H}$가 Wannier-interpolated band energy이다. 이 방법은 각각의
+band energy를 energy ordering에 따라 scalar interpolation하는 방법과 근본적으로 다르다.
+보간 대상은 eigenvalue가 아니라 smooth한 $J\times J$ Hamiltonian matrix이므로, true
+crossing에서는 crossing을 그대로 유지하고 avoided crossing에서는 off-diagonal coupling을
+통해 올바른 level repulsion을 생성한다. 따라서 band index가 교환되는 지점에서도 별도의
+band tracking이 필요하지 않다 \cite{YatesEtAl2007}.
+
+실공간 표현의 또 다른 장점은 $\vb k$-미분을 analytic하게 얻을 수 있다는 점이다.
+\begin{align}
+  H_{\alpha}^{\mathrm W}(\vb k)
+  &\equiv\partial_{k_\alpha}H^{\mathrm W}(\vb k)
+  =i\sum_{\vb R}R_\alpha e^{i\vb k\cdot\vb R}H(\vb R),
+  \label{eq:wannier-hamiltonian-first-derivative}\\
+  H_{\alpha\beta}^{\mathrm W}(\vb k)
+  &\equiv\partial_{k_\alpha}\partial_{k_\beta}H^{\mathrm W}(\vb k)
+  =-\sum_{\vb R}R_\alpha R_\beta
+   e^{i\vb k\cdot\vb R}H(\vb R).
+  \label{eq:wannier-hamiltonian-second-derivative}
+\end{align}
+식~\eqref{eq:wannier-hamiltonian-diagonalization}의 eigenvector로 회전한 행렬을
+\begin{equation}
+  \overline{H}_{\alpha}^{\mathrm H}
+  =V^\dagger H_{\alpha}^{\mathrm W}V,
+  \qquad
+  \overline{H}_{\alpha\beta}^{\mathrm H}
+  =V^\dagger H_{\alpha\beta}^{\mathrm W}V
+  \label{eq:rotated-wannier-hamiltonian-derivatives}
+\end{equation}
+로 쓰면, nondegenerate band의 group velocity는 Hellmann--Feynman theorem에 의해
+\begin{equation}
+  v_{n\alpha}^{\mathrm{gr}}(\vb k)
+  =\frac{1}{\hbar}\partial_{k_\alpha}\varepsilon_{n\vb k}^{\mathrm H}
+  =\frac{1}{\hbar}
+   \left[\overline H_{\alpha}^{\mathrm H}(\vb k)\right]_{nn}
+  \label{eq:wannier-interpolated-group-velocity}
+\end{equation}
+로 주어진다. 같은 방식으로
+\begin{equation}
+  \partial_{k_\alpha}\partial_{k_\beta}\varepsilon_{n\vb k}^{\mathrm H}
+  =
+  \left[\overline H_{\alpha\beta}^{\mathrm H}\right]_{nn}
+  +2\Re\sum_{m\neq n}
+  \frac{
+   \left[\overline H_{\alpha}^{\mathrm H}\right]_{nm}
+   \left[\overline H_{\beta}^{\mathrm H}\right]_{mn}
+  }{\varepsilon_{n\vb k}^{\mathrm H}
+    -\varepsilon_{m\vb k}^{\mathrm H}}
+  \label{eq:wannier-interpolated-band-hessian}
+\end{equation}
+을 얻으며, 이는 effective-mass tensor와 semiclassical transport에 직접 사용된다. 정확한
+degeneracy에서는 개별 band의 Hessian과 식의 energy denominator가 정의되지 않으므로
+degenerate subspace 안에서 $H_\alpha^{\mathrm W}$를 먼저 대각화하거나 projector 형태의
+degenerate perturbation theory를 사용해야 한다.
+
+Interpolation error의 근원도 구별할 필요가 있다. Isolated manifold에서는 coarse mesh 위의
+$H^{\mathrm W}(\vb q)$가 discrete Fourier transform에 의해 정확히 재현되고, 오차는 주로
+BvK supercell보다 긴 hopping의 aliasing 또는 truncation에서 온다. Exponentially localized
+Wannier function에서는 이 오차가 mesh 밀도에 따라 빠르게 감소한다. Entangled manifold에서는
+추가로 선택한 subspace 자체의 오차가 존재한다. Frozen window 안의 상태는 원래 eigenstate를
+정확히 포함하지만, 그 밖에서는 smoothness를 얻기 위해 원래 band를 희생할 수 있다. 따라서
+coarse-grid self-consistency뿐 아니라 독립적인 $\vb k$ path에서 직접 계산한 eigenvalue와
+비교해야 한다 \cite{SouzaMarzariVanderbilt2001,YatesEtAl2007}.
+
+\subsection{Berry connection의 Wannier interpolation}
+\label{subsec:wannier-berry-connection-interpolation}
+
+Band energy만 필요하다면 $H(\vb R)$만으로 충분하다. 그러나 optical transition, Berry
+curvature, anomalous Hall conductivity 및 orbital magnetization을 계산하려면
+cell-periodic state의 non-Abelian Berry connection
+\begin{equation}
+  A_{mn,\alpha}(\vb k)
+  =i\braket{u_{m\vb k}}{\partial_{k_\alpha}u_{n\vb k}}
+  \label{eq:wannier-interpolation-berry-connection}
+\end{equation}
+도 필요하다. Berry connection은 gauge-covariant한 보통의 연산자 행렬이 아니다. Basis가
+$\vb k$에 의존하기 때문에 gauge transformation에는 변환행렬의 derivative에서 오는
+inhomogeneous term이 생긴다. 그러므로 coarse grid에서 Hamiltonian-gauge Berry connection의
+각 원소를 직접 scalar interpolation하는 방식은 band crossing과 임의의 eigenvector phase
+때문에 불안정하다. 먼저 Wannier gauge에서 smooth한 connection matrix를 구성한 뒤, fine
+grid에서 Hamiltonian gauge로 변환해야 한다
+\cite{WangEtAl2006,MarzariEtAl2012,MarrazzoEtAl2024}.
+
+Wannier gauge의 connection은 position operator의 실공간 행렬원소와 Fourier transform
+관계에 있다.
+\begin{align}
+  A_{mn,\alpha}^{\mathrm W}(\vb k)
+  &=i\braket{u_{m\vb k}^{\mathrm W}}
+       {\partial_{k_\alpha}u_{n\vb k}^{\mathrm W}}
+   =\sum_{\vb R}e^{i\vb k\cdot\vb R}
+     A_{mn,\alpha}(\vb R),
+  \label{eq:wannier-gauge-berry-fourier}\\
+  A_{mn,\alpha}(\vb R)
+  &\equiv
+  \mel{\vb 0m}{r_\alpha}{\vb Rn}.
+  \label{eq:wannier-position-matrix-element}
+\end{align}
+특히 $A_{nn,\alpha}(\vb 0)=\overline r_{n\alpha}$는 Wannier center이고, off-diagonal 및
+$\vb R\neq\vb0$ 성분은 서로 다른 Wannier orbital 사이의 intra- 및 intercell dipole
+matrix element를 담는다. 따라서 Wannier Hamiltonian은 hopping뿐 아니라 orbital이 unit
+cell 안에서 어떻게 embedding되어 있는지도 함께 가져야 Berry geometry를 완전히 재현할 수
+있다. $\hat{\vb r}$를 단순히 Wannier center에서 diagonal이라고 두는 tight-binding
+approximation은 식~\eqref{eq:wannier-position-matrix-element}의 나머지 성분을 버리는 것이며,
+energy band는 유지하더라도 optical matrix element와 Berry response에는 오차를 만들 수 있다
+\cite{WangEtAl2006,IbanezAzpirozEtAl2018}.
+
+실제 계산에서는 식~\eqref{eq:wannier-position-matrix-element}을 직접 real-space 적분하기보다
+Wannierization에 이미 사용한 coarse-grid overlap으로 얻는다. 먼저
+\begin{equation}
+  M^{\mathrm W}(\vb q,\vb b)
+  =W^\dagger(\vb q)M(\vb q,\vb b)W(\vb q+\vb b)
+  \label{eq:wannier-gauge-neighbor-overlap}
+\end{equation}
+를 만들면, symmetric finite-difference formula는
+\begin{equation}
+  A_{mn,\alpha}^{\mathrm W}(\vb q)
+  \simeq
+  i\sum_{\vb b}w_{\vb b}b_\alpha
+  \left[
+    M_{mn}^{\mathrm W}(\vb q,\vb b)-\delta_{mn}
+  \right].
+  \label{eq:coarse-wannier-berry-connection}
+\end{equation}
+이다. Neighbor set과 weights는 식~\eqref{eq:wannier-finite-difference-weights}을 만족하도록
+선택한다. 유한 mesh에서 생기는 작은 anti-Hermitian numerical component는
+$[A^{\mathrm W}+A^{\mathrm W\dagger}]/2$로 symmetrize할 수 있다. 이후
+\begin{equation}
+  A_{mn,\alpha}(\vb R)
+  =\frac{1}{N_q}\sum_{\vb q}
+    e^{-i\vb q\cdot\vb R}A_{mn,\alpha}^{\mathrm W}(\vb q),
+  \qquad
+  A_{\alpha}^{\mathrm W}(\vb k)
+  =\sum_{\vb R}e^{i\vb k\cdot\vb R}A_\alpha(\vb R)
+  \label{eq:wannier-berry-connection-interpolation-pair}
+\end{equation}
+로 coarse-to-real-to-fine Fourier interpolation을 수행한다. Hamiltonian과 달리
+$A^{\mathrm W}(\vb q)$를 만드는 첫 단계에는 식~\eqref{eq:coarse-wannier-berry-connection}의
+finite-difference error가 존재한다. 가장 단순한 symmetric finite-difference에서는 보통
+$\mathcal O(\Delta q^2)$이며, coarse mesh를 조밀하게 하거나 higher-order finite-difference을 사용하여
+점검해야 한다 \cite{WangEtAl2006,MarrazzoEtAl2024}.
+
+마지막으로 식~\eqref{eq:wannier-to-hamiltonian-gauge}을 식
+~\eqref{eq:wannier-interpolation-berry-connection}에 대입하면
+\begin{align}
+  A_{\alpha}^{\mathrm H}
+  &=\overline A_{\alpha}^{\mathrm H}+iD_\alpha,
+  \label{eq:berry-connection-gauge-decomposition}\\
+  \overline A_{\alpha}^{\mathrm H}
+  &\equiv V^\dagger A_{\alpha}^{\mathrm W}V,
+  \qquad
+  D_\alpha\equiv V^\dagger\partial_{k_\alpha}V
+  \label{eq:external-internal-berry-connection}
+\end{align}
+을 얻는다. $\overline A_{\alpha}^{\mathrm H}$는 Wannier orbital의 position matrix에서 오는
+\emph{external} contribution이고, $iD_\alpha$는 interpolated Hamiltonian의 eigenvector가
+$\vb k$에 따라 회전하면서 생기는 \emph{internal} contribution이다. Berry connection을
+보통의 operator matrix처럼 $V^\dagger A^{\mathrm W}V$만으로 변환하면 두 번째 항을 잃게 된다.
+
+Nondegenerate band 사이에서 $D_\alpha$는 식
+~\eqref{eq:wannier-hamiltonian-diagonalization}을 미분한 perturbation theory로부터
+\begin{equation}
+  (D_\alpha)_{mn}
+  =
+  \frac{
+    \left[\overline H_{\alpha}^{\mathrm H}\right]_{mn}
+  }{
+    \varepsilon_{n\vb k}^{\mathrm H}
+    -\varepsilon_{m\vb k}^{\mathrm H}
+  },
+  \qquad m\neq n
+  \label{eq:wannier-eigenvector-connection}
+\end{equation}
+으로 계산된다. 따라서 interband Berry connection은
+\begin{equation}
+  A_{mn,\alpha}^{\mathrm H}
+  =
+  \left[V^\dagger A_{\alpha}^{\mathrm W}V\right]_{mn}
+  +i\frac{
+    \left[V^\dagger H_{\alpha}^{\mathrm W}V\right]_{mn}
+  }{
+    \varepsilon_{n\vb k}^{\mathrm H}
+    -\varepsilon_{m\vb k}^{\mathrm H}
+  },
+  \qquad m\neq n
+  \label{eq:wannier-interpolated-interband-berry-connection}
+\end{equation}
+으로 완전히 보간된다. 첫째 항은 position-matrix 또는 embedding contribution이고, 둘째 항은
+Hamiltonian hopping만으로 결정되는 contribution이다. 작은 spin--orbit gap 근처에서는
+둘째 항의 denominator 때문에 Berry connection과 curvature가 크게 증폭될 수 있으므로,
+이 영역을 fine grid로 적분하는 것이 Wannier interpolation의 중요한 용도이다
+\cite{WangEtAl2006}.
+
+Diagonal 성분 $(D_\alpha)_{nn}$은 eigenvector $V_n(\vb k)$의 임의의 $U(1)$ phase에 의존하며
+식~\eqref{eq:wannier-eigenvector-connection}으로 정해지지 않는다. 국소적으로 parallel-transport
+gauge를 택해 $(D_\alpha)_{nn}=0$으로 둘 수 있지만, 닫힌 Brillouin zone 전체에서의 Berry
+phase와 topology는 block projector, trace 또는
+gauge-covariant curvature를 계산해야 한다.
+
+마지막으로 position matrix가 왜 energy interpolation에는 보이지 않지만 Berry quantity에는
+필요한지 velocity를 통해 확인할 수 있다. Wannier gauge에서 물리적인 velocity matrix는
+\begin{equation}
+  \mathcal V_\alpha^{\mathrm W}
+  =\frac{1}{\hbar}
+   \left(
+    \partial_{k_\alpha}H^{\mathrm W}
+    -i[A_\alpha^{\mathrm W},H^{\mathrm W}]
+   \right)
+  \label{eq:wannier-gauge-physical-velocity}
+\end{equation}
+이다. 두 번째 commutator는 $\vb k$-dependent basis의 derivative를 보정한다. Hamiltonian
+gauge로 회전하면 diagonal 성분은 식
+~\eqref{eq:wannier-interpolated-group-velocity}가 되고, $m\neq n$에서는
+\begin{equation}
+  \mathcal V_{mn,\alpha}^{\mathrm H}
+  =-\frac{i}{\hbar}
+   \left(\varepsilon_{n\vb k}^{\mathrm H}
+        -\varepsilon_{m\vb k}^{\mathrm H}\right)
+   A_{mn,\alpha}^{\mathrm H}
+  \label{eq:velocity-interband-berry-connection-relation}
+\end{equation}
+을 만족한다. 이는 band interpolation과 Berry-connection interpolation이 독립적인 두
+기술이 아니라, 같은 Wannier representation에서 Hamiltonian의 hopping과 position
+matrix element를 함께 복원하는 과정임을 보여 준다.
+
+\subsection{Orbital magnetization의 Wannier interpolation}
+\label{subsec:orbital-magnetization-wannier-interpolation}
+
+Chapter~\ref{sec:modern-theory-orbital-magnetization}에서 유도한 orbital magnetization은
+Hamiltonian gauge에서
+\begin{equation}
+  M_\gamma
+  =\frac{e}{2\hbar}\epsilon_{\alpha\beta\gamma}\Im
+   \sum_n\int_{\mathrm{BZ}}\frac{\dd^3\vb k}{(2\pi)^3}
+   f_{n\vb k}
+   \mel{\partial_{k_\alpha}u_{n\vb k}}
+   {\hat H_{\vb k}+\varepsilon_{n\vb k}-2\mu}
+   {\partial_{k_\beta}u_{n\vb k}}
+  \label{eq:orbmag-interpolation-starting-formula}
+\end{equation}
+로 주어진다. 여기서 $e>0$이고 전자의 charge는 $-e$이며,
+$f_{n\vb k}=\Theta(\mu-\varepsilon_{n\vb k})$이다. 식
+~\eqref{eq:orbmag-interpolation-starting-formula}은
+\begin{equation}
+  \vb M
+  =\sum_n\int_{\mathrm{BZ}}\frac{\dd^3\vb k}{(2\pi)^3}
+   f_{n\vb k}
+   \left[
+    \vb m_n(\vb k)
+    +\frac{e}{\hbar}
+     \bigl(\mu-\varepsilon_{n\vb k}\bigr)
+     \vb\Omega_n(\vb k)
+   \right]
+  \label{eq:orbmag-interpolation-moment-curvature}
+\end{equation}
+과 동등하다. 첫째 항은 wave packet의 self-rotation 또는 local-circulation contribution이고,
+둘째 항은 Berry curvature로 표현된 itinerant-circulation contribution이다
+\cite{ThonhauserEtAl2005,CeresoliEtAl2006}. 따라서 앞 절에서 band energy와 Berry
+connection을 보간한 결과를 사용하면 원리적으로 orbital magnetization도 계산할 수 있다.
+
+그러나 식~\eqref{eq:orbmag-interpolation-starting-formula}을 band별로 직접 평가하는 방식은
+금속과 band degeneracy에서 수치적으로 불편하다. Hamiltonian eigenvector는 crossing에서
+불연속적으로 회전할 수 있고, 식~\eqref{eq:wannier-eigenvector-connection}과 같은 energy
+denominator는 두 band가 가까워질 때 매우 커진다. 두 band가 모두 occupied이거나 모두
+unoccupied이면 이러한 singular contribution은 최종 trace에서 상쇄되어야 하지만, band별
+항으로 계산하면 큰 수끼리의 cancellation을 수치적으로 수행하게 된다. Lopez, Vanderbilt,
+Thonhauser와 Souza는 occupied projector와 Wannier-space matrix trace만으로 orbital
+magnetization을 표현하여 이러한 cancellation을 처음부터 명시적으로 만드는 보간 방법을
+정식화하였다 \cite{LopezEtAl2012}.
+
+\subsubsection{Projector 형식과 gauge-invariant integrand}
+
+Occupied projector와 그 complement를
+\begin{equation}
+  \hat P_{\vb k}
+  =\sum_n f_{n\vb k}
+   \ket{u_{n\vb k}}\bra{u_{n\vb k}},
+  \qquad
+  \hat Q_{\vb k}=1-\hat P_{\vb k}
+  \label{eq:orbmag-occupied-unoccupied-projectors}
+\end{equation}
+로 정의하고, 다음 세 scalar를 도입하자.
+\begin{align}
+  \mathscr F_{\alpha\beta}
+  &=\Tr\left[
+    (\partial_\alpha\hat P)\hat Q
+    (\partial_\beta\hat P)
+  \right],
+  \label{eq:orbmag-projector-f}\\
+  \mathscr G_{\alpha\beta}
+  &=\Tr\left[
+    (\partial_\alpha\hat P)\hat Q\hat H_{\vb k}\hat Q
+    (\partial_\beta\hat P)
+  \right],
+  \label{eq:orbmag-projector-g}\\
+  \mathscr H_{\alpha\beta}
+  &=\Tr\left[
+    \hat H_{\vb k}(\partial_\alpha\hat P)\hat Q
+    (\partial_\beta\hat P)
+  \right].
+  \label{eq:orbmag-projector-h}
+\end{align}
+여기서 $\partial_\alpha=\partial/\partial k_\alpha$이고 $\Tr$는 full one-particle Hilbert
+space의 trace이다. Orbital-magnetization tensor를
+$\mathcal M_{\alpha\beta}=\epsilon_{\alpha\beta\gamma}M_\gamma/2$로 쓰면
+\begin{align}
+  \mathcal M_{\alpha\beta}^{\mathrm{LC}}
+  &=-\frac{e}{2\hbar}
+    \int_{\mathrm{BZ}}\frac{\dd^3\vb k}{(2\pi)^3}
+    \left[-2\Im
+      \left(\mathscr G_{\alpha\beta}
+            -\mu\mathscr F_{\alpha\beta}\right)
+    \right],
+  \label{eq:orbmag-projector-lc}\\
+  \mathcal M_{\alpha\beta}^{\mathrm{IC}}
+  &=-\frac{e}{2\hbar}
+    \int_{\mathrm{BZ}}\frac{\dd^3\vb k}{(2\pi)^3}
+    \left[-2\Im
+      \left(\mathscr H_{\alpha\beta}
+            -\mu\mathscr F_{\alpha\beta}\right)
+    \right],
+  \label{eq:orbmag-projector-ic}\\
+  M_\gamma
+  &=\epsilon_{\gamma\alpha\beta}
+    \left(
+      \mathcal M_{\alpha\beta}^{\mathrm{LC}}
+      +\mathcal M_{\alpha\beta}^{\mathrm{IC}}
+    \right)
+  \label{eq:orbmag-projector-vector}
+\end{align}
+이다 \cite{CeresoliEtAl2006,LopezEtAl2012}. 식
+~\eqref{eq:orbmag-projector-f}--\eqref{eq:orbmag-projector-h}은 projector와 trace만으로
+구성되므로 occupied states 내부의 임의의 $\vb k$-dependent unitary rotation에 불변이다.
+Normal insulator에서는 LC와 IC를 각각 gauge invariant하게 정의할 수 있으며, metal에서는
+아래에서 보듯 occupation matrix를 포함한 전체 trace로 같은 성질이 유지된다.
+
+\subsubsection{Wannier space의 occupation matrix}
+
+Metal에서는 occupied subspace의 차원이 Fermi surface를 지날 때 변하므로 occupied
+states만으로 smooth Wannier frame을 만들 수 없다. 대신 Fermi level 주변의 occupied 및
+low-lying unoccupied bands를 모두 포함하는 $J$차원 Wannier space
+$\hat{\mathbb P}_{\vb k}$를 만들고
+\begin{equation}
+  \hat P_{\vb k}
+  \subseteq\hat{\mathbb P}_{\vb k},
+  \qquad
+  \hat{\mathbb Q}_{\vb k}=1-\hat{\mathbb P}_{\vb k}
+  \label{eq:orbmag-wannier-outer-projector}
+\end{equation}
+가 되도록 frozen window를 선택한다. 즉 모든 occupied eigenstate가 Wannier space 안에
+정확히 포함되어야 한다. Hamiltonian gauge의 occupation matrix와 그 complement는
+\begin{equation}
+  f^{\mathrm H}_{mn}(\vb k)
+  =f_{n\vb k}\delta_{mn},
+  \qquad
+  g^{\mathrm H}=I-f^{\mathrm H}
+  \label{eq:orbmag-hamiltonian-occupation}
+\end{equation}
+이고, Wannier gauge에서는
+\begin{equation}
+  f=Vf^{\mathrm H}V^\dagger,
+  \qquad
+  g=Vg^{\mathrm H}V^\dagger=I-f.
+  \label{eq:orbmag-wannier-occupation}
+\end{equation}
+이다. 절대 영도에서 $f$와 $g$는 $f^2=f$, $g^2=g$, $fg=0$을 만족하고, 둘 다
+$H^{\mathrm W}$와 commute한다. $f$는 Fermi surface에서 불연속이지만 Wannier basis 자체는
+smooth하므로, geometry의 보간과 occupation의 적용이 분리된다.
+
+앞 절의 $D_\alpha=V^\dagger\partial_\alpha V$ 대신 Hermitian internal-connection matrix
+\begin{equation}
+  J_\alpha^{\mathrm H}
+  \equiv iV^\dagger\partial_\alpha V=iD_\alpha,
+  \qquad
+  J_\alpha=VJ_\alpha^{\mathrm H}V^\dagger
+  \label{eq:orbmag-internal-connection}
+\end{equation}
+를 사용하자. Nondegenerate states 사이에서는
+\begin{equation}
+  (J_\alpha^{\mathrm H})_{mn}
+  =i\frac{
+    [V^\dagger H_\alpha^{\mathrm W}V]_{mn}
+  }{
+    \varepsilon_{n\vb k}-\varepsilon_{m\vb k}
+  },
+  \qquad m\neq n,
+  \qquad
+  (J_\alpha^{\mathrm H})_{nn}=0
+  \label{eq:orbmag-internal-connection-perturbation}
+\end{equation}
+으로 평가할 수 있다. 실제 gauge-invariant 식에는 $J_\alpha$가 홀로 나타나지 않고
+\begin{equation}
+  J_\alpha^-=fJ_\alpha g,
+  \qquad
+  J_\alpha^+=gJ_\alpha f
+  \label{eq:orbmag-occupied-empty-connection}
+\end{equation}
+의 조합으로만 나타난다. 따라서 occupied--occupied crossing이나
+unoccupied--unoccupied crossing에서 생기는 임의의 큰 connection은 처음부터 제거되고,
+물리적으로 중요한 occupied--unoccupied small gap만 남는다. Exact degeneracy가 Fermi
+level에 걸리면 개별 denominator 대신 degenerate block 또는 projector derivative를
+사용해야 한다.
+
+\subsubsection{보간해야 하는 Wannier-gauge matrices}
+
+Orbital magnetization에는 $H_\alpha^{\mathrm W}$와
+$A_\alpha^{\mathrm W}$만으로는 충분하지 않다. Smooth Wannier frame
+$\ket{u^{\mathrm W}}$에서 band indices를 matrix notation 안에 생략하고
+\begin{align}
+  A_\alpha
+  &=i\braket{u^{\mathrm W}}{\partial_\alpha u^{\mathrm W}},
+  \label{eq:orbmag-wannier-a}\\
+  B_\alpha
+  &=i\mel{u^{\mathrm W}}{\hat H_{\vb k}}
+          {\partial_\alpha u^{\mathrm W}},
+  \label{eq:orbmag-wannier-b}\\
+  C_{\alpha\beta}
+  &=\mel{\partial_\alpha u^{\mathrm W}}{\hat H_{\vb k}}
+       {\partial_\beta u^{\mathrm W}}
+  \label{eq:orbmag-wannier-c}
+\end{align}
+를 정의한다. 여기에
+\begin{align}
+  \Omega_{\alpha\beta}
+  &\equiv
+  \partial_\alpha A_\beta-\partial_\beta A_\alpha,
+  \label{eq:orbmag-wannier-curvature-matrix}\\
+  \Lambda_{\alpha\beta}
+  &\equiv
+  iC_{\alpha\beta}-iC_{\alpha\beta}^\dagger
+  \label{eq:orbmag-wannier-lambda-matrix}
+\end{align}
+를 도입한다. $A_\alpha$, $\Omega_{\alpha\beta}$ 및
+$\Lambda_{\alpha\beta}$는 Hermitian matrix이고, $B_\alpha$는 일반적으로 Hermitian이 아니다.
+
+이 행렬들이 localized Wannier representation에서 short-ranged하다는 사실이 interpolation을
+가능하게 한다. 앞 절의 $H(\vb R)$과 $A_\alpha(\vb R)$에 더하여
+\begin{align}
+  B_{mn,\alpha}(\vb R)
+  &\equiv
+  \mel{\vb 0m}
+      {\hat H(\hat r_\alpha-R_\alpha)}
+      {\vb Rn},
+  \label{eq:orbmag-realspace-b}\\
+  C_{mn,\alpha\beta}(\vb R)
+  &\equiv
+  \mel{\vb 0m}
+      {\hat r_\alpha\hat H
+       (\hat r_\beta-R_\beta)}
+      {\vb Rn}
+  \label{eq:orbmag-realspace-c}
+\end{align}
+를 계산하면
+\begin{align}
+  B_\alpha(\vb k)
+  &=\sum_{\vb R}e^{i\vb k\cdot\vb R}B_\alpha(\vb R),
+  \label{eq:orbmag-interpolate-b}\\
+  C_{\alpha\beta}(\vb k)
+  &=\sum_{\vb R}e^{i\vb k\cdot\vb R}
+    C_{\alpha\beta}(\vb R)
+  \label{eq:orbmag-interpolate-c}
+\end{align}
+로 fine grid에 보간할 수 있다. 따라서 band energy와 anomalous Hall conductivity에는
+주로 $\hat H$와 $\hat{\vb r}$의 Wannier matrix elements가 필요하지만, exact bulk orbital
+magnetization에는 추가로 $\hat H\hat{\vb r}$와
+$\hat{\vb r}\hat H\hat{\vb r}$의 matrix elements가 필요하다
+\cite{LopezEtAl2012}. 이것은 orbital magnetization이 energy와 geometry를 동시에 포함하는
+first moment of current이기 때문이다.
+
+Coarse grid에서는 이러한 real-space matrix를 직접 적분할 필요가 없다. Wannier-gauge
+neighbor matrices
+\begin{align}
+  M^{\mathrm W}(\vb q,\vb b)
+  &\equiv
+  \braket{u_{\vb q}^{\mathrm W}}
+          {u_{\vb q+\vb b}^{\mathrm W}},
+  \label{eq:orbmag-neighbor-m}\\
+  H^{\mathrm W}(\vb q;\vb b)
+  &\equiv
+  \mel{u_{\vb q}^{\mathrm W}}{\hat H_{\vb q}}
+       {u_{\vb q+\vb b}^{\mathrm W}},
+  \label{eq:orbmag-neighbor-h-one}\\
+  H^{\mathrm W}(\vb q;\vb b_1,\vb b_2)
+  &\equiv
+  \mel{u_{\vb q+\vb b_1}^{\mathrm W}}{\hat H_{\vb q}}
+       {u_{\vb q+\vb b_2}^{\mathrm W}}
+  \label{eq:orbmag-neighbor-h-two}
+\end{align}
+를 구성하면 symmetric finite difference로
+\begin{align}
+  A_\alpha(\vb R)
+  &\simeq\frac{i}{N_q}
+   \sum_{\vb q,\vb b}e^{-i\vb q\cdot\vb R}
+   w_{\vb b}b_\alpha
+   M^{\mathrm W}(\vb q,\vb b),
+  \label{eq:orbmag-realspace-a-fd}\\
+  B_\alpha(\vb R)
+  &\simeq\frac{i}{N_q}
+   \sum_{\vb q,\vb b}e^{-i\vb q\cdot\vb R}
+   w_{\vb b}b_\alpha
+   H^{\mathrm W}(\vb q;\vb b),
+  \label{eq:orbmag-realspace-b-fd}\\
+  C_{\alpha\beta}(\vb R)
+  &\simeq\frac{1}{N_q}
+   \sum_{\vb q,\vb b_1,\vb b_2}
+   e^{-i\vb q\cdot\vb R}
+   w_{\vb b_1}b_{1\alpha}
+   w_{\vb b_2}b_{2\beta}
+   H^{\mathrm W}(\vb q;\vb b_1,\vb b_2)
+  \label{eq:orbmag-realspace-c-fd}
+\end{align}
+를 얻는다. 식~\eqref{eq:orbmag-realspace-a-fd}에서
+$-\delta_{mn}$ 항을 명시하지 않은 것은 symmetric neighbor set에 대해
+$\sum_{\vb b}w_{\vb b}b_\alpha=0$이기 때문이다. 식
+~\eqref{eq:orbmag-realspace-a-fd}--\eqref{eq:orbmag-realspace-c-fd}의 오차는 가장 단순한
+symmetric finite-difference에서 $\mathcal O(\Delta q^2)$이다. 따라서 fine interpolation mesh만
+늘리는 것으로는 이 오차를 줄일 수 없으며, coarse ab-initio mesh에 대한 별도의 convergence
+test가 필요하다.
+
+\subsubsection{Wannier-space trace formula}
+
+최종적으로 보간된 $J\times J$ matrices만으로 gauge-invariant integrand를 구성할 수 있다.
+임의의 matrix $X$의 occupied/unoccupied block을
+\begin{equation}
+  X^0=fXf,\qquad
+  X^1=gXg,\qquad
+  X^+=gXf,\qquad
+  X^-=fXg
+  \label{eq:orbmag-block-notation}
+\end{equation}
+로 정의하자. 그러면 itinerant-circulation integrand는
+\begin{align}
+  \mathcal I_{\alpha\beta}^{\mathrm{IC}}
+  &\equiv-2\Im
+  \left(\mathscr H_{\alpha\beta}
+        -\mu\mathscr F_{\alpha\beta}\right)
+  \nonumber\\
+  &=
+  \Re\tr\left[
+    (H^0-\mu)\Omega_{\alpha\beta}^0
+  \right]
+  +2\Im\tr\left[
+    H^0A_\alpha^0A_\beta^0
+  \right]
+  \nonumber\\
+  &\quad
+  -2\Im\tr\left[
+    (H^0-\mu)
+    \left(
+      A_\alpha^-J_\beta^+
+      +J_\alpha^-A_\beta^+
+      +J_\alpha^-J_\beta^+
+    \right)
+  \right],
+  \label{eq:orbmag-wannier-ic-integrand}
+\end{align}
+이고 local-circulation integrand는
+\begin{align}
+  \mathcal I_{\alpha\beta}^{\mathrm{LC}}
+  &\equiv-2\Im
+  \left(\mathscr G_{\alpha\beta}
+        -\mu\mathscr F_{\alpha\beta}\right)
+  \nonumber\\
+  &=
+  \Re\tr\left[
+    \Lambda_{\alpha\beta}^0
+    -\mu\Omega_{\alpha\beta}^0
+  \right]
+  -2\Im\tr\left[
+    H^0A_\alpha^0A_\beta^0
+  \right]
+  \nonumber\\
+  &\quad
+  -2\Im\tr\left\{
+    \left[
+      J_\alpha^-
+      \left(B_\beta^+-\mu A_\beta^+\right)
+      -(\alpha\leftrightarrow\beta)
+    \right]
+    +J_\alpha^-(H^1-\mu)J_\beta^+
+  \right\}.
+  \label{eq:orbmag-wannier-lc-integrand}
+\end{align}
+여기서 $\tr$는 Wannier space의 $J\times J$ trace이다
+\cite{LopezEtAl2012}. 두 식에 각각 나타나는
+$2\Im\tr[H^0A_\alpha^0A_\beta^0]$ 항은 부호가 반대이므로 total magnetization에서
+상쇄된다. 다른 항들도 Wannier gauge를 바꾸면 서로 재배열되지만,
+$\mathcal I^{\mathrm{LC}}+\mathcal I^{\mathrm{IC}}$와 각 projector 정의의 LC, IC는 물리적으로
+gauge invariant이다.
+
+Topologically trivial insulator에서 Wannier space를 occupied space와 같게 잡으면
+$f=I$, $g=0$이므로
+$J^\pm=A^\pm=B^\pm=0$이다. 이때
+\begin{align}
+  \mathcal I_{\alpha\beta}^{\mathrm{IC}}
+  &=
+  \Re\tr\left[(H-\mu)\Omega_{\alpha\beta}\right]
+  +2\Im\tr\left[HA_\alpha A_\beta\right],
+  \label{eq:orbmag-insulator-ic-integrand}\\
+  \mathcal I_{\alpha\beta}^{\mathrm{LC}}
+  &=
+  \Re\tr\left[
+    \Lambda_{\alpha\beta}
+    -\mu\Omega_{\alpha\beta}
+  \right]
+  -2\Im\tr\left[HA_\alpha A_\beta\right].
+  \label{eq:orbmag-insulator-lc-integrand}
+\end{align}
+따라서 합은 훨씬 단순한
+\begin{equation}
+  \mathcal I_{\alpha\beta}
+  =
+  \Re\tr\left[
+    \Lambda_{\alpha\beta}
+    +(H-2\mu)\Omega_{\alpha\beta}
+  \right]
+  \label{eq:orbmag-insulator-total-integrand}
+\end{equation}
+이 된다. Normal insulator에서는 integrated Chern vector가 0이므로 $\mu$ 의존성이 사라진다.
+반면 Chern insulator의 occupied space만으로는 exponentially localized Wannier functions를
+만들 수 없으므로 $f=I$인 위의 단순화를 그대로 사용할 수 없다. 이 경우 occupied와
+unoccupied bands를 함께 포함하는 topologically trivial Wannier space를 구성하고 식
+~\eqref{eq:orbmag-wannier-ic-integrand}과
+\eqref{eq:orbmag-wannier-lc-integrand}의 full expression을 사용해야 한다. 그러면 gap
+안에서도 $\partial\vb M/\partial\mu$가 Hall conductivity와 연결되는 chemical-potential
+dependence가 올바르게 남는다.
+
+유한 온도에서는 절대 영도 projector가 더 이상 idempotent하지 않으므로
+$f^2=f$를 사용하여 유도한 식~\eqref{eq:orbmag-wannier-ic-integrand}과
+\eqref{eq:orbmag-wannier-lc-integrand}에 Fermi--Dirac function을 단순 대입해서는 안 된다.
+Hamiltonian gauge의 동등한 band 표현은
+\begin{equation}
+  \vb M(T)
+  =\sum_n\int_{\mathrm{BZ}}\frac{\dd^3\vb k}{(2\pi)^3}
+  \left[
+    f_{n\vb k}\vb m_n(\vb k)
+    +\frac{e}{\hbar\beta}
+     \ln\left(
+       1+e^{-\beta(\varepsilon_{n\vb k}-\mu)}
+     \right)
+     \vb\Omega_n(\vb k)
+  \right],
+  \qquad \beta=(k_{\mathrm B}T)^{-1},
+  \label{eq:orbmag-wannier-interpolation-finite-temperature}
+\end{equation}
+이며, 이 식의 $\varepsilon_n$, $\vb m_n$, $\vb\Omega_n$을 Wannier interpolation으로
+평가하면 된다 \cite{ShiEtAl2007,XiaoChangNiu2010}.
+
+\subsubsection{실제 계산 절차와 수렴}
+
+실제 계산은 다음 순서로 이루어진다. 먼저 spin--orbit coupling을 포함한 coarse-grid
+ab-initio eigenvalue, neighbor overlap 및 energy-weighted overlap을 저장한다. 이어서
+disentanglement와 localization으로 모든 occupied states를 포함하는 Wannier space를 만들고,
+식~\eqref{eq:wannier-hamiltonian-inverse-fourier},
+\eqref{eq:orbmag-realspace-a-fd}--\eqref{eq:orbmag-realspace-c-fd}로
+$H(\vb R)$, $A(\vb R)$, $B(\vb R)$, $C(\vb R)$를 구성한다. Fine-grid의 각 $\vb k$에서는
+이들을 Fourier sum하고, $H^{\mathrm W}(\vb k)$를 대각화하여
+$\varepsilon_n$, $V$, $f$, $g$, $J_\alpha^\pm$를 얻은 뒤 식
+~\eqref{eq:orbmag-wannier-ic-integrand}과
+\eqref{eq:orbmag-wannier-lc-integrand}을 평가한다. 마지막으로 Brillouin-zone integral을
+수행하여 식~\eqref{eq:orbmag-projector-vector}의 $\vb M$을 얻는다.
+
+수렴 parameter는 서로 다른 두 종류가 있다. Coarse ab-initio mesh는 Wannier matrix의
+real-space range와 finite-difference derivative의 정확도를 결정하고, fine interpolation
+mesh는 Fermi surface와 small-gap hot spot의 Brillouin-zone integration 정확도를 결정한다.
+따라서 fine mesh만 증가시켜 얻은 apparent convergence는 충분하지 않다. 특히 metal에서는
+chemical potential, smearing 또는 tetrahedron integration에 대한 수렴도 별도로 확인해야
+한다. 반면 모든 expensive ab-initio 정보가 real-space matrices로 압축된 뒤에는 fine-grid
+점 하나당 비용이 작은 $J\times J$ matrix operation뿐이므로, 수십만에서 수백만 개의
+$\vb k$점을 사용하는 계산도 가능하다. 이 방법은 원자구 내부 current만 적분하는
+atom-centered approximation과 달리 interstitial 및 itinerant contribution을 빠뜨리지 않는
+bulk modern-theory 결과를 제공한다 \cite{LopezEtAl2012}.
+
+\subsection{Spin Hall conductivity의 Wannier interpolation}
+\label{sec:shc-wannier-interpolation}
+
+Intrinsic spin Hall conductivity(SHC)는 식
+~\eqref{eq:intrinsic-spin-hall-conductivity}에서 보았듯이 spin-current operator와
+velocity operator 사이의 interband coherence로 정해진다. Spin--orbit-coupled metal에서는
+Fermi level 부근의 avoided crossing에서 energy denominator가 작아져 spin Berry curvature가
+매우 날카로운 hot spot을 형성한다. 따라서 직접 ab-initio 계산으로 수렴시키려면 극도로
+조밀한 fine $\vb k$ mesh가 필요하다. Wannier interpolation의 역할은 coarse ab-initio mesh에서
+얻은 smooth-gauge matrix elements를 짧은 범위의 real-space matrices로 바꾸고, 이를 fine mesh에서
+빠르게 복원하는 것이다. 그러나 SHC에는 $\hat s_\gamma\hat v_\alpha$라는 operator product가
+들어가므로 band energy만 보간하는 것으로는 충분하지 않다. 특히 finite-dimensional Wannier
+space로 projection한 뒤 두 operator를 곱하는 것과, full Hilbert space에서 먼저 곱한 뒤
+projection하는 것은 일반적으로 같지 않다. 이 점이 Qiao \textit{et al.}의 구성과
+Ryoo--Park--Souza의 구성에서 가장 주의 깊게 다루어야 할 부분이다
+\cite{QiaoEtAl2018,RyooParkSouza2019}.
+
+\subsubsection{Kubo formula와 보간 대상}
+
+Spin polarization 방향을 $\gamma$, spin current의 흐름 방향을 $\alpha$, electric field 방향을
+$\beta$라 하자. 여기서는 Chapter~8과 동일하게 conventional spin-current operator
+\begin{equation}
+  \hat J_\alpha^{s_\gamma}
+  =\frac{1}{2}\left\{\hat s_\gamma,\hat v_\alpha\right\}
+  \label{eq:shc-wannier-spin-current}
+\end{equation}
+를 사용한다. Spin이 보존되지 않는 spin--orbit-coupled crystal에서 이 정의는 conserved current가
+아니며 spin-torque dipole을 포함하지 않는다. 따라서 아래에서 보간하는 SHC는 어디까지나
+식~\eqref{eq:shc-wannier-spin-current}에 대응하는 conventional intrinsic SHC이다.
+
+Finite frequency에서 interband Kubo formula는 한 가지 흔히 쓰이는 convention으로
+\begin{align}
+  \sigma_{\alpha\beta}^{s_\gamma}(\omega)
+  ={}&\frac{e}{\hbar}
+  \int_{\mathrm{BZ}}\frac{\dd^d\vb k}{(2\pi)^d}
+  \sum_{n}\sum_{m\ne n}
+  (f_{n\vb k}-f_{m\vb k})
+  \nonumber\\
+  &\times
+  \frac{
+    \Im\!\left[
+      J_{\alpha,nm}^{s_\gamma}(\vb k)
+      v_{\beta,mn}(\vb k)
+    \right]
+  }{
+    (\varepsilon_{n\vb k}-\varepsilon_{m\vb k})^2
+    -(\hbar\omega+i\eta)^2
+  }
+  \label{eq:shc-wannier-dynamic-kubo}
+\end{align}
+로 쓸 수 있다 \cite{RyooParkSouza2019}. $\omega\to0$의 clean dc limit에서는 이를
+식~\eqref{eq:spin-berry-curvature}과
+\eqref{eq:intrinsic-spin-hall-conductivity}의 spin Berry curvature 형식으로 정리할 수 있다.
+즉 fine mesh에서 필요한 양은
+\begin{equation}
+  \left\{
+    \varepsilon_{n\vb k},\quad
+    v_{\beta,mn}^{\mathrm H}(\vb k),\quad
+    J_{\alpha,nm}^{s_\gamma,\mathrm H}(\vb k)
+  \right\}
+  \label{eq:shc-wannier-targets}
+\end{equation}
+이다. 여기서 superscript H는 $H^{\mathrm W}(\vb k)$를 대각화한 Hamiltonian gauge를 뜻한다.
+Broadening의 위치와 전체 부호는 Fourier-transform 및 전자전하 convention에 따라 다르게 보일
+수 있으므로, 실제 구현에서는 Chapter~8의 dc 식과 일관된 convention을 사용해야 한다.
+
+Charge velocity는 앞 절에서 얻은 covariant expression
+\begin{equation}
+  v_\beta^{\mathrm W}
+  =\frac{1}{\hbar}
+  \left(
+    \partial_\beta H^{\mathrm W}
+    -i[A_\beta^{\mathrm W},H^{\mathrm W}]
+  \right),
+  \qquad
+  v_\beta^{\mathrm H}=V^\dagger v_\beta^{\mathrm W}V
+  \label{eq:shc-wannier-velocity}
+\end{equation}
+로 계산한다. $\partial_\beta H^{\mathrm W}$만 사용하는 것은 Wannier orbital 내부의 position
+matrix elements를 버리는 tight-binding approximation이다. SHC는 작은 interband matrix
+element의 오차에도 민감하므로, 원칙적으로는 $A_\beta^{\mathrm W}$까지 포함한
+식~\eqref{eq:shc-wannier-velocity}를 사용해야 한다 \cite{RyooParkSouza2019}.
+
+\subsubsection{Qiao formulation: $S$, $K$, $L$ matrices}
+
+Qiao \textit{et al.}의 출발점은 비대칭 product
+\begin{equation}
+  B_{\alpha,nm}^{s_\gamma}(\vb k)
+  \equiv
+  \left\langle u_{n\vb k}\middle|
+  \hat s_\gamma\hat v_\alpha
+  \middle|u_{m\vb k}\right\rangle
+  \label{eq:qiao-b-definition}
+\end{equation}
+을 먼저 보간하는 것이다. 그러면 Hermitian spin-current matrix는
+\begin{equation}
+  J_\alpha^{s_\gamma}
+  =\frac{1}{2}\left(B_\alpha^{s_\gamma}
+  +B_\alpha^{s_\gamma\dagger}\right)
+  \label{eq:qiao-spin-current-from-b}
+\end{equation}
+로 얻어진다. $\hbar\hat v_\alpha=\partial_\alpha\hat H_{\vb k}$와
+$\hat H_{\vb k}|u_{m\vb k}\rangle=\varepsilon_{m\vb k}|u_{m\vb k}\rangle$를 미분하면
+\begin{align}
+  \hbar B_{\alpha,nm}^{s_\gamma}
+  &=
+  \left\langle u_n\middle|
+    \hat s_\gamma\partial_\alpha H_{\vb k}
+  \middle|u_m\right\rangle
+  \nonumber\\
+  &=(\partial_\alpha\varepsilon_m)S_{nm}^{s_\gamma}
+  +\varepsilon_m K_{\alpha,nm}^{s_\gamma}
+  -L_{\alpha,nm}^{s_\gamma},
+  \label{eq:qiao-b-skl}
+\end{align}
+여기서
+\begin{align}
+  S_{nm}^{s_\gamma}
+  &\equiv\langle u_n|\hat s_\gamma|u_m\rangle,
+  \label{eq:qiao-s-matrix}\\
+  K_{\alpha,nm}^{s_\gamma}
+  &\equiv\langle u_n|\hat s_\gamma|\partial_\alpha u_m\rangle,
+  \label{eq:qiao-k-matrix}\\
+  L_{\alpha,nm}^{s_\gamma}
+  &\equiv\langle u_n|\hat s_\gamma H_{\vb k}|\partial_\alpha u_m\rangle
+  \label{eq:qiao-l-matrix}
+\end{align}
+이다. 식~\eqref{eq:qiao-b-skl}은 단순한 tight-binding ansatz가 아니라 Hilbert space가 완전할
+때의 operator identity이다. 계산상의 문제는 $K$와 $L$에 Bloch-state derivative가 들어 있다는
+점이며, Qiao의 방법은 이를 Wannier gauge의 smoothness와 neighbor overlap으로 계산한다
+\cite{QiaoEtAl2018}.
+
+Coarse mesh에서 다음 네 종류의 short-ranged real-space matrices를 만든다:
+\begin{align}
+  S_{nm}^{s_\gamma}(\vb R)
+  &=\langle\vb0 n|\hat s_\gamma|\vb Rm\rangle,
+  \label{eq:qiao-realspace-s}\\
+  X_{\alpha,nm}^{s_\gamma}(\vb R)
+  &=\langle\vb0 n|\hat s_\gamma
+    (\hat r_\alpha-R_\alpha)|\vb Rm\rangle,
+  \label{eq:qiao-realspace-sx}\\
+  Y_{\alpha,nm}^{s_\gamma}(\vb R)
+  &=\langle\vb0 n|\hat s_\gamma\hat H
+    (\hat r_\alpha-R_\alpha)|\vb Rm\rangle,
+  \label{eq:qiao-realspace-shx}\\
+  T_{nm}^{s_\gamma}(\vb R)
+  &=\langle\vb0 n|\hat s_\gamma\hat H|\vb Rm\rangle.
+  \label{eq:qiao-realspace-sh}
+\end{align}
+예를 들어 이들을 Fourier transform하면
+\begin{align}
+  S^{s_\gamma,\mathrm W}(\vb k)
+  &=\sum_{\vb R}e^{i\vb k\cdot\vb R}S^{s_\gamma}(\vb R),\\
+  K_\alpha^{s_\gamma,\mathrm W}(\vb k)
+  &=-i\sum_{\vb R}e^{i\vb k\cdot\vb R}X_\alpha^{s_\gamma}(\vb R),\\
+  L_\alpha^{s_\gamma,\mathrm W}(\vb k)
+  &=-i\sum_{\vb R}e^{i\vb k\cdot\vb R}Y_\alpha^{s_\gamma}(\vb R)
+  \label{eq:qiao-realspace-fourier}
+\end{align}
+와 같은 형태가 된다. 마지막 두 식의 전체 부호는 Bloch sum convention에 따라 바뀔 수 있으나,
+neighbor finite difference와 Fourier convention을 일관되게 쓰면 물리적 $J_\alpha^{s_\gamma}$는
+변하지 않는다.
+
+구체적으로 ab-initio gauge를 superscript $(0)$, Wannierizing transformation을 $U_{\vb q}$,
+neighbor overlap을
+$M_{\vb q,\vb b}^{(0)}=\langle u_{\vb q}^{(0)}|u_{\vb q+\vb b}^{(0)}\rangle$라 하면,
+\begin{align}
+  K_\alpha^{s_\gamma,\mathrm W}(\vb q)
+  \simeq{}&\sum_{\vb b}w_{\vb b}b_\alpha
+  \left[
+    U_{\vb q}^\dagger S_{\vb q}^{s_\gamma,(0)}
+    M_{\vb q,\vb b}^{(0)}U_{\vb q+\vb b}
+    -U_{\vb q}^\dagger S_{\vb q}^{s_\gamma,(0)}U_{\vb q}
+  \right],
+  \label{eq:qiao-k-finite-difference}\\
+  L_\alpha^{s_\gamma,\mathrm W}(\vb q)
+  \simeq{}&\sum_{\vb b}w_{\vb b}b_\alpha
+  \left[
+    U_{\vb q}^\dagger S_{\vb q}^{s_\gamma,(0)}H_{\vb q}^{(0)}
+    M_{\vb q,\vb b}^{(0)}U_{\vb q+\vb b}
+    -U_{\vb q}^\dagger S_{\vb q}^{s_\gamma,(0)}H_{\vb q}^{(0)}U_{\vb q}
+  \right]
+  \label{eq:qiao-l-finite-difference}
+\end{align}
+로 구성할 수 있다. 대칭 neighbor shell에서는
+$\sum_{\vb b}w_{\vb b}b_\alpha=0$이므로 subtraction term은 사라지지만, derivative의 의미를
+분명히 하기 위해 표시하였다. 이 표현의 장점은 eigenvalue/Hamiltonian, spin matrix 및
+Wannierization에서 이미 계산한 overlap만으로 필요한 matrices를 재구성할 수 있다는 것이다
+\cite{QiaoEtAl2018}. 다만 식~\eqref{eq:qiao-l-finite-difference}의
+$S^{(0)}H^{(0)}M^{(0)}$ factorization은 중간상태에 대한 completeness를 입력 band manifold
+안에서 닫는다는 뜻이다. 따라서 finite outer window에서는 그 window 밖의 성분이 누락될 수 있고,
+outer window와 Wannier space의 크기에 대한 수렴 검사가 필요하다.
+
+Fine mesh에서는 네 real-space matrices를 Fourier sum하고 $H^{\mathrm W}$를 대각화한 뒤
+\begin{align}
+  S^{\mathrm H}=V^\dagger S^{\mathrm W}V,
+  \qquad&
+  T^{\mathrm H}=V^\dagger T^{\mathrm W}V,
+  \nonumber\\
+  K_\alpha^{\mathrm H}
+  =V^\dagger K_\alpha^{\mathrm W}V+S^{\mathrm H}D_\alpha,
+  \qquad&
+  L_\alpha^{\mathrm H}
+  =V^\dagger L_\alpha^{\mathrm W}V+T^{\mathrm H}D_\alpha,
+  \qquad
+  D_\alpha=V^\dagger\partial_\alpha V
+  \label{eq:qiao-hamiltonian-gauge-rotation}
+\end{align}
+을 계산한다. 이를 식~\eqref{eq:qiao-b-skl}과
+\eqref{eq:qiao-spin-current-from-b}에 넣으면 spin-current matrix가 얻어지고,
+식~\eqref{eq:shc-wannier-dynamic-kubo}의 fine-grid 적분을 수행할 수 있다.
+여기서 $D_\alpha$ 항은 $\partial_\alpha|u_m^{\mathrm H}\rangle$가 Wannier-gauge basis의
+derivative뿐 아니라 diagonalizing matrix $V(\vb k)$의 derivative도 포함하기 때문에 생긴다.
+이를 빠뜨리면 특히 interband spin-current matrix가 gauge-covariant하게 변환되지 않는다.
+
+\subsubsection{Ryoo--Park--Souza formulation: projected product의 외부 성분}
+
+Ryoo, Park, Souza는 spin-current interpolation에서 숨어 있는 closure approximation을
+projector로 명확히 드러냈다 \cite{RyooParkSouza2019}. Fine $\vb k$에서 Wannier space의
+projector를 $P_{\vb k}$, 그 여공간을 $Q_{\vb k}=1-P_{\vb k}$라 하면
+\begin{align}
+  P\hat s_\gamma\hat v_\alpha P
+  ={}&(P\hat s_\gamma P)(P\hat v_\alpha P)
+  +P\hat s_\gamma Q\hat v_\alpha P.
+  \label{eq:ryoo-pq-decomposition}
+\end{align}
+따라서 projected spin matrix와 projected velocity matrix를 단순히 곱한
+$s_\gamma^{\mathrm W}v_\alpha^{\mathrm W}$는 일반적으로 exact하지 않다. 누락되는 두 번째 항은
+$\hat s_\gamma$가 Wannier space 밖으로 보낸 amplitude가 velocity에 의해 다시 안으로 돌아오는
+과정을 나타낸다. 이것은 Wannier band interpolation 자체가 정확해 보이는 energy window 안에서도
+spin-current matrix가 아직 수렴하지 않을 수 있는 이유이다.
+
+Ryoo formulation을 Qiao의 $B$와 직접 연결해 보자. 다음 spin matrix와 spin Berry-connection
+matrix를 정의한다.
+\begin{align}
+  s_\gamma^{\mathrm W}
+  &\equiv
+  \langle u^{\mathrm W}|\hat s_\gamma|u^{\mathrm W}\rangle,
+  \label{eq:ryoo-spin-matrix}\\
+  \mathcal S_{\alpha}^{s_\gamma,\mathrm W}
+  &\equiv i
+  \langle u^{\mathrm W}|\hat s_\gamma
+  |\partial_\alpha u^{\mathrm W}\rangle,
+  \label{eq:ryoo-spin-berry-connection}\\
+  \mathcal C_{\alpha}^{s_\gamma,\mathrm W}
+  &\equiv
+  \langle u^{\mathrm W}|\hat s_\gamma H_{\vb k}
+  |\partial_\alpha u^{\mathrm W}\rangle.
+  \label{eq:ryoo-c-matrix}
+\end{align}
+행렬 index는 생략하였다. Product rule과
+$H_{\vb k}|u_n^{\mathrm W}\rangle\doteq
+\sum_l|u_l^{\mathrm W}\rangle H_{ln}^{\mathrm W}$를 사용하면, Wannier interpolation이 정확한
+inner window 안에서
+\begin{equation}
+  B_\alpha^{s_\gamma,\mathrm W}
+  \doteq\frac{1}{\hbar}
+  \left[
+    s_\gamma^{\mathrm W}H_\alpha^{\mathrm W}
+    -i\mathcal S_\alpha^{s_\gamma,\mathrm W}H^{\mathrm W}
+    -\mathcal C_\alpha^{s_\gamma,\mathrm W}
+  \right],
+  \qquad H_\alpha^{\mathrm W}=\partial_\alpha H^{\mathrm W}
+  \label{eq:ryoo-exact-b-wannier}
+\end{equation}
+을 얻는다. 기호 $\doteq$는 disentangled manifold의 경우 두 band energy가 모두 inner window에
+있을 때 interpolation이 정확하다는 뜻이다. 그 뒤
+\begin{equation}
+  J_\alpha^{s_\gamma,\mathrm H}
+  =\frac{1}{2}V^\dagger
+  \left(B_\alpha^{s_\gamma,\mathrm W}
+  +B_\alpha^{s_\gamma,\mathrm W\dagger}\right)V
+  \label{eq:ryoo-spin-current-hamiltonian-gauge}
+\end{equation}
+로 Hamiltonian gauge spin current를 얻는다. 식~\eqref{eq:ryoo-exact-b-wannier}은
+식~\eqref{eq:qiao-b-skl}과 같은 operator identity를 다른 순서로 정리한 것이지만,
+$\mathcal C_\alpha$를 직접 보존함으로써 finite Wannier subspace 밖의 intermediate-state
+contribution을 암묵적으로 없애지 않는다는 점이 중요하다.
+
+이 exact construction에 필요한 independent real-space objects는
+\begin{equation}
+  \langle\vb0n|H|\vb Rm\rangle,\quad
+  \langle\vb0n|r_\beta|\vb Rm\rangle,\quad
+  \langle\vb0n|s_\gamma|\vb Rm\rangle,\quad
+  \langle\vb0n|s_\gamma(r_\alpha-R_\alpha)|\vb Rm\rangle,
+  \quad
+  \langle\vb0n|s_\gamma H(r_\alpha-R_\alpha)|\vb Rm\rangle
+  \label{eq:ryoo-required-realspace-matrices}
+\end{equation}
+이다. 첫 두 행렬은 band와 charge velocity, 나머지 행렬은 spin current를 복원한다.
+마지막 두 mixed matrix elements는 coarse mesh에서
+\begin{align}
+  \mathcal S_{\alpha,mn}^{s_\gamma,\mathrm W}(\vb q)
+  &\simeq i\sum_{\vb b}w_{\vb b}b_\alpha
+  \left\langle u_{m\vb q}^{\mathrm W}\middle|
+  s_\gamma\middle|u_{n,\vb q+\vb b}^{\mathrm W}\right\rangle,
+  \label{eq:ryoo-s-fd}\\
+  \mathcal C_{\alpha,mn}^{s_\gamma,\mathrm W}(\vb q)
+  &\simeq\sum_{\vb b}w_{\vb b}b_\alpha
+  \left\langle u_{m\vb q}^{\mathrm W}\middle|
+  s_\gamma H_{\vb q}\middle|u_{n,\vb q+\vb b}^{\mathrm W}\right\rangle
+  \label{eq:ryoo-c-fd}
+\end{align}
+로 평가하여 inverse Fourier transform한다. Ryoo formulation에서는 특히 마지막 식의 mixed
+matrix element를 직접 계산한다. 이를 $S^{(0)}H^{(0)}M^{(0)}$로 factorize하지 않기 때문에,
+주어진 first-principles basis 안에서 Wannier manifold 밖을 경유하는 성분도 유지된다
+\cite{RyooParkSouza2019}. 즉 Qiao와 Ryoo의 최종 Kubo formula가 다른 것이 아니라, coarse-grid
+정보를 finite subspace에 압축하는 방식과 그 과정에서 completeness를 어디까지 가정하는지가 다르다.
+
+\subsubsection{Projected-spin 및 point-like Wannier approximations}
+
+추가 mixed matrices를 저장하지 않는 간단한 구현에서는
+식~\eqref{eq:ryoo-pq-decomposition}의 $Q$ term을 버려
+\begin{equation}
+  B_\alpha^{s_\gamma,\mathrm W}
+  \approx s_\gamma^{\mathrm W}v_\alpha^{\mathrm W},
+  \qquad
+  J_\alpha^{s_\gamma,\mathrm W}
+  \approx\frac{1}{2}
+  \left\{s_\gamma^{\mathrm W},v_\alpha^{\mathrm W}\right\}
+  \label{eq:ryoo-projected-spin-approximation}
+\end{equation}
+로 둔다. Ryoo \textit{et al.}은 이를 \emph{projected-spin approximation}이라 부른다.
+그 유효 조건은 $s_\gamma P\simeq Ps_\gamma P$, 즉 spin operator가 Wannier manifold를 거의
+invariant하게 보존하는 것이다. Spin--orbit coupling이 Wannier manifold 내부 상태와 외부 상태를
+강하게 섞지 않거나, Wannier space를 충분히 크게 잡았을 때 이 조건에 접근한다. 그러므로 이
+근사는 단순히 MLWF spread가 작다는 사실만으로 정당화되지 않으며, Wannier band 수를 늘려 SHC의
+수렴을 직접 확인해야 한다.
+
+더 강한 \emph{point-like Wannier} 또는 tight-binding approximation은
+\begin{equation}
+  \hat{\vb r}|\vb Rn\rangle
+  \approx(\vb R+\boldsymbol\tau_n)|\vb Rn\rangle,
+  \qquad
+  \boldsymbol\tau_n=\langle\vb0n|\hat{\vb r}|\vb0n\rangle
+  \label{eq:ryoo-pointlike-wannier}
+\end{equation}
+으로 둔다. 그러면
+\begin{align}
+  A_{\alpha,mn}^{\mathrm W}(\vb k)
+  &\approx\tau_{m\alpha}\delta_{mn},
+  \label{eq:ryoo-diagonal-position}\\
+  \hbar v_{\alpha,mn}^{\mathrm W}(\vb k)
+  &\approx\partial_\alpha H_{mn}^{\mathrm W}
+  -i(\tau_{m\alpha}-\tau_{n\alpha})H_{mn}^{\mathrm W}.
+  \label{eq:ryoo-tight-binding-velocity}
+\end{align}
+이 approximation은 Wannier orbitals의 intracell dipole 및 off-diagonal position matrix
+elements를 버리고, 동시에 projected-spin approximation을 함의한다
+\cite{RyooParkSouza2019}. 따라서 empirical tight-binding model에서 흔히 쓰는
+$\partial_{\vb k}H/\hbar$와 onsite spin만으로 계산한 SHC는 두 가지 근사를 한 결과이다.
+Broad bands에서 intersite hopping이 velocity를 지배할 때는 잘 작동할 수 있지만, 원자적인
+$s$--$p$ 또는 $d$--$p$ interorbital optical matrix elements와 같이 intracell contribution이
+중요한 경우에는 상당한 오차가 날 수 있다.
+
+\subsubsection{실제 알고리즘과 수렴 기준}
+
+실제 계산 절차는 다음과 같이 정리할 수 있다.
+
+\begin{enumerate}
+  \item Spin--orbit coupling을 포함한 spinor ab-initio calculation을 coarse $\vb q$ mesh에서
+  수행하고, eigenvalues, neighbor overlaps, spin matrices를 저장한다. Ryoo의 full scheme을
+  사용할 때는 $\langle u_{\vb q}|s_\gamma H_{\vb q}|u_{\vb q+\vb b}\rangle$와 같은 mixed
+  matrix elements도 저장한다.
+
+  \item 관심 energy range의 occupied states와 SHC에 기여할 충분한 unoccupied states를 포함하도록
+  outer/inner windows를 정하고 disentanglement와 localization을 수행한다. Band interpolation이
+  정확하다는 사실만으로 spin current가 수렴했다고 판단해서는 안 된다.
+
+  \item Coarse mesh에서 $H(\vb R)$, $A_\beta(\vb R)$ 및
+  식~\eqref{eq:qiao-realspace-s}--\eqref{eq:qiao-realspace-sh} 또는
+  식~\eqref{eq:ryoo-required-realspace-matrices}의 spin-related matrices를 구성한다. 이 단계의
+  finite difference 오차와 real-space truncation 오차는 coarse mesh를 증가시켜 검사한다.
+
+  \item Fine mesh의 각 $\vb k$에서 Fourier interpolation한 $H^{\mathrm W}$를 대각화하여
+  $\varepsilon_n$과 $V$를 얻는다. 식~\eqref{eq:shc-wannier-velocity}로 $v_\beta^{\mathrm H}$를,
+  Qiao의 식~\eqref{eq:qiao-b-skl} 또는 Ryoo의 식~\eqref{eq:ryoo-exact-b-wannier}으로
+  $J_\alpha^{s_\gamma,\mathrm H}$를 계산한다.
+
+  \item 식~\eqref{eq:shc-wannier-dynamic-kubo} 또는 dc spin-Berry-curvature 식을 평가하여 BZ를
+  적분한다. Metal에서는 Fermi level, temperature/smearing 및 fine mesh를 독립적으로 수렴시키고,
+  avoided-crossing hot spot에는 adaptive refinement를 사용하는 것이 효율적이다.
+\end{enumerate}
+
+Small denominator 때문에 고정 broadening $\eta$가 물리적 lifetime과 수치 regularization을
+동시에 바꿀 수 있다는 점도 주의해야 한다. Dynamic SHC에서는 인접 grid spacing $\Delta k$와
+두 band의 group-velocity difference를 이용하여
+$\eta\sim|\vb v_n-\vb v_m|\Delta k$로 잡는 adaptive smearing이 sharp spectral feature를
+안정적으로 포착하는 데 유용하다 \cite{RyooParkSouza2019}. Degenerate 또는 nearly degenerate
+subspace에서는 개별 band의 임의 gauge에 의존하는 중간량을 비교하지 말고, 해당 subspace의
+matrix trace 또는 최종 conductivity의 수렴을 확인해야 한다.
+
+마지막으로 최소한 세 단계의 validation이 필요하다. 첫째, interpolation window 안에서 fine-grid
+Wannier bands와 별도의 ab-initio bands를 비교한다. 둘째, Wannier orbital 수와 outer window를
+늘려 projected-spin leakage, 즉 식~\eqref{eq:ryoo-pq-decomposition}의 $Q$ contribution이 충분히
+수렴하는지 확인한다. 셋째, Qiao reconstruction, Ryoo full matrix formulation,
+식~\eqref{eq:ryoo-projected-spin-approximation}의 simple approximation을 가능한 범위에서 비교한다.
+세 결과가 일치하면 spin/velocity operator가 선택한 Wannier space 안에서 거의 닫혀 있다는 강한
+증거가 된다. 반대로 band structure는 일치하지만 SHC만 차이가 난다면, 그 원인은 대개 fine mesh
+부족이 아니라 mixed spin--position 또는 outside-subspace matrix elements의 누락이다.
+
+\subsection{Translationally equivariant and higher-order finite differences}
+\label{sec:te-hofd-wannier-interpolation}
+
+앞 절들에서 position 및 composite-operator matrix elements는 coarse $\vb k$ mesh의
+neighbor overlap과 finite difference(FD)를 이용하여 계산하였다. 그러나 이 단계의 오차는
+fine interpolation mesh를 아무리 조밀하게 만들어도 사라지지 않는다. Fine mesh는 이미 만들어진
+real-space matrices를 정확하게 Fourier sum할 뿐이며, coarse mesh에서 position operator를 잘못
+근사한 오차까지 고칠 수는 없기 때문이다. Lihm, Ghim, Hong, Park는 이 문제를
+\emph{translationally equivariant finite difference}(TEFD)와
+\emph{higher-order finite difference}(HOFD)로 개선하였다
+\cite{LihmEtAl2026}. 이 방법은 Wannier center와 spread뿐 아니라 polarization, interband
+velocity, orbital magnetization 및 앞 절의 spin Hall conductivity에 필요한 composite
+operators에도 동일하게 적용된다.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{chapter9/figures/tefd_hofd_schematic.png}
+  \caption{
+    Translationally equivariant finite difference와 higher-order finite difference의
+    real-space 해석. 
+    Lihm \textit{et al.}의 Fig.~1에서 발췌 \cite{LihmEtAl2026}.
+  }
+  \label{fig:tefd-hofd-schematic}
+\end{figure}
+
+Figure~\ref{fig:tefd-hofd-schematic}은 두 개선이 서로 다른 문제를 해결한다는 점을
+시각적으로 요약한다. 왼쪽 열의 TEFD는 approximant의 \emph{중심}을 바꾸어 translation
+equivariance와 error prefactor를 개선하고, 오른쪽 열의 HOFD는 같은 중심 주변에서
+approximant의 \emph{형태}를 exact linear position operator에 가깝게 만든다. 위쪽
+diagonal panels에서는 한 Wannier function의 center가 기준점이고, 아래쪽 off-diagonal
+panels에서는 두 Wannier functions가 동시에 큰 overlap region, 즉 두 중심의 midpoint가
+기준점이다.
+
+\subsubsection{Simple finite difference의 translation 문제}
+
+Wannier-gauge neighbor overlap을
+\begin{equation}
+  M_{ij}^{(\vb k,\vb b)}
+  =
+  \langle u_{i\vb k}^{\mathrm W}
+  |u_{j,\vb k+\vb b}^{\mathrm W}\rangle
+  \label{eq:tefd-neighbor-overlap}
+\end{equation}
+이라 하자. 가장 단순한 first-order FD는
+\begin{equation}
+  \nabla_{\vb k}f(\vb k)
+  \simeq
+  \sum_{\vb b}c_{|\vb b|}\,\vb b\,f(\vb k+\vb b),
+  \qquad
+  \sum_{\vb b}c_{|\vb b|}b_\alpha b_\beta
+  =\delta_{\alpha\beta}
+  \label{eq:sfd-gradient}
+\end{equation}
+를 사용한다. 대칭 finite-difference에서는 $c_{|\vb b|}=c_{|-\vb b|}$이며 constant term은
+$\vb b$와 $-\vb b$ 사이에서 상쇄된다. 이 식을 position matrix
+\begin{equation}
+  \vb r_{ij}(\vb R)
+  =\langle w_{i\vb0}|\hat{\vb r}|w_{j\vb R}\rangle
+  \label{eq:tefd-position-definition}
+\end{equation}
+에 적용하면 simple-FD(S-FD) approximation은
+\begin{equation}
+  \vb r_{ij}^{\mathrm{S-FD}}(\vb R)
+  =
+  \frac{i}{N_k}
+  \sum_{\vb k,\vb b}
+  c_{|\vb b|}\vb b\,
+  e^{-i\vb k\cdot\vb R}
+  M_{ij}^{(\vb k,\vb b)}
+  \label{eq:sfd-position-matrix}
+\end{equation}
+와 같은 형태가 된다. 이는 real space에서 비주기적인 $\hat{\vb r}$를
+\begin{equation}
+  \hat{\vb r}_{\mathrm{S-FD}}
+  =
+  i\sum_{\vb b}c_{|\vb b|}\vb b\,
+  e^{-i\vb b\cdot\hat{\vb r}}
+  \label{eq:sfd-periodic-position}
+\end{equation}
+라는 supercell-periodic sinusoidal operator로 대체하는 것과 같다.
+Figure~\ref{fig:tefd-hofd-schematic}(a,b)의 주황색 점선이 바로 이 periodic
+approximant이다. 검은 점선의 exact $\hat{\vb r}$는 비주기적으로 계속 증가하지만, S-FD는
+periodic boundary condition 때문에 sinusoidal하게 되돌아온다. 더 중요한 점은 그 선형화
+중심이 Wannier function의 위치와 무관하게 origin에 고정된다는 것이다.
+
+이 근사는 continuum limit에서는 정확하지만 finite coarse mesh에서는 coordinate origin에
+의존한다. 전체 crystal, electrons 및 Wannier functions를 임의의 displacement $\vb d$만큼
+함께 평행이동하면 exact position matrix는
+\begin{equation}
+  \vb r_{ij}'(\vb R)
+  =
+  \vb r_{ij}(\vb R)
+  +\vb d\,\delta_{ij}\delta_{\vb R,\vb0}
+  \label{eq:tefd-position-translation-rule}
+\end{equation}
+로 변해야 한다. 반면 periodic Bloch part의 translation phase 때문에
+\begin{equation}
+  M_{ij}^{\prime(\vb k,\vb b)}
+  =e^{-i\vb b\cdot\vb d}M_{ij}^{(\vb k,\vb b)}
+  \label{eq:tefd-overlap-translation}
+\end{equation}
+가 되고, 이를 식~\eqref{eq:sfd-position-matrix}에 넣은 결과는 일반적으로
+식~\eqref{eq:tefd-position-translation-rule}을 만족하지 않는다. 따라서 동일한 crystal을
+simulation cell 안에서 단순히 옮겼을 뿐인데도 Wannier center, velocity, orbital magnetization
+또는 SHC에 finite-mesh 차이가 생길 수 있다. 또한 space-group operation에 fractional
+translation이 포함되는 경우에는 이 non-equivariance가 rotation 또는 nonsymmorphic symmetry를
+깨뜨리는 수치 오차로 나타날 수 있다 \cite{LihmEtAl2026}.
+
+문제는 식~\eqref{eq:sfd-periodic-position}의 sinusoidal approximant가 항상 origin을 중심으로
+선형화된다는 데 있다. Taylor expansion하면 leading error가 schematically
+\begin{equation}
+  \vb r_{ij}^{\mathrm{S-FD}}(\vb R)-\vb r_{ij}(\vb R)
+  =
+  -\frac{1}{6}
+  \sum_{\vb b}c_{|\vb b|}\vb b\,
+  \langle w_{i\vb0}|
+  (\vb b\cdot\hat{\vb r})^3
+  |w_{j\vb R}\rangle
+  +O(|\vb b|^4)
+  \label{eq:sfd-leading-error}
+\end{equation}
+이므로, Wannier functions의 weight가 origin에서 멀수록 error prefactor가 불필요하게 커진다.
+
+\subsubsection{Midpoint-centered TEFD}
+
+TEFD의 핵심은 position approximant의 중심을 각 matrix element에 가장 자연스러운 위치로
+옮기는 것이다. Wannier centers를
+\begin{equation}
+  \vb r_i=\langle w_{i\vb0}|\hat{\vb r}|w_{i\vb0}\rangle
+  \label{eq:tefd-wannier-center}
+\end{equation}
+라 하고, $(i,\vb0)$와 $(j,\vb R)$ Wannier functions의 midpoint를
+\begin{equation}
+  \bar{\vb r}_{ij\vb R}
+  =\frac{\vb r_i+\vb r_j+\vb R}{2}
+  \label{eq:tefd-midpoint}
+\end{equation}
+로 정의한다. 그러면 $\hat{\vb r}$ 대신
+\begin{equation}
+  \hat{\vb r}_{ij\vb R}^{\mathrm{TEFD}}
+  =
+  \bar{\vb r}_{ij\vb R}
+  +i\sum_{\vb b}c_{|\vb b|}\vb b\,
+  e^{-i\vb b\cdot
+  (\hat{\vb r}-\bar{\vb r}_{ij\vb R})}
+  \label{eq:tefd-centered-position-operator}
+\end{equation}
+를 사용한다. 이에 대응하는 full position matrix는
+\begin{align}
+  \vb r_{ij}^{\mathrm{TEFD}}(\vb R)
+  ={}&\vb r_i\delta_{ij}\delta_{\vb R,\vb0}
+  \nonumber\\
+  &+\frac{i}{N_k}\sum_{\vb k,\vb b}
+  c_{|\vb b|}\vb b\,
+  e^{i\vb b\cdot\bar{\vb r}_{ij\vb R}}
+  e^{-i(\vb k+\vb b)\cdot\vb R}
+  M_{ij}^{(\vb k,\vb b)}
+  \label{eq:tefd-position-matrix}
+\end{align}
+이다 \cite{LihmEtAl2026}. Translation 아래에서
+$\bar{\vb r}_{ij\vb R}'=\bar{\vb r}_{ij\vb R}+\vb d$가 되므로,
+식~\eqref{eq:tefd-position-matrix}의 phase
+$e^{i\vb b\cdot\bar{\vb r}}$가 식~\eqref{eq:tefd-overlap-translation}의
+$e^{-i\vb b\cdot\vb d}$를 정확히 상쇄한다. 그 결과 finite FD error가 남아 있어도
+식~\eqref{eq:tefd-position-translation-rule}이 정확히 성립한다.
+
+Midpoint가 중요한 이유는 두 가지이다. 첫째, leading error가
+\begin{equation}
+  \vb r_{ij}^{\mathrm{TEFD}}(\vb R)-\vb r_{ij}(\vb R)
+  =
+  -\frac{1}{6}\sum_{\vb b}c_{|\vb b|}\vb b\,
+  \langle w_{i\vb0}|
+  [\vb b\cdot(\hat{\vb r}-\bar{\vb r}_{ij\vb R})]^3
+  |w_{j\vb R}\rangle
+  +O(|\vb b|^4)
+  \label{eq:tefd-leading-error}
+\end{equation}
+로 바뀌어 localized Wannier functions가 실제로 overlap하는 영역에서 approximant가 가장
+선형이 된다. 따라서 formal order가 같은 S-FD보다 error prefactor가 작다. 둘째,
+$\bar{\vb r}_{ij\vb R}$를 두 중심의 정확한 midpoint로 택하면
+$r_{ij}(\vb R)=r_{ji}^*(-\vb R)$의 Hermiticity가 finite mesh에서도 보존된다. S-FD에서
+필요했던 사후 symmetrization이 불필요하며, crystal symmetry도 정확히 만족한다
+\cite{LihmEtAl2026}.
+Figure~\ref{fig:tefd-hofd-schematic}(a)에서는 S-FD의 주황색 곡선이
+$|w_{i\vb0}\rangle$의 peak에서 exact 직선과 뚜렷하게 다른 반면, TEFD의 파란색 곡선은
+Wannier center 부근에서 exact 직선과 거의 접한다. Panel~(b)에서도 파란색 곡선의 중심은
+어느 한 orbital의 center가 아니라 $|w_{i\vb0}\rangle$와 $|w_{j\vb R}\rangle$ 사이의
+midpoint이다. Off-diagonal matrix element는 두 wavefunction의 product가 큰 영역에서
+결정되므로 이 선택이 leading moment error를 최소화한다.
+
+\subsubsection{Composite operators와 spin Hall conductivity}
+
+TEFD는 position matrix만의 보정이 아니다. Lattice-periodic operator $\hat O$에 대하여
+\begin{align}
+  B_{ij\vb R}^{\alpha}[\hat O]
+  &\equiv
+  \langle w_{i\vb0}|
+  \hat O(\hat r_\alpha-R_\alpha)
+  |w_{j\vb R}\rangle,
+  \label{eq:tefd-composite-b}\\
+  C_{ij\vb R}^{\alpha\beta}[\hat O]
+  &\equiv
+  \langle w_{i\vb0}|
+  \hat r_\alpha\hat O(\hat r_\beta-R_\beta)
+  |w_{j\vb R}\rangle
+  \label{eq:tefd-composite-c}
+\end{align}
+를 정의하면, orbital magnetization에는 $B[\hat H]$와 $C[\hat H]$가 필요하고,
+spin Hall conductivity에는
+\begin{equation}
+  B^\alpha[\hat s_\gamma],
+  \qquad
+  B^\alpha[\hat s_\gamma\hat H]
+  \label{eq:tefd-shc-composite-matrices}
+\end{equation}
+가 필요하다. 이들은 각각 앞 절의
+$\langle\vb0n|s_\gamma(\hat r_\alpha-R_\alpha)|\vb Rm\rangle$와
+$\langle\vb0n|s_\gamma H(\hat r_\alpha-R_\alpha)|\vb Rm\rangle$이다.
+따라서 TEFD는 Qiao 및 Ryoo formulation의 최종 Kubo formula를 바꾸는 것이 아니라,
+그 식에 들어가는 coarse-grid real-space matrices를 더 정확하고 symmetry-consistent하게
+계산하는 방법이다.
+
+표기를 간단히 하기 위해 generalized neighbor matrix를
+\begin{equation}
+  \mathbb B_{ij}^{(\vb k,\vb b)}[\hat O]
+  =
+  \left\langle\psi_{i\vb k}^{\mathrm W}\middle|
+  \hat Oe^{-i\vb b\cdot\hat{\vb r}}
+  \middle|\psi_{j,\vb k+\vb b}^{\mathrm W}\right\rangle
+  \label{eq:tefd-generalized-neighbor-b}
+\end{equation}
+라 하자. 그러면 composite $B$ matrix의 TEFD expression은
+\begin{align}
+  B_{ij\vb R}^{\alpha,\mathrm{TEFD}}[\hat O]
+  ={}&\frac{i}{N_k}
+  \sum_{\vb k,\vb b}
+  c_{|\vb b|}b_\alpha
+  e^{i\vb b\cdot
+  (\bar{\vb r}_{ij\vb R}-\vb R)}
+  e^{-i\vb k\cdot\vb R}
+  \mathbb B_{ij}^{(\vb k,\vb b)}[\hat O]
+  \nonumber\\
+  &+
+  (\bar r_{ij\vb R,\alpha}-R_\alpha)
+  O_{ij}(\vb R),
+  \label{eq:tefd-composite-b-formula}
+\end{align}
+이며
+$O_{ij}(\vb R)=\langle w_{i\vb0}|\hat O|w_{j\vb R}\rangle$이다
+\cite{LihmEtAl2026}. 마지막 explicit-center term과 phase factor가 함께 있어야
+uniform translation에 대해
+\begin{equation}
+  B_{ij\vb R}^{\prime\alpha}[\hat O]
+  =
+  B_{ij\vb R}^{\alpha}[\hat O]
+  +d_\alpha O_{ij}(\vb R)
+  \label{eq:tefd-composite-translation-rule}
+\end{equation}
+이 finite mesh에서도 정확히 성립한다.
+
+따라서 앞 절의 Ryoo matrices는
+\begin{equation}
+  X_{\alpha}^{s_\gamma}(\vb R)
+  \longleftarrow
+  B_{\alpha}^{\mathrm{TEFD}}[\hat s_\gamma],
+  \qquad
+  Y_{\alpha}^{s_\gamma}(\vb R)
+  \longleftarrow
+  B_{\alpha}^{\mathrm{TEFD}}[\hat s_\gamma\hat H]
+  \label{eq:tefd-replacement-for-shc}
+\end{equation}
+로 교체하면 된다. 이후의 Fourier interpolation,
+식~\eqref{eq:ryoo-exact-b-wannier}의 spin-current construction 및
+식~\eqref{eq:shc-wannier-dynamic-kubo}의 BZ integration은 그대로 유지된다.
+이 교체는 특히 atom 또는 Wannier centers가 cell origin에서 멀리 있는 구조, slab의 vacuum
+방향, fractional translation을 포함하는 symmetry 및 coarse mesh가 제한된 계산에서 중요하다.
+
+\subsubsection{Higher-order finite difference}
+
+TEFD는 translation symmetry를 정확히 만들고 leading-error prefactor를 줄이지만,
+first-order finite-difference의 asymptotic error는 여전히 $O(|\vb b|^2)$이다. $N$th-order HOFD는
+더 많은 neighbor vectors와 weights를 선택하여
+\begin{align}
+  \sum_{\vb b}c_{|\vb b|}
+  b_{\alpha_1}b_{\alpha_2}
+  &=\delta_{\alpha_1\alpha_2},
+  \label{eq:hofd-first-moment}\\
+  \sum_{\vb b}c_{|\vb b|}
+  b_{\alpha_1}b_{\alpha_2}\cdots b_{\alpha_{2p}}
+  &=0,
+  \qquad p=2,\ldots,N
+  \label{eq:hofd-higher-moments}
+\end{align}
+를 동시에 만족시킨다. 즉 Taylor series에서 third, fifth, \ldots,
+$(2N-1)$th derivative가 만드는 error를 차례로 제거하며
+\begin{equation}
+  \nabla_{\vb k}^{\mathrm{HOFD}}f
+  -\nabla_{\vb k}f
+  =O(|\vb b|^{2N})
+  \label{eq:hofd-error-scaling}
+\end{equation}
+을 얻는다 \cite{LihmEtAl2026}. 한 방향의 coarse-grid linear size를
+$N_k^{\mathrm{lin}}$라 하면
+\begin{equation}
+  |\vb b|\sim\frac{1}{N_k^{\mathrm{lin}}},
+  \qquad
+  \text{error}=O\!\left[
+    \left(N_k^{\mathrm{lin}}\right)^{-2N}
+  \right]
+  \label{eq:hofd-grid-scaling}
+\end{equation}
+으로 감소한다. 이는 localized Hamiltonian의 band-energy
+interpolation이 거의 exponential하게 수렴하는 데 비해 position/composite matrices만
+quadratic하게 수렴하던 병목을 완화한다.
+Figure~\ref{fig:tefd-hofd-schematic}(c,d)는 이 asymptotic improvement를 real space에서
+보여준다. First-order 주황색 곡선은 Wannier weight가 큰 영역에서도 exact 직선에 대한
+curvature가 크지만, second-order 녹색 곡선과 third-order 파란색 곡선은 차수가 증가할수록
+더 넓은 구간에서 exact slope를 재현한다. 이 해석은 diagonal Wannier center뿐 아니라
+off-diagonal position 및 composite-operator matrix elements에도 동일하다.
+
+모든 고차 tensor condition을 만족하는 reciprocal-space shells를 직접 찾을 수도 있지만,
+필요한 $\vb b$의 수가 빠르게 증가한다. 더 경제적인 \emph{multiples scheme}은 first-order
+finite-difference의 각 $\vb b$에 대해
+\begin{equation}
+  \{\vb b,2\vb b,\ldots,N\vb b\}
+  \label{eq:hofd-multiples-finite-difference}
+\end{equation}
+만 추가한다. $m\vb b$에 대응하는 analytic weight는
+\begin{equation}
+  c_{|m\vb b|}^{(N)}
+  =
+  c_{|\vb b|}^{(1)}
+  \frac{1}{m^2}
+  \prod_{\substack{n=1\\n\ne m}}^{N}
+  \frac{n^2}{n^2-m^2},
+  \qquad m=1,\ldots,N
+  \label{eq:hofd-multiples-weight}
+\end{equation}
+이다. 따라서 finite-difference size는 order에 대해 선형으로 증가한다. 반면
+\emph{shells scheme}은 더 짧고 isotropic한 $\vb b$ vectors를 줄 수 있으나 고차에서
+저장량과 matrix-element 계산량이 훨씬 빠르게 증가한다. Atomic-orbital-like Wannier
+functions의 angular selection rule이 중요한 경우에는 finite-difference의 spherical symmetry도 함께
+점검해야 한다.
+
+\subsubsection{TE-HOFD의 결합과 수렴상의 의미}
+
+HOFD는 TEFD와 결합하여 \emph{TE-HOFD}로 사용하는 것이 중요하다. HOFD는 periodic
+sinusoids의 선형결합으로 position operator의 sawtooth representation을 점점 더 정확히
+근사한다. 그러나 그 sawtooth의 선형영역이 origin에 고정된 S-FD--HOFD는 Wannier weight가
+periodic boundary 부근에 놓이면 고차에서도 큰 오차를 가질 수 있다. TEFD는 sawtooth의 중심을
+$\vb r_i$ 또는 $\bar{\vb r}_{ij\vb R}$로 이동시키고, HOFD는 그 중심 부근의 선형성을
+체계적으로 높인다. 즉 두 개선은 각각 error의 symmetry/prefactor와 asymptotic power를
+담당한다 \cite{LihmEtAl2026}.
+Figure~\ref{fig:tefd-hofd-schematic}의 왼쪽과 오른쪽 조작을 함께 적용한다는 뜻에서,
+TE-HOFD는 올바른 위치에 놓인 고차 sawtooth approximant로 이해할 수 있다.
+
+구현에서는 식~\eqref{eq:tefd-position-matrix}와
+\eqref{eq:tefd-composite-b-formula}의 구조를 유지한 채 first-order
+$c_{|\vb b|}$를 식~\eqref{eq:hofd-multiples-weight} 또는 shells solution의 higher-order
+weights로 바꾸면 된다. 계산 비용의 증가는 coarse mesh에서 추가 neighbor overlaps와 mixed
+operator matrices를 생성하고 저장하는 데 집중되며, fine-grid Wannier interpolation 비용은
+거의 변하지 않는다.
+
+Lihm \textit{et al.}은 GaAs의 frequency-dependent SHC를
+\begin{equation}
+  \sigma_{xyz}^{\mathrm{cumul}}
+  =
+  \int_0^{\omega_{\max}}
+  \dd\omega\,\hbar\omega\,
+  \Im\sigma_{xyz}(\omega)
+  \label{eq:te-hofd-cumulative-shc}
+\end{equation}
+라는 cumulative quantity로 요약하여 coarse-grid convergence를 비교하였다. TEFD는 동일한
+구조를 cell 안에서 평행이동했을 때 생기는 비물리적 차이를 제거하고 S-FD보다 error magnitude도
+줄였다. 또한 second-order TE-HOFD의 $8^3$ coarse grid error가 first-order TEFD의
+$15^3$ grid error보다 이미 작았으며, orbital magnetization에서도 유사한 acceleration이
+관찰되었다 \cite{LihmEtAl2026}.
+
+따라서 Wannier-interpolated SHC의 수렴은 세 mesh scale을 구분하여 검사하는 것이 바람직하다.
+첫째, coarse ab-initio mesh와 FD order는 $A_\alpha$, $B[s_\gamma]$,
+$B[s_\gamma H]$의 정확도를 정한다. 둘째, real-space truncation range는 Fourier interpolation의
+locality error를 정한다. 셋째, fine mesh는 spin-Berry-curvature hot spot의 BZ integration을
+정한다. TE-HOFD는 첫 번째 오차만 개선하므로 fine mesh convergence를 대체하지 않는다.
+반대로 fine mesh만 늘려도 TE-HOFD의 coarse-grid error는 줄어들지 않는다. 실제 validation에서는
+(i) origin shift 전후의 결과가 동일한지, (ii) space-group-related $\vb k$ points의 velocity와
+spin-current matrices가 symmetry relation을 만족하는지, (iii) first- 및 second-order
+TE-HOFD 결과가 coarse-grid 증가와 함께 같은 limit로 접근하는지를 함께 확인해야 한다.
