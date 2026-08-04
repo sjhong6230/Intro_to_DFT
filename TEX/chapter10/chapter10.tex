@@ -1,0 +1,565 @@
+\chapter{Wannierization과 Wannier interpolation 실습}
+\label{chap:wannier-practice}
+
+이 장에서는 앞 장의 Wannier 함수와 Wannier interpolation을 실제 계산으로 구현한다. 전체
+workflow는 세 프로그램의 역할을 명확히 분리한다. Quantum ESPRESSO(QE)는 self-consistent
+potential과 coarse $k$-mesh의 Bloch eigenstate를 계산하고, {\small\ttfamily pw2wannier90.x}는
+Wannier90에 필요한 overlap과 projection 행렬을 만든다. Wannier90은 disentanglement와
+spread minimization을 수행하여 매끄러운 Wannier gauge를 결정한다
+\cite{MarzariVanderbilt1997,SouzaMarzariVanderbilt2001,Mostofi2008Wannier90,
+Mostofi2014Wannier90,Pizzi2020Wannier90}. 마지막으로 WannierBerri는 완성된 gauge를 읽어
+fine $k$-mesh 또는 고대칭 경로에서 band와 Berry-related quantity를 효율적으로 보간한다
+\cite{Tsirkin2021WannierBerri}. 계산의 종료 여부뿐 아니라 Wannier center와 spread, disentanglement window, DFT band 재현
+범위와 coarse-mesh 수렴성을 함께 검증해야 한다.
+
+\section{Exercise 1: Silicon Wannierization과 band interpolation}
+\label{sec:ex-si-wannierization}
+
+\subsection{목표와 두 Wannier 표현}
+
+Diamond Si primitive cell에는 두 원자가 있고, spin degeneracy를 별도 spinor로 세지 않는
+nonmagnetic 계산에는 네 점유 valence band가 있다. 이 실습에서는 두 Wannier 부분공간을 만든다.
+
+첫 계산에서는 다른 band와 gap으로 분리된 네 valence band만 선택한다. 따라서
+disentanglement는 필요하지 않으며, 네 Si--Si bond center에 놓인 $s$-형 trial orbital로
+네 bond-centered Wannier 함수를 얻는다. 두 번째 계산에서는 낮은 conduction band를 포함한다.
+열두 Bloch band의 outer window에서 여덟 차원 optimal subspace를 선택한 뒤 두 Si 원자에
+네 개씩 놓인 atom-centered $sp^3$ hybrid로 국소화한다. 낮은 conduction states는 더 높은
+band와 얽혀 있으므로 disentanglement가 필요하다 \cite{SouzaMarzariVanderbilt2001}.
+
+\begin{center}
+\begin{tabular}{p{0.25\textwidth}p{0.31\textwidth}p{0.31\textwidth}}
+\hline
+ & Valence-only & Valence+conduction \\
+\hline
+입력 Bloch band & 4 & 12 \\
+Wannier 함수 & 4 & 8 \\
+초기 projection & 네 bond center의 $s$ & 두 Si site의 $sp^3$ \\
+Disentanglement & 없음 & 있음 \\
+주요 재현 범위 & 전체 valence manifold & frozen window와 low-energy manifold \\
+예상 center & Si--Si bond center & 각 Si 원자 부근 \\
+\hline
+\end{tabular}
+\end{center}
+
+고립된 네 band에서는
+\begin{equation}
+ \ket{u^{(W)}_{n\vb{k}}}
+ =\sum_{m=1}^{4}\ket{u^{(H)}_{m\vb{k}}}U^{(\vb{k})}_{mn},
+ \qquad U^{(\vb{k})}\in U(4).
+ \label{eq:si-val-gauge}
+\end{equation}
+Entangled case에서는 먼저
+\begin{equation}
+ \ket{u^{\mathrm{opt}}_{n\vb{k}}}
+ =\sum_{m=1}^{12}\ket{u^{(H)}_{m\vb{k}}}
+ U^{\mathrm{dis}(\vb{k})}_{mn},\qquad
+ U^{\mathrm{dis}\dagger}U^{\mathrm{dis}}=I_8
+ \label{eq:si-dis-subspace}
+\end{equation}
+의 optimal subspace를 구성하고, 그 안에서 $U^{(\vb{k})}\in U(8)$을 변화시켜 spread를
+최소화한다. Wannier90 output에서는 $\Omega_{\mathrm I}$의 수렴과
+$\widetilde{\Omega}=\Omega_{\mathrm D}+\Omega_{\mathrm{OD}}$의 수렴을 구분하여 확인한다
+\cite{MarzariVanderbilt1997,MarzariEtAl2012}.
+
+\subsection{프로그램과 디렉터리}
+
+QE, Wannier90, Python, WannierBerri, Ray와 JupyterLab이 필요하다.
+\begin{lstlisting}[style=terminaloutput]
+(DFT) <username>@<username>:~$ conda install pip
+(DFT) <username>@<username>:~$ pip install wannierberri irrep ray pyfftw jupyterlab
+\end{lstlisting}
+
+권장 구조는 다음과 같다.
+\begin{lstlisting}[style=terminaloutput]
+exercise1/
+|-- valence/  (Si.scf.in, Si.nscf.in, Si.win, Si.pw2wan.in)
+|-- sp3/      (Si.scf.in, Si.nscf.in, Si.win, Si.pw2wan.in)
+|-- bands/    (Si.scf.in, Si.nscf.in, Si.bands.in)
+|-- results/
+|-- kmesh.pl
++-- Si_wannierberri.ipynb
+\end{lstlisting}
+세 계산은 서로 다른 QE {\small\ttfamily outdir}을 사용한다. 그래야 band-path 계산이
+Wannierization용 uniform-grid wavefunction을 덮어쓰지 않는다.
+
+\subsection{QE: SCF와 uniform-grid NSCF}
+
+격자상수 $a=5.43~\text{\AA}$인 primitive cell은
+\begin{equation}
+ \vb{a}_1=(0,a/2,a/2),\quad
+ \vb{a}_2=(a/2,0,a/2),\quad
+ \vb{a}_3=(a/2,a/2,0),
+ \quad
+ \boldsymbol\tau=(0,0,0),(1/4,1/4,1/4)
+\end{equation}
+로 둔다. $8^3$ mesh에서 SCF를 마친 다음 unshifted $6^3$ full mesh에서 NSCF를 수행한다.
+Wannierization에는
+\begin{equation}
+ M_{mn}^{(\vb{k},\vb{b})}
+ =\braket{u_{m\vb{k}}}{u_{n,\vb{k}+\vb{b}}}
+ \label{eq:si-mmn}
+\end{equation}
+이 필요하므로 symmetry-reduced mesh를 사용해서는 안 된다.
+\begin{lstlisting}[style=terminaloutput]
+&SYSTEM
+  ...
+  nbnd  = 4       ! use 12 in the sp3 case
+/
+\end{lstlisting}
+
+{\small\ttfamily kmesh.pl}로 QE와 Wannier90에 넣을 동일한 mesh를 명시적으로 만들 수 있다.
+\begin{lstlisting}[style=terminaloutput]
+perl ../kmesh.pl 6 6 6     > kpoints_qe_6x6x6.dat
+perl ../kmesh.pl 6 6 6 wan > kpoints_w90_6x6x6.dat
+\end{lstlisting}
+두 프로그램의 $k$점 집합과 shift가 일치해야 {\small\ttfamily pw2wannier90.x}가
+{\small\ttfamily .nnkp}와 QE wavefunction을 올바르게 대응시킨다.
+
+\subsection{QE--Wannier90 interface와 실행 순서}
+
+각 case에서 다음을 순서대로 실행한다.
+\begin{lstlisting}[style=terminaloutput]
+(DFT) <username>@<username>:~/chapter10/exercise1$ wannier90.x -pp Si
+(DFT) <username>@<username>:~/chapter10/exercise1$ mpirun -np 2 pw2wannier90.x -inp Si.pw2wan.in > Si.pw2wan.out
+(DFT) <username>@<username>:~/chapter10/exercise1$ mpirun -np 2 wannier90.x Si
+\end{lstlisting}
+첫 명령은 {\small\ttfamily Si.win}에서 {\small\ttfamily Si.nnkp}를 만든다. 두 번째 명령은
+{\small\ttfamily Si.mmn}, {\small\ttfamily Si.amn}, {\small\ttfamily Si.eig}를 만든다.
+\begin{align}
+ M_{mn}^{(\vb{k},\vb{b})}
+ &=\braket{u_{m\vb{k}}}{u_{n,\vb{k}+\vb{b}}},\\
+ A_{mn}^{(\vb{k})}
+ &=\braket{\psi_{m\vb{k}}}{g_n}.
+\end{align}
+마지막 명령이 실제 disentanglement와 localization을 수행하고 최종
+{\small\ttfamily Si.chk}를 기록한다. {\small\ttfamily -pp} 단계만 끝난 것을 Wannierization 완료로
+오해해서는 안 된다. Interface input은 다음과 같다.
+\begin{lstlisting}[style=terminaloutput]
+&INPUTPP
+  outdir    = './tmp'
+  prefix    = 'Si'
+  seedname  = 'Si'
+/
+\end{lstlisting}
+
+\subsection{Case A: bond-centered valence 함수}
+
+네 bond center는
+\begin{equation}
+ (1/8,1/8,1/8),\quad(5/8,1/8,1/8),\quad
+ (1/8,5/8,1/8),\quad(1/8,1/8,5/8)
+ \label{eq:si-bond-centres}
+\end{equation}
+이다. {\small\ttfamily valence/Si.win}의 핵심은 다음과 같다.
+\begin{lstlisting}[style=terminaloutput]
+num_bands = 4
+num_wann  = 4
+num_iter        = 1000
+conv_tol        = 1.0d-10
+conv_window     = 5
+guiding_centres = true
+
+begin projections
+f=0.125,0.125,0.125:s
+f=0.625,0.125,0.125:s
+f=0.125,0.625,0.125:s
+f=0.125,0.125,0.625:s
+end projections
+
+mp_grid = 6 6 6
+begin kpoints
+  ... 216 points ...
+end kpoints
+\end{lstlisting}
+{\small\ttfamily num\_bands=num\_wann}이므로 disentanglement window를 쓰지 않는다. 성공한 계산에서는
+네 center가 식~\eqref{eq:si-bond-centres}와 lattice translation modulo 1로 일치하고
+individual spread가 tetrahedral symmetry에 따라 동등해야 한다.
+
+\subsection{Case B: atom-centered \texorpdfstring{$sp^3$}{sp3} 함수}
+
+Primitive cell의 두 Si에 각각 네 $sp^3$ hybrid를 두어 여덟 Wannier 함수를 만든다.
+{\small\ttfamily sp3/Si.win}의 핵심은 다음과 같다.
+\begin{lstlisting}[style=terminaloutput]
+num_bands = 12
+num_wann  = 8
+
+dis_win_max      = 20.0
+dis_froz_max     = 10.0
+dis_num_iter     = 1000
+dis_conv_tol     = 1.0d-10
+
+num_iter         = 1000
+conv_tol         = 1.0d-10
+conv_window      = 5
+guiding_centres  = true
+
+begin projections
+Si:sp3
+end projections
+\end{lstlisting}
+Window 값은 Wannier90 Si tutorial에 가까운 출발값일 뿐이다. Pseudopotential과 energy
+reference가 바뀌면 {\small\ttfamily Si.eig}를 보고 조정해야 한다. 모든 $k$에서 outer window에
+적어도 여덟 state가 있어야 하고 frozen state는 여덟을 넘으면 안 된다.
+
+{\small\ttfamily Si.wout}에서 $\Omega_{\mathrm I}$, total/individual spread, center와 convergence
+history를 확인한다. 불안정하면 window와 projection을 먼저 검토하고, 그다음
+{\small\ttfamily dis\_mix\_ratio}, iteration 수와 coarse mesh를 바꾼다.
+
+\subsection{독립적인 DFT band reference}
+
+동일한 고대칭 경로
+\begin{equation}
+ L-\Gamma-X-W-K-\Gamma
+\end{equation}
+에서 별도의 12-band QE 계산을 수행한다. 한 계산으로 Case A의 하위 네 band와 Case B의
+낮은 conduction states를 모두 비교할 수 있다.
+\begin{lstlisting}[style=terminaloutput]
+K_POINTS crystal_b
+6
+0.500000 0.500000 0.500000 50
+0.000000 0.000000 0.000000 50
+0.500000 0.000000 0.500000 25
+0.500000 0.250000 0.750000 25
+0.375000 0.375000 0.750000 50
+0.000000 0.000000 0.000000  1
+\end{lstlisting}
+{\small\ttfamily bands.x}가 만든 {\small\ttfamily bands/Si.bands.dat.gnu}를 Notebook에서 읽는다.
+
+\subsection{WannierBerri band interpolation}
+
+이 실습은 {\small\ttfamily Si\_hr.dat}를 만들거나 읽지 않는다. 최신 WannierBerri API는
+{\small\ttfamily Si.chk}의 최종 gauge와 {\small\ttfamily Si.eig}의 coarse-mesh eigenvalue로
+$H^{(W)}(\vb{k})$를 구성하고 Fourier transform한다.
+\begin{equation}
+ H_{mn}^{(W)}(\vb{R})
+ =\frac{1}{N_k}\sum_{\vb{k}}e^{-i\vb{k}\cdot\vb{R}}H_{mn}^{(W)}(\vb{k}),
+ \quad
+ H^{(W)}(\vb{k}_{\mathrm f})
+ =\sum_{\vb R}e^{i\vb{k}_{\mathrm f}\cdot\vb R}H^{(W)}(\vb R).
+\end{equation}
+
+먼저 Ray를 초기화한다. Deprecated {\small\ttfamily wb.Parallel} 객체는 사용하지 않는다.
+\begin{lstlisting}[style=terminaloutput]
+import os
+os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
+os.environ.setdefault("MKL_NUM_THREADS", "1")
+import ray
+if not ray.is_initialized():
+    ray.init(num_cpus=8, include_dashboard=False)
+\end{lstlisting}
+BLAS thread 제한은 Ray worker와의 oversubscription을 막는다.
+
+최신 data/system API는 다음과 같다.
+\begin{lstlisting}[style=terminaloutput]
+from pathlib import Path
+import wannierberri as wb
+
+ROOT = Path.cwd()
+SEEDS = {
+    "valence": ROOT / "valence" / "Si",
+    "sp3": ROOT / "sp3" / "Si",
+}
+
+def load_wannier_system(seed):
+    wandata = wb.WannierData.from_w90_files(
+        seedname=str(seed), files=("chk", "eig"),
+    )
+    system = wb.System_R.from_wannierdata(
+        wandata=wandata, berry=False,
+    )
+    return wandata, system
+\end{lstlisting}
+제거된 {\small\ttfamily wb.System\_w90} compatibility constructor를 쓰지 않는다.
+{\small\ttfamily berry=False}이므로 energy interpolation에 필요한 Hamiltonian만 만들며
+{\small\ttfamily .mmn}과 Berry matrices는 읽지 않는다.
+
+최신 {\small\ttfamily evaluate\_k\_path}는 node를 직접 받으면 내부에서
+{\small\ttfamily Path.from\_nodes}를 호출하고 {\small\ttfamily (path, TABresult)}를 반환한다.
+\begin{lstlisting}[style=terminaloutput]
+path, result = wb.evaluate_k_path(
+    system=system_sp3,
+    nodes=nodes,
+    labels=["L", "Gamma", "X", "W", "K", "Gamma"],
+    length=500,
+    parallel=True,
+)
+fig = result.plot_path_fat(
+    path, close_fig=False, show_fig=False,
+    label="WannierBerri",
+)
+\end{lstlisting}
+여기서 {\small\ttfamily parallel=True}는 parallel object가 아니라 활성 Ray runtime을 사용할지를
+정하는 Boolean이다. Notebook은 QE band를 dashed line으로 겹쳐 {\small\ttfamily results/}에 저장한다.
+
+\begin{figure}[p]
+  \centering
+  \begin{subfigure}{0.92\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{../exercises/chapter10/exercise1/results/si_valence_interpolated_bands.pdf}
+    \caption{Disentanglement 없이 얻은 네 개의 bond-centered 가전자대 Wannier 함수.}
+    \label{fig:si-valence-interpolation}
+  \end{subfigure}
+
+  \vspace{0.6em}
+
+  \begin{subfigure}{0.92\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{../exercises/chapter10/exercise1/results/si_sp3_interpolated_bands.pdf}
+    \caption{Disentanglement를 사용하여 얻은 여덟 개의 $sp^3$-like Wannier 함수.}
+    \label{fig:si-sp3-interpolation}
+  \end{subfigure}
+  \caption{Si의 $L$--$\Gamma$--$X$--$W$--$K$--$\Gamma$ 경로에서 계산한
+  Wannier-interpolated band(검은 실선)와 별도의 QE band 계산(검은 파선)의 비교.}
+  \label{fig:si-wannierberri-band-comparison}
+\end{figure}
+
+Figure~\ref{fig:si-wannierberri-band-comparison}(a)에서 네 개의 실선과 파선은 경로 전체에서
+거의 구별되지 않는다. 이 경우에는 네 개의 가전자대가 다른 band와 에너지 갭으로 분리된
+composite band manifold를 이루므로, Wannier90이 수행하는 작업은 그 네 차원 공간 안에서
+$\vb{k}$에 따라 매끄러운 unitary gauge를 선택하는 것이다. 따라서 interpolation의 오차는
+주로 coarse $\vb{k}$ mesh가 허용하는 $H_{mn}(\vb R)$의 유한한 real-space 범위와 Wannier
+함수의 localization 정도에 의해 정해진다. 그림에서 직접 계산한 QE eigenvalue와 보간값이
+일치한다는 사실은 이 네-band Hamiltonian이 가전자대 공간을 충실하게 표현한다는 독립적인
+검증이다.
+
+Figure~\ref{fig:si-wannierberri-band-comparison}(b)의 $sp^3$ model은 가전자대뿐 아니라 낮은
+전도대까지 재현한다. 특히 band gap을 결정하는 $\Gamma$ 부근의 valence-band maximum과
+$X$ 방향의 낮은 conduction states가 잘 겹치는지가 중요한 검사 항목이다. 반면 약
+$10\ \mathrm{eV}$ 이상의 높은 전도대, 특히 $W$--$K$ 부근에서는 실선과 파선의 차이가
+눈에 띈다. 이것은 interpolation algorithm 자체의 실패라기보다, 열두 개의 DFT band에서
+여덟 차원 subspace만을 선택한 disentanglement의 결과이다. Frozen window 안의 상태는 선택된
+subspace에 정확히 포함되어야 하지만, frozen window 밖에서는 spread를 최소화하면서 매끄러운
+subspace를 구성하는 것이 목표이므로 모든 DFT eigenvalue를 그대로 재현할 필요가 없다
+\cite{SouzaMarzariVanderbilt2001,Mostofi2014Wannier90}.
+
+따라서 Figure~\ref{fig:si-wannierberri-band-comparison}은 단순한 시각화가 아니라 계산의
+validation이다. 가전자대 model에서는 네 band 전체의 일치를 확인하고, $sp^3$ model에서는
+연구에 필요한 energy window 안의 일치만을 정량화해야 한다. 그림을 비교할 때에는 먼저 두
+계산의 energy zero를 동일하게 맞춘 뒤, band index를 기계적으로 짝짓기보다 각 $\vb{k}$에서
+관심 window 안의 eigenvalue 집합과 band connectivity를 함께 확인한다. Wannier band가
+고대칭점에서는 맞지만 두 점 사이에서 벗어난다면 coarse mesh 또는 localization을 점검하고,
+frozen-window 경계부터 지속적으로 벗어난다면 projection과 disentanglement window를 다시
+선택하는 것이 적절하다.
+
+\section{Exercise 2: bcc Fe의 Berry curvature, AHC와 orbital magnetization}
+
+이번 실습에서는 spin--orbit coupling(SOC)을 포함한 강자성 bcc Fe를 Wannierize한 뒤,
+WannierBerri로 Berry curvature, intrinsic anomalous Hall conductivity(AHC), orbital
+magnetization을 계산한다. 자화 방향은 Cartesian $z$축으로 고정한다. SOC가 없는 collinear
+계산에서는 각 spin channel을 독립적으로 다룰 수 있지만, AHC와 orbital magnetization은 SOC가
+만드는 avoided crossing과 복소 wave function에 민감하므로 최종 NSCF와 Wannierization은
+noncollinear spinor 형식으로 수행해야 한다 \cite{WangEtAl2006,YatesEtAl2007}. \textbf{주의: }이 절에서 사용하는 plane-wave cutoff와 coarse Wannier mesh는 계산 시간을 줄이기 위한 \emph{비수렴 값}이다. 따라서 여기서 얻는 AHC와
+orbital magnetization의 수치는 재현 가능한 실습 예시일 뿐, bcc Fe의 수렴된 정량값이나
+실험값으로 인용해서는 안 된다. 출판 또는 정량 비교를 위해서는 cutoff, coarse mesh, fine grid를 각각 독립적으로 수렴시켜야 한다.
+
+
+\subsection{계산 흐름과 필요한 Wannier90 행렬}
+
+계산 순서는
+\begin{equation}
+ \begin{aligned}
+ \text{QE SCF}&\longrightarrow \text{QE SOC--NSCF}
+ \longrightarrow \text{\small\ttfamily wannier90.x -pp}\\
+ &\longrightarrow \text{\small\ttfamily pw2wannier90.x}
+ \longrightarrow \text{\small\ttfamily wannier90.x}
+ \longrightarrow \text{WannierBerri}
+ \end{aligned}
+\end{equation}
+이다. Fe 원자 하나가 있는 primitive bcc cell에서 spinor $sp^3d^5$-like manifold를 구성한다.
+실제 projection은 site-symmetry representation을 완성하도록 $sp^3d^2$와 $t_{2g}$의 합으로
+정리한다. 불완전한 $d_{xz}$, $d_{yz}$, $d_{xy}$ subset을 서로 독립적인 projection처럼 취급하면
+real-space symmetrization에서 orbital representation이 닫히지 않는다.
+
+Band energy에 필요한 {\small\ttfamily .chk}, {\small\ttfamily .eig} 외에 Berry curvature의 external term에는
+{\small\ttfamily .mmn}이 필요하다. Full orbital magnetization에는 $H\vb r$ 및
+$\vb r H\vb r$ 형태의 행렬이 추가로 필요하므로 {\small\ttfamily pw2wannier90.x} 단계에서
+orbital-magnetization matrix를 출력하고 {\small\ttfamily .uHu}를 보존한다. 즉
+\begin{lstlisting}[style=terminaloutput]
+&INPUTPP
+  outdir   = './tmp/'
+  prefix   = 'Fe'
+  seedname = 'Fe'
+  write_mmn = .true.
+  write_amn = .true.
+  write_uhu = .true.
+/
+\end{lstlisting}
+와 같이 준비한다. 사용 중인 QE--Wannier90 interface가 {\small\ttfamily write\_uhu}를 지원하는지
+실행 전에 확인해야 한다. {\small\ttfamily .uHu} 없이도 Hamiltonian만으로 만든 internal-term 결과는
+계산할 수 있지만, 이를 full orbital magnetization과 혼동해서는 안 된다
+\cite{ThonhauserEtAl2005,CeresoliEtAl2006,LopezEtAl2012}.
+
+\subsection{Translationally invariant 행렬과 real-space symmetrization}
+
+먼저 Wannier90 출력을 읽어 $H_{mn}(\vb R)$, $A^a_{mn}(\vb R)$,
+$B^a_{mn}(\vb R)$와 $C^{ab}_{mn}(\vb R)$를 구성한다. 이 실습에서는
+{\small\ttfamily transl\_inv\_JM=True}를 반드시 사용한다.
+\begin{lstlisting}[style=terminaloutput]
+import numpy as np
+import wannierberri as wb
+
+wandata = wb.WannierData.from_w90_files(
+    seedname="w90/Fe",
+    files=("chk", "eig", "mmn", "uhu"),
+)
+
+system = wb.System_R.from_wannierdata(
+    wandata=wandata,
+    berry=True,
+    morb=True,
+    transl_inv_JM=True,
+    symmetrize=False,
+)
+\end{lstlisting}
+여기서 {\small\ttfamily transl\_inv\_JM=True}는 orbital magnetization에만 적용되는 선택이 아니다.
+Jae-Mo Lihm의 translationally invariant finite-difference prescription은 position-related
+real-space matrices를 일관되게 recenter한다. 따라서 $A$ matrix를 통하여 계산되는 Berry
+curvature의 external term과 그 Brillouin-zone 적분인 AHC에도 영향을 주며, $B$와 $C$
+matrix가 필요한 orbital magnetization에도 동시에 적용된다 \cite{LihmEtAl2026}.
+
+Wannierization의 유한 mesh와 수치 오차 때문에 얻어진 real-space matrices는 정확한 magnetic
+space-group covariance를 만족하지 않을 수 있다. Energy band에서는 작은 오차라도 band
+crossing 부근의 Berry curvature에는 큰 spurious hotspot을 만들 수 있으므로, 적분 전에
+Hamiltonian뿐 아니라 $A$, $B$, $C$ matrices도 real space에서 symmetrize한다. 최신
+{\small\ttfamily SymmetrizerSAWF} interface를 사용하면 다음과 같다.
+\begin{lstlisting}[style=terminaloutput]
+from irrep.spacegroup import SpaceGroup
+from wannierberri.symmetry.sawf import SymmetrizerSAWF
+from wannierberri.symmetry.projections import Projection, ProjectionsSet
+
+spacegroup = SpaceGroup.from_cell(
+    real_lattice=system.real_lattice,
+    positions=[[0.0, 0.0, 0.0]],
+    typat=[1],
+    magmom=[[0.0, 0.0, 1.0]],
+    include_TR=True,
+    spinor=True,
+)
+
+proj_set = ProjectionsSet([
+    Projection([[0, 0, 0]], "sp3d2", spacegroup=spacegroup),
+    Projection([[0, 0, 0]], "t2g",  spacegroup=spacegroup),
+])
+symmetrizer = SymmetrizerSAWF.from_spacegroup_and_projections(
+    spacegroup=spacegroup, projections=proj_set,
+)
+system.symmetrize2(symmetrizer)
+system.set_pointgroup(spacegroup=spacegroup)
+\end{lstlisting}
+{\small\ttfamily include\_TR=True}는 순수 time reversal을 강제로 복원한다는 뜻이 아니다. $z$ 방향
+자화를 보존하는 antiunitary 결합 연산, 예를 들어 time reversal과 특정 twofold rotation의
+곱을 magnetic group에 포함시킨다는 뜻이다. 생성된 group이 예상되는 tetragonal magnetic
+subgroup과 tensor selection rule을 만족하는지 출력에서 확인한다.
+
+Real-space symmetrization과 $k$-space symmetry reduction은 목적이 다르다. 전자는 interpolated
+operator 자체를
+\begin{equation}
+ X^{\mathrm{sym}}(\vb R)
+ =\frac{1}{|G_M|}\sum_{g\in G_M}
+ D(g)\,X(g^{-1}\vb R)\,D^\dagger(g)
+\end{equation}
+형태로 magnetic group $G_M$에 투영한다. 후자는 이미 symmetrized된 integrand를 irreducible
+Brillouin zone에서만 평가하고 symmetry weight로 full-zone integral을 복원한다. 따라서 두
+기능은 중복이 아니며 이 실습에서는 둘 다 사용한다.
+
+\subsection{Berry curvature의 tabulation}
+
+$z$ 방향 자화를 가진 bcc Fe에서 AHC의 독립 성분은 주로 $\sigma_{xy}$이고, 이에 대응하는
+Berry-curvature pseudovector는 $\Omega_z$이다. Band-resolved curvature는
+\begin{equation}
+ \Omega_{n,z}(\vb k)
+ =-2\,\mathrm{Im}\sum_{m\ne n}
+ \frac{\mel{u_{n\vb k}}{\hbar v_x}{u_{m\vb k}}
+       \mel{u_{m\vb k}}{\hbar v_y}{u_{n\vb k}}}
+      {(\varepsilon_{m\vb k}-\varepsilon_{n\vb k})^2}
+\end{equation}
+로 쓸 수 있어 SOC-induced avoided crossing 근처에서 급격히 증가한다. 먼저 regular grid에서
+energy와 Berry curvature를 tabulate하여 hotspot의 위치를 확인한다.
+\begin{lstlisting}[style=terminaloutput]
+tabulators = {
+    "Energy": wb.calculators.tabulate.Energy(),
+    "berry_curvature": wb.calculators.tabulate.BerryCurvature(),
+}
+tab_all = wb.calculators.TabulatorAll(
+    tabulators, ibands=np.arange(system.num_wann), mode="grid",
+)
+
+berry_grid = wb.Grid(system, NK=[24, 24, 24], NKFFT=4)
+berry_run = wb.run(
+    system=system,
+    grid=berry_grid,
+    calculators={"tabulate": tab_all},
+    use_irred_kpt=True,
+    symmetrize=True,
+    print_Kpoints=False,
+)
+\end{lstlisting}
+{\small\ttfamily use\_irred\_kpt=True}가 magnetic point group으로 symmetry-equivalent $k$ points를
+제거하고, {\small\ttfamily symmetrize=True}는 반환되는 tensor data에 올바른 transformation law를
+적용한다. 단, 특정 평면의 full-grid map을 그릴 때에는 symmetry로 생략된 값을 다시 전개한
+grid result를 사용해야 한다.
+
+\subsection{AHC와 orbital magnetization의 동시 적분}
+
+Intrinsic AHC와 zero-temperature orbital magnetization은 각각
+\begin{align}
+ \sigma_{xy}(\mu)
+ &=-\frac{e^2}{\hbar}\sum_n\int_{\mathrm{BZ}}\frac{d^3k}{(2\pi)^3}
+ f_{n\vb k}(\mu)\,\Omega_{n,z}(\vb k),\\
+ M_z(\mu)
+ &=\sum_n\int_{\mathrm{BZ}}\frac{d^3k}{(2\pi)^3}f_{n\vb k}(\mu)
+ \left[m_{n,z}(\vb k)+\frac{e}{\hbar}
+       (\mu-\varepsilon_{n\vb k})\Omega_{n,z}(\vb k)\right]
+\end{align}
+이다. 두 양 모두 같은 Berry hotspot에 민감하므로 같은 grid와 adaptive hierarchy에서 함께
+계산하면 convergence trend를 직접 비교할 수 있다 \cite{WangEtAl2006,ThonhauserEtAl2005,
+CeresoliEtAl2006}.
+
+실습용으로는 의도적으로 성긴 initial grid와 적은 adaptive iteration을 사용한다.
+\begin{lstlisting}[style=terminaloutput]
+Efermi = np.linspace(EF - 1.0, EF + 1.0, 201)
+calculators = {
+    "ahc": wb.calculators.static.AHC(Efermi=Efermi, tetra=True),
+    "Morb": wb.calculators.static.Morb(Efermi=Efermi, tetra=True),
+}
+integration_grid = wb.Grid(system, length=20)
+response = wb.run(
+    system=system,
+    grid=integration_grid,
+    calculators=calculators,
+    adpt_num_iter=3,
+    use_irred_kpt=True,
+    symmetrize=True,
+    fout_name="results/Fe",
+    restart=False,
+    allow_restart=True,
+)
+\end{lstlisting}
+Adaptive sampling은 각 iteration에서 전체 grid를 균일하게 fine하게 만드는 방법이 아니다.
+현재 integral에 가장 큰 오차를 주는 coarse cells를 선택하여 재귀적으로 subdivision하므로,
+작은 SOC gap과 Fermi surface 주변의 sharply peaked curvature에 계산을 집중한다
+\cite{Tsirkin2021WannierBerri}. 동시에 magnetic symmetry로 관련된 cells는 같은 refinement
+level과 합쳐진 weight를 가져야 한다. 따라서 adaptive refinement와 irreducible-$k$ reduction을
+함께 사용하면 dense uniform mesh보다 적은 $k$-point evaluation으로 같은 정확도에 접근할 수
+있다.
+
+\subsection{출력 해석과 필수 수렴 시험}
+
+WannierBerri의 AHC 출력은 SI 단위 $\mathrm{S/m}$이고, {\small\ttfamily Morb}는 primitive cell당
+$\mu_B$로 해석한다. $z$축 자화와 magnetic symmetry를 올바르게 설정했다면 금지된 transverse
+components는 수치적으로 작아야 한다. 그러나 symmetry가 결과를 수렴시키는 것은 아니다.
+Symmetry는 허용되지 않은 tensor component와 symmetry-breaking noise를 제거할 뿐, coarse
+mesh에서 빠진 Berry-curvature hotspot의 물리적 weight를 만들어 내지 못한다.
+
+실습 보고서에는 최소한 다음 비교를 포함한다.
+\begin{enumerate}
+ \item {\small\ttfamily transl\_inv\_JM=False/True}에서 AHC와 orbital magnetization의 차이,
+ \item real-space symmetrization 전후의 금지된 tensor component와 band degeneracy,
+ \item {\small\ttfamily use\_irred\_kpt=False/True}에서 값의 일치와 계산한 $k$ point 수의 감소,
+ \item adaptive iteration $0,1,2,3$에 따른 $\sigma_{xy}(E_F)$와 $M_z(E_F)$의 변화,
+ \item initial grid와 Wannier coarse mesh를 각각 증가시켰을 때의 변화.
+\end{enumerate}
+이 절의 기본 설정은 위 모든 항목에 대해 충분히 수렴하지 않도록 의도적으로 작게 잡았다.
+따라서 최종 표에는 단일 숫자만 쓰지 말고, 사용한 cutoff, Wannier mesh, integration grid,
+adaptive iteration, frozen/outer window와 함께 ``educational, unconverged''라고 명시한다.

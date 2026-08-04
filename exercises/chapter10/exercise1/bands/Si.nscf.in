@@ -1,0 +1,39 @@
+&CONTROL
+  calculation = 'bands'
+  prefix      = 'Si'
+  pseudo_dir  = '../pseudo'
+  outdir      = './temp'
+  verbosity   = 'high'
+/
+&SYSTEM
+  ibrav       = 0
+  nat         = 2
+  ntyp        = 1
+  ecutwfc     = 80.0
+  occupations = 'fixed'
+  nbnd        = 12
+/
+&ELECTRONS
+  conv_thr    = 1.0d-8
+/
+
+ATOMIC_SPECIES
+Si  28.085  Si.upf
+
+CELL_PARAMETERS angstrom
+0.000000  2.715000  2.715000
+2.715000  0.000000  2.715000
+2.715000  2.715000  0.000000
+
+ATOMIC_POSITIONS crystal
+Si  0.000000  0.000000  0.000000
+Si  0.250000  0.250000  0.250000
+
+K_POINTS crystal_b
+6
+0.500000  0.500000  0.500000  50  ! L -> Gamma
+0.000000  0.000000  0.000000  50  ! Gamma -> X
+0.500000  0.000000  0.500000  25  ! X -> W
+0.500000  0.250000  0.750000  25  ! W -> K
+0.375000  0.375000  0.750000  50  ! K -> Gamma
+0.000000  0.000000  0.000000   1  ! Gamma

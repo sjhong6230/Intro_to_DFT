@@ -1,0 +1,5 @@
+&inputpp
+  prefix = 'Si'
+  outdir = './temp'
+  seedname = 'Si'
+/
