@@ -1,6 +1,0 @@
-&bands
-  prefix = 'Fe'
-  outdir = './temp'
-  filband = 'Fe.bands.dat'
-  lsigma(3) = .true.
-/

@@ -1,5 +1,0 @@
-&input
-  fildyn = 'Fe.dyn'
-  flfrc = 'Fe.fc'
-  zasr = 'simple'
-/

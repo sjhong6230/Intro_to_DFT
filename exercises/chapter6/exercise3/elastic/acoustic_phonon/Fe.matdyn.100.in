@@ -1,9 +1,0 @@
-&input
-  flfrc = 'Fe.fc'
-  flfrq = 'Fe.100.freq'
-  q_in_band_form = .true.
-  asr = 'simple'
-/
-2
-0.000   0.000   0.000   20
-0.100   0.000   0.000   1

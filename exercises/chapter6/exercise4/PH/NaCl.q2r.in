@@ -1,6 +1,0 @@
-&input
-  fildyn = 'NaCl.dyn'
-  flfrc = 'NaCl.fc'
-  zasr = 'simple'
-/
-
