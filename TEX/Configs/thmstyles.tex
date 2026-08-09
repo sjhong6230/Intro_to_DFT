@@ -51,5 +51,23 @@
 
 \declaretheorem[sibling=defn,style=exerbox, name=연습문제]{exer}
 
+% Include the section in every shared-counter hyperlink anchor.  Without
+% this, hyperref reuses anchors such as ``thm.1'' after a section reset.
+\makeatletter
+\def\theHdefn{\theHsection.\arabic{defn}}
+\def\theHex{\theHdefn}
+\def\theHprop{\theHdefn}
+\def\theHthm{\theHdefn}
+\def\theHlem{\theHdefn}
+\def\theHcor{\theHdefn}
+\def\theHhypo{\theHdefn}
+\def\theHpost{\theHdefn}
+\def\theHdf{\theHdefn}
+\def\theHobs{\theHdefn}
+\def\theHwarn{\theHdefn}
+\def\theHque{\theHdefn}
+\def\theHexer{\theHdefn}
+\makeatother
+
 \declaretheorem[style=thmproofbox, name=증명]{replacementproof}
 \renewenvironment{proof}[1][\proofname]{\vspace{-10pt}\begin{replacementproof}}{\end{replacementproof}}

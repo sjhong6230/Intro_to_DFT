@@ -548,20 +548,16 @@ density of states (PDOS)를 비교한다. AFM-II 상태에서는 (111) Ni plane�
 자화 방향이 번갈아 바뀌므로, 최소 magnetic cell에는 서로 반대 방향의
 자기모멘트를 갖는 Ni 원자 두 개와 O 원자 두 개가 들어 있다.
 
-실습 파일은 다음과 같이 구성하였다.
-\begin{lstlisting}[style=terminaloutput]
-exercises/chapter7/exercise1/
-+-- U0/       (PBE)
-+-- U4/       (PBE+U)
-+-- pseudo/
-+-- run_nio.sh
-+-- plot_nio_pdos.py
-\end{lstlisting}
-각 계산 directory에는 {\small\ttfamily NiO.scf.in},
-{\small\ttfamily NiO.nscf.in}, {\small\ttfamily NiO.dos.in}과
-{\small\ttfamily NiO.projwfc.in}이 있다. 두 Ni은 같은 pseudopotential을
-사용하지만 서로 다른 species인 {\small\ttfamily Ni1}과
-{\small\ttfamily Ni2}로 정의하여
+전체 실습은 \path{exercises/chapter7/NiO_DFT_U.ipynb} 하나에서 진행한다.
+Notebook의 초반 실행 환경 셀에서 {\small\ttfamily QE\_BIN}, MPI process 수와
+{\small\ttfamily RUN\_CALCULATIONS}를 설정한다. 기본값 {\small\ttfamily True}에서는
+Notebook이 \path{U0}와 \path{U4}에 필요한 SCF, NSCF, DOS 및 PDOS 입력을 직접 작성하고
+Quantum ESPRESSO를 실행한다. {\small\ttfamily False}는 이 두 runtime directory에 이전 계산
+결과가 남아 있을 때에만 후처리를 다시 실행하기 위한 선택지이다. Pseudopotential은 exercise
+최상위의 \path{pseudo/Ni.upf}와 \path{pseudo/O.upf}를 공통으로 사용한다.
+
+입력 생성 함수는 두 Ni에 같은 pseudopotential을 사용하면서도 서로 다른
+species인 {\small\ttfamily Ni1}과 {\small\ttfamily Ni2}를 정의하여
 \begin{lstlisting}
 starting_magnetization(1) =  0.1
 starting_magnetization(2) = -0.1
@@ -569,7 +565,7 @@ starting_magnetization(2) = -0.1
 처럼 반대 방향의 초기 자화를 준다. 하나의 Ni species만 사용하면 두 Ni에
 서로 다른 초기 자화를 줄 수 없어 원하는 AFM 해를 찾기 어렵다.
 
-{\small\ttfamily U4}의 SCF와 NSCF 입력에서는
+Notebook은 $U=4$ eV인 경우의 SCF와 NSCF 입력에만
 \begin{lstlisting}
 HUBBARD atomic
   U  Ni1-3d  4.0
@@ -577,13 +573,17 @@ HUBBARD atomic
 \end{lstlisting}
 를 사용한다. 따라서 이 실습의 $U=4$ eV는 Ni $3d$ orbital과 atomic
 projector에 대응한다. Projector나 pseudopotential을 바꾸면 같은 $U$가
-동등한 보정을 뜻하지 않는다. {\small\ttfamily U0}에는 Hubbard card를
-넣지 않아 PBE 기준을 얻는다.
+동등한 보정을 뜻하지 않는다. $U=0$인 경우에는 Hubbard card를 넣지 않아
+PBE 기준을 얻는다.
 
-각 경우 $4\times4\times4$ grid의 SCF, $8\times8\times8$ grid의 NSCF,
-{\small\ttfamily dos.x}, {\small\ttfamily projwfc.x}를 차례로 수행한다.
-{\small\ttfamily plot\_nio\_pdos.py}는 total DOS, 전체 Ni $3d$ PDOS 및
-전체 O $2p$ PDOS를 합하여 {\small\ttfamily NiO\_DOS\_PDOS.pdf}를 만든다.
+계산 셀은 각 경우에 대해 $4\times4\times4$ grid의 SCF,
+$8\times8\times8$ grid의 NSCF, {\small\ttfamily dos.x}와
+{\small\ttfamily projwfc.x}를 같은 prefix와 working directory에서 차례로
+실행한다. 분석 셀은 각 {\small\ttfamily NiO.dos}의 Fermi energy를 읽어
+$E-E_{\mathrm F}$로 에너지축을 정렬하고, 두 Ni site의 $3d$ PDOS와 두 O
+site의 $2p$ PDOS를 각각 합산한다. 이어서 total DOS 최대값의
+$10^{-3}$ 및 $10^{-2}$를 threshold로 사용해 gap을 추정하고, PBE와
+PBE+$U$ 결과를 {\small\ttfamily results/NiO\_DOS\_PDOS.pdf}에 저장한다.
 
 \begin{figure}[!ht]
   \centering

@@ -12,6 +12,17 @@ fine $k$-mesh 또는 고대칭 경로에서 band와 Berry-related quantity를 �
 \cite{Tsirkin2021WannierBerri}. 계산의 종료 여부뿐 아니라 Wannier center와 spread, disentanglement window, DFT band 재현
 범위와 coarse-mesh 수렴성을 함께 검증해야 한다.
 
+이 장의 세 exercise는 각각 하나의 Jupyter notebook으로 완결된다. Notebook은 단순한
+후처리 script가 아니라 (i) 구조와 full uniform $k$ mesh의 생성, (ii) QE와 Wannier90
+입력 작성, (iii) 외부 실행, (iv) WannierBerri system 구성, (v) 물리량 계산과 그림 저장을
+순서대로 수행하는 실행 가능한 기록이다. 따라서 본문의 code block은 독립적으로 복사해
+쓰는 완전한 입력이 아니라 notebook의 핵심 부분을 설명하기 위한 발췌이다. 실제 실행에서는
+각 exercise의 {\small\ttfamily QE\_BIN}, {\small\ttfamily W90\_BIN},
+{\small\ttfamily NPROCS}, pseudopotential 경로를 먼저 확인한다. 세 notebook이 생성하는
+{\small\ttfamily work/}, {\small\ttfamily tmp/}, {\small\ttfamily w90/}, {\small\ttfamily valence/},
+{\small\ttfamily sp3/}, {\small\ttfamily bands/}는 runtime directory이며, 재현에 필요한
+원본은 notebook, pseudopotential과 최종 {\small\ttfamily results/}이다.
+
 \section{Exercise 1: Silicon Wannierization과 band interpolation}
 \label{sec:ex-si-wannierization}
 
@@ -62,7 +73,7 @@ Entangled case에서는 먼저
 $\widetilde{\Omega}=\Omega_{\mathrm D}+\Omega_{\mathrm{OD}}$의 수렴을 구분하여 확인한다
 \cite{MarzariVanderbilt1997,MarzariEtAl2012}.
 
-\subsection{프로그램과 디렉터리}
+\subsection{통합 notebook과 실행 환경}
 
 QE, Wannier90, Python, WannierBerri, Ray와 JupyterLab이 필요하다.
 \begin{lstlisting}[style=terminaloutput]
@@ -70,18 +81,20 @@ QE, Wannier90, Python, WannierBerri, Ray와 JupyterLab이 필요하다.
 (DFT) <username>@<username>:~$ pip install wannierberri irrep ray pyfftw jupyterlab
 \end{lstlisting}
 
-권장 구조는 다음과 같다.
+Repository에 보존하는 입력 구조는 다음처럼 단순하다.
 \begin{lstlisting}[style=terminaloutput]
 exercise1/
-|-- valence/  (Si.scf.in, Si.nscf.in, Si.win, Si.pw2wan.in)
-|-- sp3/      (Si.scf.in, Si.nscf.in, Si.win, Si.pw2wan.in)
-|-- bands/    (Si.scf.in, Si.nscf.in, Si.bands.in)
+|-- pseudo/Si.upf
 |-- results/
-|-- kmesh.pl
 +-- Si_wannierberri.ipynb
 \end{lstlisting}
-세 계산은 서로 다른 QE {\small\ttfamily outdir}을 사용한다. 그래야 band-path 계산이
-Wannierization용 uniform-grid wavefunction을 덮어쓰지 않는다.
+Notebook을 실행하면 {\small\ttfamily valence/}, {\small\ttfamily sp3/},
+{\small\ttfamily bands/}가 생성된다. 세 계산은 서로 다른 QE {\small\ttfamily outdir}을
+사용하므로 band-path 계산이 Wannierization용 uniform-grid wavefunction을 덮어쓰지 않는다.
+{\small\ttfamily RUN\_CALCULATIONS=True}이면 QE와 Wannier90까지 실행한다. 이미 생성된
+runtime data를 다시 분석할 때에는 이를 {\small\ttfamily False}로 바꾼다. 실행 파일은
+{\small\ttfamily QE\_BIN}과 {\small\ttfamily W90\_BIN}에서 먼저 찾고, 없으면
+{\small\ttfamily PATH}를 검색한다.
 
 \subsection{QE: SCF와 uniform-grid NSCF}
 
@@ -108,31 +121,38 @@ Wannierization에는
 /
 \end{lstlisting}
 
-{\small\ttfamily kmesh.pl}로 QE와 Wannier90에 넣을 동일한 mesh를 명시적으로 만들 수 있다.
+Notebook은 {\small\ttfamily uniform\_kpoints()}에서 $6^3=216$개 reduced coordinate를
+한 번 생성하고, 같은 배열로 QE의 {\small\ttfamily K\_POINTS crystal} block과 Wannier90의
+{\small\ttfamily begin kpoints} block을 쓴다.
 \begin{lstlisting}[style=terminaloutput]
-perl ../kmesh.pl 6 6 6     > kpoints_qe_6x6x6.dat
-perl ../kmesh.pl 6 6 6 wan > kpoints_w90_6x6x6.dat
+points = uniform_kpoints((6, 6, 6))
+qe_block  = qe_kpoint_block((6, 6, 6))
+w90_block = w90_kpoint_block((6, 6, 6))
 \end{lstlisting}
-두 프로그램의 $k$점 집합과 shift가 일치해야 {\small\ttfamily pw2wannier90.x}가
-{\small\ttfamily .nnkp}와 QE wavefunction을 올바르게 대응시킨다.
+따라서 별도의 $k$-mesh 생성 script는 필요하지 않다. 두 프로그램의 $k$점 집합, 순서와
+shift가 일치해야 QE--Wannier90 interface가 neighbor list와 QE wavefunction을 올바르게
+대응시킨다.
 
-\subsection{QE--Wannier90 interface와 실행 순서}
+\subsection{Notebook이 수행하는 QE--Wannier90 workflow}
 
-각 case에서 다음을 순서대로 실행한다.
+각 case에서 notebook의 {\small\ttfamily run\_wannier\_case()}가 다음 순서를 수행한다.
 \begin{lstlisting}[style=terminaloutput]
-(DFT) <username>@<username>:~/chapter10/exercise1$ wannier90.x -pp Si
-(DFT) <username>@<username>:~/chapter10/exercise1$ mpirun -np 2 pw2wannier90.x -inp Si.pw2wan.in > Si.pw2wan.out
-(DFT) <username>@<username>:~/chapter10/exercise1$ mpirun -np 2 wannier90.x Si
+pw.x < Si.scf.in
+wannier90.x -pp Si
+pw.x < Si.nscf.in
+pw2wannier90.x < Si.pw2wan.in
+wannier90.x Si
 \end{lstlisting}
-첫 명령은 {\small\ttfamily Si.win}에서 {\small\ttfamily Si.nnkp}를 만든다. 두 번째 명령은
-{\small\ttfamily Si.mmn}, {\small\ttfamily Si.amn}, {\small\ttfamily Si.eig}를 만든다.
+{\small\ttfamily -pp} 명령은 {\small\ttfamily Si.win}에서 {\small\ttfamily Si.nnkp}를
+만든다. {\small\ttfamily pw2wannier90.x}는 {\small\ttfamily Si.mmn},
+{\small\ttfamily Si.amn}, {\small\ttfamily Si.eig}를 만든다.
 \begin{align}
  M_{mn}^{(\vb{k},\vb{b})}
  &=\braket{u_{m\vb{k}}}{u_{n,\vb{k}+\vb{b}}},\\
  A_{mn}^{(\vb{k})}
  &=\braket{\psi_{m\vb{k}}}{g_n}.
 \end{align}
-마지막 명령이 실제 disentanglement와 localization을 수행하고 최종
+마지막 {\small\ttfamily wannier90.x Si}가 실제 disentanglement와 localization을 수행하고 최종
 {\small\ttfamily Si.chk}를 기록한다. {\small\ttfamily -pp} 단계만 끝난 것을 Wannierization 완료로
 오해해서는 안 된다. Interface input은 다음과 같다.
 \begin{lstlisting}[style=terminaloutput]
@@ -274,8 +294,8 @@ def load_wannier_system(seed):
 {\small\ttfamily berry=False}이므로 energy interpolation에 필요한 Hamiltonian만 만들며
 {\small\ttfamily .mmn}과 Berry matrices는 읽지 않는다.
 
-최신 {\small\ttfamily evaluate\_k\_path}는 node를 직접 받으면 내부에서
-{\small\ttfamily Path.from\_nodes}를 호출하고 {\small\ttfamily (path, TABresult)}를 반환한다.
+최신 path-evaluation interface는 node를 직접 받으면 내부에서 path를 구성하고
+path object와 tabulated result를 함께 반환한다.
 \begin{lstlisting}[style=terminaloutput]
 path, result = wb.evaluate_k_path(
     system=system_sp3,
@@ -294,19 +314,17 @@ fig = result.plot_path_fat(
 
 \begin{figure}[p]
   \centering
-  \begin{subfigure}{0.92\textwidth}
+  \begin{subfigure}{0.85\textwidth}
     \centering
     \includegraphics[width=\textwidth]{../exercises/chapter10/exercise1/results/si_valence_interpolated_bands.pdf}
-    \caption{Disentanglement 없이 얻은 네 개의 bond-centered 가전자대 Wannier 함수.}
     \label{fig:si-valence-interpolation}
   \end{subfigure}
 
   \vspace{0.6em}
 
-  \begin{subfigure}{0.92\textwidth}
+  \begin{subfigure}{0.85\textwidth}
     \centering
     \includegraphics[width=\textwidth]{../exercises/chapter10/exercise1/results/si_sp3_interpolated_bands.pdf}
-    \caption{Disentanglement를 사용하여 얻은 여덟 개의 $sp^3$-like Wannier 함수.}
     \label{fig:si-sp3-interpolation}
   \end{subfigure}
   \caption{Si의 $L$--$\Gamma$--$X$--$W$--$K$--$\Gamma$ 경로에서 계산한
@@ -343,6 +361,7 @@ frozen-window 경계부터 지속적으로 벗어난다면 projection과 disenta
 선택하는 것이 적절하다.
 
 \section{Exercise 2: bcc Fe의 Berry curvature, AHC와 orbital magnetization}
+\label{sec:ex-fe-berry}
 
 이번 실습에서는 spin--orbit coupling(SOC)을 포함한 강자성 bcc Fe를 Wannierize한 뒤,
 WannierBerri로 Berry curvature, intrinsic anomalous Hall conductivity(AHC), orbital
@@ -353,14 +372,39 @@ noncollinear spinor 형식으로 수행해야 한다 \cite{WangEtAl2006,YatesEtA
 orbital magnetization의 수치는 재현 가능한 실습 예시일 뿐, bcc Fe의 수렴된 정량값이나
 실험값으로 인용해서는 안 된다. 출판 또는 정량 비교를 위해서는 cutoff, coarse mesh, fine grid를 각각 독립적으로 수렴시켜야 한다.
 
+\subsection{Notebook 설정과 비수렴 조건}
+
+{\small\ttfamily Fe\_wannierberri.ipynb}는 fully relativistic
+{\small\ttfamily pseudo/Fe.upf}를 읽고, $8^3$ SCF mesh와 $4^3$ unshifted full Wannier
+mesh를 생성한다. Plane-wave cutoff는 60~Ry, QE NSCF band 수는 40이다. Core-like 하위
+여덟 band를 제외한 32개 Bloch band에서 18개의 spinor Wannier 함수를 만든다.
+\begin{lstlisting}[style=terminaloutput]
+RUN_CALCULATIONS = True
+ECUTWFC_RY       = 60
+SCF_KGRID        = (8, 8, 8)
+WANNIER_KGRID    = (4, 4, 4)
+
+exclude_bands = 1-8
+num_bands     = 32
+num_wann      = 18
+dis_froz_max  = 20.0
+\end{lstlisting}
+이 값들은 결과 그림을 생성한 notebook의 설정이지만 수렴된 parameter는 아니다.
+후처리만 반복하려면
+\begin{lstlisting}[style=terminaloutput]
+RUN_CALCULATIONS = False
+\end{lstlisting}
+로 바꾸고
+{\small\ttfamily w90/Fe.chk}, {\small\ttfamily Fe.eig}, {\small\ttfamily Fe.mmn},
+{\small\ttfamily Fe.uHu}가 이미 있어야 한다.
 
 \subsection{계산 흐름과 필요한 Wannier90 행렬}
 
 계산 순서는
 \begin{equation}
  \begin{aligned}
- \text{QE SCF}&\longrightarrow \text{QE SOC--NSCF}
- \longrightarrow \text{\small\ttfamily wannier90.x -pp}\\
+ \text{QE SCF}&\longrightarrow \text{\small\ttfamily wannier90.x -pp}
+ \longrightarrow \text{QE SOC--NSCF}\\
  &\longrightarrow \text{\small\ttfamily pw2wannier90.x}
  \longrightarrow \text{\small\ttfamily wannier90.x}
  \longrightarrow \text{WannierBerri}
@@ -438,8 +482,10 @@ spacegroup = SpaceGroup.from_cell(
 )
 
 proj_set = ProjectionsSet([
-    Projection([[0, 0, 0]], "sp3d2", spacegroup=spacegroup),
-    Projection([[0, 0, 0]], "t2g",  spacegroup=spacegroup),
+    Projection(position_num=[[0, 0, 0]], orbital="sp3d2",
+               spacegroup=spacegroup),
+    Projection(position_num=[[0, 0, 0]], orbital="t2g",
+               spacegroup=spacegroup),
 ])
 symmetrizer = SymmetrizerSAWF.from_spacegroup_and_projections(
     spacegroup=spacegroup, projections=proj_set,
@@ -500,6 +546,40 @@ berry_run = wb.run(
 적용한다. 단, 특정 평면의 full-grid map을 그릴 때에는 symmetry로 생략된 값을 다시 전개한
 grid result를 사용해야 한다.
 
+Notebook은 같은 tabulator를 먼저
+$\Gamma$--H--P--N--$\Gamma$ path에서 실행하고, 각 band의 energy 위에
+$\Omega_{n,z}$의 부호와 크기를 fat-band 형식으로 표시한다. 이어서 $24^3$ grid의 중앙
+$k_3$ plane에서 점유 band만 합한
+\begin{equation}
+ \Omega_z^{\mathrm{occ}}(\vb k)
+ =\sum_n\Theta(E_F-\varepsilon_{n\vb k})\Omega_{n,z}(\vb k)
+\end{equation}
+를 그린다. Color scale은 절댓값의 98 percentile에서 잘라 소수의 극단적인 peak가
+나머지 구조를 가리지 않게 한다.
+
+\begin{figure}[t]
+ \centering
+ \begin{subfigure}[t]{0.49\textwidth}
+  \centering
+  \includegraphics[width=\linewidth]{../exercises/chapter10/exercise2/results/Fe_bands_berry_curvature.pdf}
+  \label{fig:fe-berry-fatband}
+ \end{subfigure}\hfill
+ \begin{subfigure}[t]{0.49\textwidth}
+  \centering
+  \includegraphics[width=\linewidth]{../exercises/chapter10/exercise2/results/Fe_berry_curvature_plane.pdf}
+  \label{fig:fe-berry-plane}
+ \end{subfigure}
+ \caption{SOC를 포함한 bcc Fe의 Wannier-interpolated Berry curvature.}
+ \label{fig:fe-berry-results}
+\end{figure}
+
+Figure~\ref{fig:fe-berry-results}(a)에서 energy band 자체는 비교적 매끄럽지만 Berry
+weight는 특정 crossing과 avoided crossing 부근에 집중된다. 이는 energy interpolation이
+시각적으로 수렴해 보여도 Berry response가 수렴했다는 뜻은 아님을 보여 준다.
+Figure~\ref{fig:fe-berry-results}(b)의 중앙부에는 인접한 양·음 hotspot이 함께 나타난다.
+따라서 coarse sampling에서 peak 하나를 놓치면 서로 상쇄되어야 할 weight의 균형이 깨져
+AHC의 크기뿐 아니라 부호까지 달라질 수 있다.
+
 \subsection{AHC와 orbital magnetization의 동시 적분}
 
 Intrinsic AHC와 zero-temperature orbital magnetization은 각각
@@ -544,22 +624,227 @@ level과 합쳐진 weight를 가져야 한다. 따라서 adaptive refinement와 
 함께 사용하면 dense uniform mesh보다 적은 $k$-point evaluation으로 같은 정확도에 접근할 수
 있다.
 
-\subsection{출력 해석과 필수 수렴 시험}
+\begin{figure}[t]
+ \centering
+ \includegraphics[width=\textwidth]{../exercises/chapter10/exercise2/results/Fe_AHC_Morb.pdf}
+ \caption{같은 Fermi-energy scan과 adaptive hierarchy로 계산한 bcc Fe의 intrinsic
+ AHC(왼쪽)와 orbital magnetization(오른쪽).}
+ \label{fig:fe-ahc-morb}
+\end{figure}
 
-WannierBerri의 AHC 출력은 SI 단위 $\mathrm{S/m}$이고, {\small\ttfamily Morb}는 primitive cell당
-$\mu_B$로 해석한다. $z$축 자화와 magnetic symmetry를 올바르게 설정했다면 금지된 transverse
-components는 수치적으로 작아야 한다. 그러나 symmetry가 결과를 수렴시키는 것은 아니다.
-Symmetry는 허용되지 않은 tensor component와 symmetry-breaking noise를 제거할 뿐, coarse
-mesh에서 빠진 Berry-curvature hotspot의 물리적 weight를 만들어 내지 못한다.
+Figure~\ref{fig:fe-ahc-morb}에서 $\mu-E_F\simeq-0.5$~eV 부근의 급격한 구조는
+Figure~\ref{fig:fe-berry-results}의 SOC hotspot을 Fermi level이 통과할 때 점유 상태의
+Berry weight가 빠르게 바뀌기 때문이다. AHC와 orbital magnetization이 같은 energy
+구간에서 함께 크게 변하지만 곡선이 서로 비례하지는 않는다. Orbital magnetization에는
+Berry-curvature term뿐 아니라 wave-packet orbital moment와 energy weighting이 함께
+들어가기 때문이다. $\mu=E_F$의 단일 값만 보고하는 대신 전체 scan을 제시하면 hotspot의
+위치, broadening과 sampling에 대한 민감도를 동시에 진단할 수 있다.
 
-실습 보고서에는 최소한 다음 비교를 포함한다.
-\begin{enumerate}
- \item {\small\ttfamily transl\_inv\_JM=False/True}에서 AHC와 orbital magnetization의 차이,
- \item real-space symmetrization 전후의 금지된 tensor component와 band degeneracy,
- \item {\small\ttfamily use\_irred\_kpt=False/True}에서 값의 일치와 계산한 $k$ point 수의 감소,
- \item adaptive iteration $0,1,2,3$에 따른 $\sigma_{xy}(E_F)$와 $M_z(E_F)$의 변화,
- \item initial grid와 Wannier coarse mesh를 각각 증가시켰을 때의 변화.
-\end{enumerate}
-이 절의 기본 설정은 위 모든 항목에 대해 충분히 수렴하지 않도록 의도적으로 작게 잡았다.
-따라서 최종 표에는 단일 숫자만 쓰지 말고, 사용한 cutoff, Wannier mesh, integration grid,
-adaptive iteration, frozen/outer window와 함께 ``educational, unconverged''라고 명시한다.
+\section{Exercise 3: fcc Pt의 intrinsic spin Hall conductivity}
+\label{sec:ex-pt-shc}
+
+이번 실습에서는 spin--orbit coupling(SOC)을 포함한 비자성 fcc Pt를 Wannierize하고,
+WannierBerri에서 intrinsic spin Hall conductivity(SHC)를 Qiao 방식과 Ryoo 방식으로 각각
+계산한다 \cite{QiaoEtAl2018,RyooParkSouza2019}. 두 방법은 동일한 Kubo 식
+\begin{equation}
+ \sigma_{\alpha\beta}^{s_\gamma}(\omega)
+ =-\frac{e\hbar}{N_kV_c}\sum_{\vb k}\sum_{nm}
+ (f_{n\vb k}-f_{m\vb k})
+ \frac{\operatorname{Im}\!\left[
+ \mel{\psi_{n\vb k}}{\frac12\{s_\gamma,v_\alpha\}}{\psi_{m\vb k}}
+ \mel{\psi_{m\vb k}}{v_\beta}{\psi_{n\vb k}}
+ \right]}
+ {(\varepsilon_{n\vb k}-\varepsilon_{m\vb k})^2
+  -(\hbar\omega+i\eta)^2}
+ \label{eq:pt-shc-kubo}
+\end{equation}
+을 평가한다. 여기서 $\alpha$는 spin-current의 흐름 방향, $\beta$는 전기장 방향,
+$\gamma$는 spin polarization 방향이다. Cubic Pt에서 비교할 대표 성분은
+$\sigma_{xy}^{s_z}$이며, WannierBerri 배열에서는 각각 $x,y,z\leftrightarrow0,1,2$이므로
+{\small\ttfamily data[:,0,0,1,2]}에 해당한다.
+
+\textbf{주의: }이 절의 cutoff, $6^3$ coarse mesh와 $30^3$ integration grid는 실행 시간을
+줄이기 위한 \emph{비수렴 실습값}이다. Pt의 spin Berry curvature는 SOC avoided crossing
+주위에서 매우 뾰족하므로, 아래 숫자를 문헌값이나 수렴값으로 인용해서는 안 된다.
+
+{\small\ttfamily Pt\_spin\_hall.ipynb}는 fully relativistic
+{\small\ttfamily pseudo/Pt.upf}, 40~Ry cutoff, $12^3$ SCF mesh를 사용하고, 40개 QE
+spinor band를 $6^3$ full mesh에서 계산한다. 이후 하위 두 band를 제외하여 Wannier90에는
+38개 band를 전달하고, Pt의 $s$, $p$, $d$ orbital에서 18개의 Wannier 함수를 만든다.
+Notebook이 SCF output에서 읽은 $E_F$를 Fermi-energy scan의 중심으로 사용하며, 읽기에
+실패했을 때의 {\small\ttfamily EF\_FALLBACK}은 계산값을 대신하는 물리적 입력이 아니라
+오류 진단용 값이다.
+
+\subsection{Qiao 방식과 Ryoo 방식의 계산 자료}
+
+두 방식의 차이는 식~\eqref{eq:pt-shc-kubo}의 spin-current matrix element
+$\mel{n}{\{s_\gamma,v_\alpha\}/2}{m}$를 Wannier 보간하는 방법에 있다. Qiao 방식은
+DFT에서 계산한 유한한 Bloch band 집합에
+\begin{equation}
+ \mathbf 1\simeq\sum_{l\in\mathcal B_{\rm DFT}}
+ \ket{u_{l\vb q}}\bra{u_{l\vb q}}
+\end{equation}
+을 삽입하여 spin matrix와 Hamiltonian derivative를 조합한다. 따라서
+{\small\ttfamily .chk}, {\small\ttfamily .eig}, {\small\ttfamily .mmn},
+{\small\ttfamily .spn}으로 계산할 수 있지만, 포함한 ab-initio band 수에 대한 closure
+오차가 남는다 \cite{QiaoEtAl2018}. Ryoo 방식은 spin과 Hamiltonian 또는 위치 연산자가
+섞인 행렬을 직접 보간하여 이 closure를 사용하지 않는다. 현재 WannierBerri의 full Ryoo
+구현에는 위 파일에 더하여 {\small\ttfamily .sHu}와 {\small\ttfamily .sIu}가 필요하다
+\cite{RyooParkSouza2019}. 특히 이 exercise의 핵심 산출물은 {\small\ttfamily Pt.sHu}이며,
+{\small\ttfamily pw2wannier90.x} 입력을 다음과 같이 둔다.
+\begin{lstlisting}[style=terminaloutput]
+&INPUTPP
+  outdir    = './tmp/'
+  prefix    = 'Pt'
+  seedname  = 'Pt'
+  write_mmn = .true.
+  write_amn = .true.
+  write_spn = .true.
+  write_sHu = .true.
+  write_sIu = .true.
+/
+\end{lstlisting}
+대소문자를 포함한 keyword 지원 여부는 설치된 QE--Wannier90 interface에서 확인한다.
+{\small\ttfamily .sHu}와 {\small\ttfamily .sIu}는 wave-function 자료로부터 만들어지므로
+NSCF의 {\small\ttfamily outdir}를 지우기 전에 생성해야 하며, 파일 크기와 계산 비용도
+{\small\ttfamily .spn}만 쓰는 Qiao 방식보다 크다.
+제공된 {\small\ttfamily Pt\_spin\_hall.ipynb}는 아래 입력을 별도 파일로 배포하지 않고,
+notebook cell에서 {\small\ttfamily work/} 아래에 생성한 뒤 SCF,
+{\small\ttfamily wannier90.x -pp}, NSCF,
+{\small\ttfamily pw2wannier90.x}, {\small\ttfamily wannier90.x}를 순서대로 실행한다.
+
+\subsection{왜 inner window를 높게 잡아야 하는가}
+
+금속의 dc SHC에서도 식~\eqref{eq:pt-shc-kubo}의 $f_n-f_m$ 때문에 주된 항은
+occupied--unoccupied interband transition이다. 따라서 frozen(inner) window가 단지
+$E_F$까지만 정확하면 충분하지 않다. 관심 Fermi-energy scan의 최댓값보다 높은
+unoccupied partner states까지 disentanglement에서 정확히 보존해야 한다. 이 실습은
+예시로
+\begin{lstlisting}[style=terminaloutput]
+exclude_bands = 1-2
+num_bands   = 38
+num_wann    = 18
+dis_win_min = 0.0
+dis_win_max = 60.0
+dis_froz_min = 0.0
+dis_froz_max = 30.0
+
+spinors = true
+begin projections
+Pt: d;s;p
+end projections
+\end{lstlisting}
+를 사용한다. QE에서는 $N_{\mathrm{QE}}=40$개의 band를 계산하지만 하위 두 band를
+제외하므로 Wannier90에는 $N_{\mathrm{W90}}=38$개가 전달된다. Pt의 $s$, $p$, $d$ spatial orbital
+아홉 개에 두 spinor component를
+포함한 18개의 Wannier function을 만들고, inner window의 위끝을 $E_F$보다 충분히
+높인다. 에너지 영점과 $E_F$의 절대값은 pseudopotential에 의존하므로 30~eV라는 수를
+기계적으로 재사용하지 말고 NSCF band를 먼저 확인해야 한다. 또한 모든 $\vb k$에서
+inner window 안의 band 수가 {\small\ttfamily num\_wann}을 넘으면 disentanglement가
+성립하지 않는다. 이때 inner window를 근거 없이 낮추는 대신 Wannier 공간과 projection을
+늘리거나 window를 다시 설계한다.
+
+SHC 수렴에서는 fine $k$ grid만 증가시키는 것으로 충분하지 않다. 적어도
+{\small\ttfamily num\_bands}, {\small\ttfamily num\_wann},
+{\small\ttfamily dis\_froz\_max}, {\small\ttfamily dis\_win\_max}, coarse Wannier mesh,
+fine integration grid와 broadening $\eta$를 각각 변화시켜야 한다. 특히 Qiao--Ryoo 차이가
+inner/outer window를 높일수록 감소하는지 확인하면 closure truncation과 Wannierization
+오차를 구분하는 데 유용하다.
+
+\subsection{WannierBerri에서 두 방법을 동시에 비교하기}
+
+동일한 Wannier gauge와 동일한 $k$ points에서 두 방법을 평가해야 방법론의 차이만 비교할
+수 있다. 최신 인터페이스에서는 다음과 같이 여섯 파일을 한 번 읽고 두 SHC 표현을 모두
+활성화한다 \cite{Tsirkin2021WannierBerri}.
+\begin{lstlisting}[style=terminaloutput]
+import numpy as np
+import wannierberri as wb
+
+wandata = wb.WannierData.from_w90_files(
+    "work/Pt",
+    files=["chk", "mmn", "eig", "spn", "sHu", "sIu"],
+)
+system = wb.System_R.from_wannierdata(
+    wandata, berry=True, SHCqiao=True, SHCryoo=True,
+)
+system.set_structure([[0.0, 0.0, 0.0]], ["Pt"])
+system.set_symmetry_from_structure()
+
+Efermi = np.linspace(EF - 1.0, EF + 1.0, 101)
+common = dict(
+    Efermi=Efermi, omega=np.array([0.0]),
+    smr_fixed_width=0.10, kBT=0.026,
+)
+calculators = {
+    "SHC_qiao": wb.calculators.dynamic.SHC(
+        SHC_type="qiao", **common),
+    "SHC_ryoo": wb.calculators.dynamic.SHC(
+        SHC_type="ryoo", **common),
+}
+result = wb.run(
+    system,
+    grid=wb.Grid(system, NK=30),
+    calculators=calculators,
+    use_irred_kpt=True,
+    symmetrize=True,
+)
+\end{lstlisting}
+병렬 계산은 별도의 parallel object 대신 notebook 시작에서 Ray runtime을 초기화하여
+사용한다.
+\begin{lstlisting}[style=terminaloutput]
+ray.init(num_cpus=8, include_dashboard=False)
+\end{lstlisting}
+두 결과는 shape
+$[N_E,N_\omega,3,3,3]$이다. $\sigma_{xy}^{s_z}$는 다음 index로 꺼낸다.
+\begin{lstlisting}[style=terminaloutput]
+shc_qiao = result.results["SHC_qiao"].data[:, 0, 0, 1, 2]
+shc_ryoo = result.results["SHC_ryoo"].data[:, 0, 0, 1, 2]
+\end{lstlisting}
+부호와 단위를 확인할 때 spin-current, electric-field, spin-polarization index의 순서를
+바꾸지 않도록 주의한다.
+
+\begin{figure}[t]
+ \centering
+ \includegraphics[width=\textwidth]{../exercises/chapter10/exercise3/results/Pt_SHC_Qiao_Ryoo.pdf}
+ \caption{동일한 Wannier gauge와 $30^3$ fine grid에서 계산한 fcc Pt의
+ $\operatorname{Re}\sigma_{xy}^{s_z}$. 왼쪽은 Ryoo(실선)와 Qiao(파선) 결과이고,
+ 오른쪽은 Qiao--Ryoo 차이이다.}
+ \label{fig:pt-shc-qiao-ryoo}
+\end{figure}
+
+Figure~\ref{fig:pt-shc-qiao-ryoo}의 왼쪽에서는 두 곡선이 거의 겹치지만, 차이를 확대하면
+오른쪽처럼 에너지에 따라 변하는 편차가 남는다. 총 SHC가 가장 큰 에너지와 두 방법의 차이가
+가장 큰 에너지가 정확히 일치하지 않는다는 점이 중요하다. Qiao 방식의 오차는 단순한
+상수 scale factor가 아니라 finite ab-initio manifold에서 closure를 절단한 결과이므로,
+band character와 interband denominator가 변함에 따라 에너지 의존성을 갖는다. 따라서
+한 Fermi energy에서의 우연한 일치만으로 두 방법이 수렴했다고 판단해서는 안 된다.
+
+마지막으로 high-symmetry path $W$--$L$--$\Gamma$--$X$--$W$--$\Gamma$에서
+{\small\ttfamily calculators.tabulate.SpinBerry}를
+{\small\ttfamily spin\_current\_type="qiao"/"ryoo"}로 각각 실행한다. Fermi-energy scan의
+전체 차이뿐 아니라 특정 SOC hotspot에서 두 보간법이 어떻게 달라지는지를 band-resolved
+spin Berry curvature로 추적한다.
+Path plot에서는 큰 peak와 부호 전환을 한 화면에 표시하기 위하여
+\begin{equation}
+ \mathcal L(\Omega)=\operatorname{sgn}(\Omega)
+ \log_{10}\left(1+\frac{|\Omega|}{\Omega_0}\right),
+ \qquad \Omega_0=10^{-12},
+\end{equation}
+의 signed-log transform을 사용한다. 이 변환은 영점과 부호를 보존하지만 세로축의 차이를
+원래 curvature의 선형 차이로 해석해서는 안 된다.
+
+\begin{figure}[t]
+ \centering
+ \includegraphics[width=\textwidth]{../exercises/chapter10/exercise3/results/Pt_spin_Berry_path_Qiao_Ryoo.pdf}
+ \caption{$W$--$L$--$\Gamma$--$X$--$W$--$\Gamma$ 경로에서 점유 band를 합한
+ $\Omega_{xy}^{s_z}(\vb k)$의 signed-log plot. Ryoo 결과는 실선, Qiao 결과는 파선이다.}
+ \label{fig:pt-spin-berry-path}
+\end{figure}
+
+Figure~\ref{fig:pt-spin-berry-path}에서 두 방법은 대부분의 경로에서 같은 큰-scale 구조를
+보이지만, $L$--$\Gamma$ 구간의 Qiao 곡선에는 Ryoo 곡선에 없는 빠른 oscillation과 여러
+부호 전환이 나타난다. Brillouin-zone integral에서는 이러한 국소 차이가 부분적으로
+상쇄되어 Figure~\ref{fig:pt-shc-qiao-ryoo}의 두 총 SHC 곡선이 매우 비슷해 보일 수 있다.
+그러나 $k$-resolved response, hotspot 분석 또는 다른 Fermi energy에서는 차이가 다시
+커질 수 있다. 이 비교가 {\small\ttfamily .sHu/.sIu}를 직접 사용하는 Ryoo interpolation과
+finite-band closure를 사용하는 Qiao interpolation을 함께 계산하는 이유이다.
